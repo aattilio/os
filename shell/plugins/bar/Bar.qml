@@ -81,8 +81,7 @@ Item {
   property color themeForeground: Commons.Color.bar.text
   property color themeContrastForeground: Commons.Color.background
   property color transparentForeground: Commons.Color.bar.text
-  // The text of the panels the bar opens. What sits on the bar is barForeground.
-  property color foreground: Commons.Color.popups.text
+  property color foreground: themeForeground
   // While the Quake console is down, a clear or glassy bar fills in with the
   // theme background so it reads as the top of the console panel rather than a
   // strip of dimmed wallpaper, and its text goes back to the theme color. Every
@@ -156,14 +155,6 @@ Item {
     for (var i = 0; i < moduleSlots.length; i++) {
       var slot = moduleSlots[i]
       if (slot && slot.activeItem === owner) return BarModel.navigationRegions(slot.region).join(" ")
-    }
-    return ""
-  }
-
-  function popoutAlignOf(owner) {
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
-      if (slot && slot.activeItem === owner) return BarModel.popoutAlign(slot.region, slot.trayHostRegion)
     }
     return ""
   }
@@ -433,7 +424,6 @@ Item {
       _switchPanelFrom: function(owner, direction) { return root.switchPanelFrom(owner, direction) },
       _notePopoutCard: function(card) { root.notePopoutCard(card) },
       _popoutCardFor: function(owner) { return root.popoutCardFor(owner) },
-      _popoutAlignOf: function(owner) { return root.popoutAlignOf(owner) },
       _targetBelongsToWindow: function(target, window) { return root.targetBelongsToWindow(target, window) },
       _moduleWidgets: function(requestedId) {
         return String(requestedId || "") === String(moduleName || "")
@@ -546,10 +536,8 @@ Item {
     centerBoxes = centerBoxes.filter(function(item) { return item !== box })
   }
 
-  // The center box on a bar surface. Each surface declares one in the middle
-  // of the bar and one beside the right section, and activates one of them.
-  // Kept even while crowding hides it so drop targeting still knows the notch
-  // boundary between the two sides.
+  // The center box drawn on a bar surface. Each surface declares one in the
+  // middle of the bar and one beside the right section, and draws one of them.
   function centerBoxFor(window) {
     for (var i = 0; i < centerBoxes.length; i++) {
       var box = centerBoxes[i]
@@ -573,18 +561,6 @@ Item {
     }
   }
 
-  // Where centerBegin's inner end is along the bar, in scene coordinates,
-  // where it isn't at the box (around a display notch), or undefined.
-  function centerBeginEdge(box) {
-    if (!box || !(box.beginGap > 0)) return undefined
-    try {
-      var point = box.mapToItem(null, 0, 0)
-      return (root.vertical ? point.y : point.x) - box.beginGap
-    } catch (e) {
-      return undefined
-    }
-  }
-
   function debugBarGeometry() {
     var out = []
     for (var i = 0; i < moduleSlots.length; i++) {
@@ -602,7 +578,7 @@ Item {
         y: Math.round(point.y),
         width: Math.round(slot.width),
         height: Math.round(slot.height),
-        visible: BarModel.isDrawnSlot(slot),
+        visible: slot.visible === true && slot.width > 0 && slot.height > 0,
         itemVisible: slot.activeItem.visible === true,
         itemWidth: Math.round(slot.activeItem.implicitWidth || 0),
         itemHeight: Math.round(slot.activeItem.implicitHeight || 0)
@@ -777,23 +753,6 @@ Item {
     if (activePopout === owner) activePopout = null
   }
 
-  function closePopouts() {
-    var popouts = activePopout ? [activePopout] : []
-    for (var i = 0; i < widgetHosts.length; i++) {
-      var host = widgetHosts[i]
-      var widget = host && host.activeItem
-      if (widget && widget.opened === true && popouts.indexOf(widget) === -1) popouts.push(widget)
-    }
-    for (var j = 0; j < popouts.length; j++) {
-      var popout = popouts[j]
-      try {
-        if (popout && typeof popout.close === "function") popout.close()
-      } catch (error) {
-        console.warn("bar popout close() threw:", error)
-      }
-    }
-  }
-
   readonly property bool vertical: position === "left" || position === "right"
   readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
 
@@ -927,7 +886,7 @@ Item {
           if (!slot || slot.region !== regions[r] || slot.moduleName !== id) continue
           if (window && !sameWindow(slotWindow(slot), window)) continue
           var item = slot.activeItem
-          if (!item || item.visible !== true || !BarModel.isDrawnSlot(slot)) continue
+          if (!item || item.visible !== true || slot.visible !== true || slot.width <= 0 || slot.height <= 0) continue
           if (typeof item.open !== "function" || typeof item.close !== "function" || item.opened === undefined) continue
           slots.push(slot)
           break
@@ -943,21 +902,11 @@ Item {
   // Nth panel icon the user can see rather than the Nth layout entry.
   // One-based, because it exists for hotkeys; anything else lands on no slot.
   //
-  // Count the focused monitor's bar when it has one, since notch crowding can
-  // hide center sections on that screen alone; fall back to any bar surface
-  // when the focused monitor has no bar of its own.
-  function focusedBarWindow() {
-    var focused = focusedScreenName()
-    if (!focused) return null
-    for (var i = 0; i < moduleSlots.length; i++) {
-      var slot = moduleSlots[i]
-      if (slotScreenName(slot) === focused) return slotWindow(slot)
-    }
-    return null
-  }
-
+  // Counting any bar surface is enough: every monitor lays its bar out from the
+  // one layout, and summoning the id routes through pickPanelSlot, which opens
+  // the focused monitor's copy whichever surface was counted.
   function panelWidgetIdAt(region, index) {
-    var slots = panelNavigationSlots(String(region || ""), focusedBarWindow())
+    var slots = panelNavigationSlots(String(region || ""), null)
     var slot = slots[Math.round(Number(index)) - 1]
     return slot ? String(slot.moduleName || "") : ""
   }
@@ -1052,13 +1001,6 @@ Item {
     return true
   }
 
-  // Whether summonBarWidget would open something worth seeing. A panel whose
-  // hardware can be missing says so with panelAvailable.
-  function canSummonBarWidget(pluginId) {
-    var item = findPanelWidget(pluginId)
-    return !!item && item.panelAvailable !== false
-  }
-
   function hideBarWidget(pluginId) {
     var item = findPanelWidget(pluginId)
     if (!item || typeof item.close !== "function") return false
@@ -1133,7 +1075,7 @@ Item {
     var candidates = []
     for (var i = 0; i < moduleSlots.length; i++) {
       var slot = moduleSlots[i]
-      if (!slot || !slot.enabled || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
+      if (!slot || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
       if (sourceWindow && !root.sameWindow(root.slotWindow(slot), sourceWindow)) continue
       if (slot.region === "tray" && !intoTraySection) continue
       if (intoTraySection && slot.hostsTraySection) traySlot = slot
@@ -1161,17 +1103,7 @@ Item {
     if (drawer) return drawer
     var onBar = candidates.filter(function(row) { return row.region !== "tray" })
     var box = sourceWindow ? root.centerBoxFor(sourceWindow) : null
-    return BarModel.centerDropTarget(
-      onBar,
-      root.centerBoxDropRect(box),
-      scenePoint,
-      root.vertical,
-      sourceSlot,
-      root.centerBeginEdge(box),
-      box ? box.allowBegin : true,
-      box ? box.allowEnd : true,
-      box ? box.enabled : true
-    )
+    return BarModel.centerDropTarget(onBar, root.centerBoxDropRect(box), scenePoint, root.vertical, sourceSlot)
   }
 
   // Where a drop lands in the tray's drawer section on a bar surface, in
@@ -1269,7 +1201,7 @@ Item {
     var drawn = {}
     for (var i = 0; i < moduleSlots.length; i++) {
       var slot = moduleSlots[i]
-      if (slot && slot.enabled && slot.visible && slot.widgetWidth > 0 && slot.widgetHeight > 0 && sameWindow(slotWindow(slot), window)) drawn[slot.widgetKey] = true
+      if (slot && slot.visible && slot.widgetWidth > 0 && slot.widgetHeight > 0 && sameWindow(slotWindow(slot), window)) drawn[slot.widgetKey] = true
     }
     return drawn
   }
@@ -1636,7 +1568,7 @@ Item {
     var screen = null
     for (var i = 0; i < moduleSlots.length; i++) {
       var slot = moduleSlots[i]
-      if (!slot || !slot.enabled || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
+      if (!slot || !slot.visible || slot.widgetWidth <= 0 || slot.widgetHeight <= 0) continue
       // Widgets in the tray's drawer are covered by the tray's own slot
       // while it is open, and clipped away while it is shut.
       if (slot.region === "tray") continue
@@ -1917,7 +1849,7 @@ Item {
   function drawn() {
     return panels.instances.every(panel => panel.presented) &&
       (layoutWidgets.keys.length === 0 ||
-        moduleSlots.some(slot => slot && slot.enabled && slot.visible && slot.widgetWidth > 0 && slot.widgetHeight > 0))
+        moduleSlots.some(slot => slot && slot.visible && slot.widgetWidth > 0 && slot.widgetHeight > 0))
   }
 
   Variants {
@@ -1978,11 +1910,8 @@ Item {
     id: mistWindow
 
     readonly property int depth: root.mistDepthFor(screen)
-    property string surfaceEdge: root.position
-    readonly property bool surfaceVertical: surfaceEdge === "left" || surfaceEdge === "right"
-    property bool reanchoring: false
 
-    visible: !reanchoring && root.requestedTransparent && !root.barHidden
+    visible: root.requestedTransparent && !root.barHidden
     color: "transparent"
     surfaceFormat.opaque: false
     exclusionMode: ExclusionMode.Ignore
@@ -1992,35 +1921,14 @@ Item {
     mask: Region {}
 
     anchors {
-      top: surfaceEdge === "top" || surfaceVertical
-      bottom: surfaceEdge === "bottom" || surfaceVertical
-      left: surfaceEdge === "left" || !surfaceVertical
-      right: surfaceEdge === "right" || !surfaceVertical
+      top: root.position === "top" || root.vertical
+      bottom: root.position === "bottom" || root.vertical
+      left: root.position === "left" || !root.vertical
+      right: root.position === "right" || !root.vertical
     }
 
-    implicitWidth: surfaceVertical ? depth : 0
-    implicitHeight: surfaceVertical ? 0 : depth
-
-    function syncSurfaceEdge() {
-      var nextVertical = root.position === "left" || root.position === "right"
-      var remapping = surfaceVertical !== nextVertical && visible
-      if (remapping) reanchoring = true
-      surfaceEdge = root.position
-      if (remapping) reanchoring = false
-    }
-
-    onVisibleChanged: {
-      if (reanchoring) return
-      if (visible) syncSurfaceEdge()
-      else surfaceEdge = Qt.binding(function() { return root.position })
-    }
-
-    Component.onCompleted: if (visible) surfaceEdge = root.position
-
-    Connections {
-      target: root
-      function onPositionChanged() { if (mistWindow.visible) mistWindow.syncSurfaceEdge() }
-    }
+    implicitWidth: root.vertical ? depth : 0
+    implicitHeight: root.vertical ? 0 : depth
 
     EdgeMist {
       visible: root.mistLevel > 0
@@ -2047,13 +1955,26 @@ Item {
     // before it maps (see BarModel.cutoutPending), so it maps at its floor
     // instead of growing once the windows are laid out. The wait ends once, for
     // good: when the mode settles it, or after two seconds without one.
-    property string surfaceEdge: root.position
-    readonly property bool surfaceVertical: surfaceEdge === "left" || surfaceEdge === "right"
-    property bool reanchoring: false
-    visible: !reanchoring && (cutoutWaitOver || !cutoutPending)
-    // An explicit zone instead of Auto, so it moves with the surface's
-    // thickness in the same commit (settle below).
-    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Normal
+    visible: cutoutWaitOver || !cutoutPending
+    readonly property bool autohide: root.barConfig.autohide === true
+    property bool revealed: false
+    readonly property bool barPopupOpen: autohide && root.moduleSlots.some(slot =>
+      slot && slot.activeItem && slot.activeItem.opened === true &&
+      root.sameWindow(root.slotWindow(slot), barWindow))
+    readonly property bool tucked: autohide && !revealed && !dragActive && !barPopupOpen
+    readonly property bool parked: root.barHidden || tucked
+    onAutohideChanged: revealed = false
+
+    Timer {
+      id: hideDelay
+      interval: 180
+      onTriggered: {
+        if (!barHover.hovered && !edgeHover.hovered) barWindow.revealed = false
+      }
+    }
+
+    // Only the always-on bar reserves space, using the settled surface thickness.
+    exclusionMode: root.barHidden || autohide ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: surfaceThickness
 
     // sameWindow, not identity: the drag records the QsWindow interface of
@@ -2061,14 +1982,15 @@ Item {
     readonly property bool dragActive: (root.barDragSource !== null && root.sameWindow(root.barDragWindow, barWindow)) ||
       (root.barMoveActive && root.sameWindow(root.barMoveWindow, barWindow))
 
-    // Parked by its whole thickness, so none of it stays on screen however
-    // thick a notch floor makes it.
+    // Park the whole surface, leaving only the edge trigger on screen for autohide.
+    readonly property real parkDistance: surfaceVertical ? implicitWidth : implicitHeight
+    readonly property real parkedMargin: -(parkDistance - (root.barHidden ? 0 : edgeTrigger.depth))
     // qmllint disable unresolved-type
     margins {
-      top: root.barHidden && barWindow.surfaceEdge === "top" ? -barWindow.surfaceThickness : 0
-      bottom: root.barHidden && barWindow.surfaceEdge === "bottom" ? -barWindow.surfaceThickness : 0
-      left: root.barHidden && barWindow.surfaceEdge === "left" ? -barWindow.surfaceThickness : 0
-      right: root.barHidden && barWindow.surfaceEdge === "right" ? -barWindow.surfaceThickness : 0
+      top: barWindow.parked && surfaceEdge === "top" ? barWindow.parkedMargin : 0
+      bottom: barWindow.parked && surfaceEdge === "bottom" ? barWindow.parkedMargin : 0
+      left: barWindow.parked && surfaceEdge === "left" ? barWindow.parkedMargin : 0
+      right: barWindow.parked && surfaceEdge === "right" ? barWindow.parkedMargin : 0
     }
     // qmllint enable unresolved-type
 
@@ -2081,10 +2003,7 @@ Item {
 
     readonly property var panelMode: root.panelModeFor(screen)
 
-    readonly property bool centerBesideRight: BarModel.centerBesideRight(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, panelMode, Style.bar.notchWidth)
-    // The width of a display notch of known width in the middle of the bar, or
-    // 0. The center sections split around it.
-    readonly property real notchSpan: BarModel.notchSpan(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, panelMode, Style.bar.notchWidth)
+    readonly property bool centerBesideRight: BarModel.centerBesideRight(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, panelMode)
 
     readonly property bool cutoutPending: BarModel.cutoutPending(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, panelMode)
     property bool cutoutWaitOver: false
@@ -2113,7 +2032,9 @@ Item {
     // buffer, and the strip comes back once a frame at the new size is up.
     // Until its first frame is up the surface follows the bar directly, so a
     // bar that waits for its notch floor maps at it.
+    property string surfaceEdge: root.position
     property int surfaceThickness: thickness
+    readonly property bool surfaceVertical: surfaceEdge === "left" || surfaceEdge === "right"
     implicitWidth: surfaceVertical ? surfaceThickness : 0
     implicitHeight: surfaceVertical ? 0 : surfaceThickness
 
@@ -2126,21 +2047,9 @@ Item {
     // position and thickness handlers run in.
     readonly property bool resizeDue: presented && (root.vertical !== surfaceVertical || thickness !== surfaceThickness)
 
-    // Flipping between horizontal and vertical edges switches which axis is
-    // doubly anchored (size 0 in zwlr_layer_surface_v1). Quickshell updates
-    // set_size before set_anchor on the GUI thread while the render thread can
-    // still commit a frame on the live surface, which Hyprland rejects with a
-    // protocol error. Unmapping across the orientation flip destroys the old
-    // layer surface so the new one commits its new size and anchors together
-    // before rendering resumes.
     function holdSurface() {
-      var nextVertical = root.position === "left" || root.position === "right"
-      var remapping = surfaceVertical !== nextVertical && visible
-      if (remapping) reanchoring = true
       surfaceEdge = root.position
       surfaceThickness = thickness
-      if (remapping) reanchoring = false
-      return remapping
     }
 
     function finishSettle() {
@@ -2170,29 +2079,11 @@ Item {
       }
     }
 
-    Component.onCompleted: {
-      if (!cutoutPending) cutoutWaitOver = true
-      if (visible) surfaceEdge = root.position
-    }
-    onVisibleChanged: {
-      if (reanchoring) return
-      if (visible) {
-        if (surfaceEdge !== root.position) holdSurface()
-        else surfaceEdge = root.position
-      } else if (!presented) {
-        surfaceEdge = Qt.binding(function() { return root.position })
-      }
-    }
+    Component.onCompleted: if (!cutoutPending) cutoutWaitOver = true
     onThicknessChanged: followLater.restart()
     Connections {
       target: root
-      function onPositionChanged() {
-        if (!barWindow.presented) {
-          if (barWindow.visible && barWindow.surfaceEdge !== root.position) barWindow.holdSurface()
-        } else {
-          followLater.restart()
-        }
-      }
+      function onPositionChanged() { followLater.restart() }
       function onBarHiddenChanged() { if (root.barHidden && barWindow.settle !== "") barWindow.finishSettle() }
     }
 
@@ -2227,7 +2118,7 @@ Item {
         barWindow.settleFrames++
         if (barWindow.settle === "clearing") {
           if (barWindow.settleFrames >= 2) {
-            if (barWindow.holdSurface()) settleWatchdog.restart()
+            barWindow.holdSurface()
             barWindow.settle = "revealing"
             barWindow.settleFrames = 0
           }
@@ -2251,13 +2142,6 @@ Item {
     WlrLayershell.namespace: "omarchy-bar"
     WlrLayershell.layer: WlrLayer.Top
 
-    // Grab unclaimed right presses before Qt can dereference a null activeFocusItem
-    // at window (0,0). Remove once Qt ships qtdeclarative 4360d8e157 (QTBUG-146671).
-    MouseArea {
-      anchors.fill: parent
-      acceptedButtons: Qt.RightButton
-    }
-
     // Only drop input while fullscreen covers the screen. A special workspace
     // exposes the bar above the normal workspace beneath it.
     readonly property bool underFullscreen: {
@@ -2278,16 +2162,51 @@ Item {
       }
     }
 
+    // Idle, only the strip takes input, so the clear expanse passes clicks
+    // through to the windows and desktop below. Under fullscreen or while
+    // hidden, the bar takes no input; while tucked, only the edge reveals it.
+    mask: dragActive ? null : (underFullscreen || root.barHidden ? noInputRegion : (tucked ? edgeInputRegion : stripInputRegion))
+
+    Region {
+      id: stripInputRegion
+      item: barStrip
+    }
+
     // Under a fullscreen window the strip takes no input: Hyprland 0.56
     // passes the pointer through a faded top layer only while it holds the
     // layer below fullscreen, and it lifts every layer on the monitor back
     // above whenever a window on any other workspace leaves fullscreen, or
     // the layer remaps. The invisible strip would then take the clicks meant
-    // for the top of the fullscreen window.
-    mask: underFullscreen && !dragActive ? noInputRegion : null
 
     Region {
       id: noInputRegion
+    }
+
+    Region {
+      id: edgeInputRegion
+      item: edgeTrigger
+    }
+
+    // The parked surface leaves only its opposite edge on-screen. That strip
+    // reveals the bar without reserving space or mapping another surface.
+    Item {
+      id: edgeTrigger
+      readonly property int depth: 2
+      x: root.position === "left" ? parent.width - depth : 0
+      y: root.position === "top" ? parent.height - depth : 0
+      width: root.vertical ? depth : parent.width
+      height: root.vertical ? parent.height : depth
+
+      HoverHandler {
+        id: edgeHover
+        enabled: barWindow.tucked
+        onHoveredChanged: {
+          if (hovered) {
+            barWindow.revealed = true
+            hideDelay.restart()
+          }
+        }
+      }
     }
 
     // The bar itself, along its screen edge.
@@ -2300,15 +2219,18 @@ Item {
       width: root.vertical ? barWindow.thickness : parent.width
       height: root.vertical ? parent.height : barWindow.thickness
 
-      // A theme's edge and texture belong to a solid bar: over a clear one they
-      // would be lines across the wallpaper.
-      BorderSurface {
-        readonly property bool solid: !root.transparent && !root.glassy
+      HoverHandler {
+        id: barHover
+        enabled: barWindow.autohide && !barWindow.tucked
+        onHoveredChanged: {
+          if (hovered) barWindow.revealed = true
+          else hideDelay.restart()
+        }
+      }
 
+      Rectangle {
         anchors.fill: parent
         color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
-        borderSpec: solid ? Border.surfaceSpec("bar", "border", root.background, 0) : Border.none()
-        texture: solid ? Border.texture("bar") : null
       }
 
       // Fills a clear or glassy bar with the theme background while the Quake
@@ -2330,12 +2252,10 @@ Item {
     PopupWindow {
       id: tooltipWindow
 
-      visible: barWindow.visible && root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
+      visible: root.tooltipShown && root.tooltipTarget !== null && root.tooltipText !== "" && root.targetBelongsToWindow(root.tooltipTarget, barWindow)
       color: "transparent"
-      readonly property var shadowSpec: Shadow.surfaceSpec("tooltip")
-      implicitWidth: Math.ceil(tooltipBubble.implicitWidth) + shadowSpec.left + shadowSpec.right
-      implicitHeight: Math.ceil(tooltipBubble.implicitHeight) + shadowSpec.top + shadowSpec.bottom
-      mask: Region { item: tooltipBubble }
+      implicitWidth: Math.ceil(tooltipBubble.implicitWidth)
+      implicitHeight: Math.ceil(tooltipBubble.implicitHeight)
 
       // Each show maps a fresh surface at a whole-number scale before Qt receives
       // the output's fractional one. Keep the bubble transparent until it matches the bar.
@@ -2360,8 +2280,8 @@ Item {
           var target = root.tooltipTarget
           if (!root.targetBelongsToWindow(target, barWindow)) return
 
-          var popupWidth = tooltipBubble.width
-          var popupHeight = tooltipBubble.height
+          var popupWidth = tooltipWindow.implicitWidth
+          var popupHeight = tooltipWindow.implicitHeight
           var localX = target.width / 2 - popupWidth / 2
           var localY = target.height + 6
 
@@ -2377,17 +2297,14 @@ Item {
 
           var point = barWindow.contentItem.mapFromItem(target, localX, localY)
           // qmllint disable unresolved-type
-          tooltipWindow.anchor.rect.x = Math.round(point.x - tooltipWindow.shadowSpec.left)
-          tooltipWindow.anchor.rect.y = Math.round(point.y - tooltipWindow.shadowSpec.top)
+          tooltipWindow.anchor.rect.x = Math.round(point.x)
+          tooltipWindow.anchor.rect.y = Math.round(point.y)
           // qmllint enable unresolved-type
         }
       }
 
       BorderSurface {
         id: tooltipBubble
-        x: tooltipWindow.shadowSpec.left
-        y: tooltipWindow.shadowSpec.top
-        shadowSection: "tooltip"
         opacity: tooltipWindow.revealed ? 1 : 0
         implicitWidth: tooltipLabel.implicitWidth + 20
         implicitHeight: tooltipLabel.implicitHeight + 14
@@ -2422,13 +2339,9 @@ Item {
           window: barWindow
           pool: horizontalPool
           drawn: !barWindow.centerBesideRight
-          notchSpan: barWindow.notchSpan
-          leftEnd: leftModules.x + leftModules.width + Style.space(4)
-          rightStart: rightModules.x - Style.space(4)
         }
 
         LeftModules {
-          id: leftModules
           window: barWindow
           pool: horizontalPool
           anchors.left: parent.left
@@ -2445,8 +2358,8 @@ Item {
           anchors.verticalCenter: parent.verticalCenter
         }
 
-        // Where a display notch of unknown width covers the middle of the
-        // bar, the center sections run on just left of the right one. They keep their regions,
+        // Where a display notch covers the middle of the bar, the center
+        // sections run on just left of the right one. They keep their regions,
         // so settings pushes, drag and drop, and panel routing still address
         // them. The gap lets a drop at the seam land in the section the pointer
         // is nearer to.
@@ -2769,11 +2682,6 @@ Item {
     // False where a display notch has moved the center sections beside the
     // right one.
     property bool drawn: true
-    // A display notch's width in the middle of the bar, which the center
-    // sections split around.
-    property real notchSpan: 0
-    property real leftEnd: 0
-    property real rightStart: width
 
     CenterGestureArea { anchors.fill: parent }
 
@@ -2782,19 +2690,13 @@ Item {
       window: centerRoot.window
       pool: centerRoot.pool
       active: centerRoot.drawn
-      notchSpan: centerRoot.notchSpan
-      leftEnd: centerRoot.leftEnd
-      rightStart: centerRoot.rightStart
     }
   }
 
   // The center box and the two sections hanging off its edges. In the middle
   // of the bar the box is centered, and centerBegin and centerEnd grow away
-  // from it. Around a display notch, centerBegin ends at its left edge and the
-  // box and centerEnd start at its right one, growing away from it, so moving
-  // a widget between the sections moves it across the notch. Beside the right
-  // section the three run on as one, growing toward the start of the bar.
-  // Placed by hand rather than by a Row or Column, which
+  // from it. Beside the right section the three run on as one, growing toward
+  // the start of the bar. Placed by hand rather than by a Row or Column, which
   // cannot center one child and hang the others off it.
   component CenterSections: Item {
     id: sections
@@ -2805,69 +2707,23 @@ Item {
     // shows nothing.
     property bool active: true
     property bool besideRight: false
-    property real notchSpan: 0
-    property real leftEnd: 0
-    property real rightStart: width
-    // Around a notch, the room each side keeps clear of its edge.
-    readonly property bool aroundNotch: !root.vertical && !besideRight && notchSpan > 0
-    readonly property real notchStart: Math.round((width - notchSpan) / 2) - Style.space(4)
-    readonly property real notchEnd: Math.round((width + notchSpan) / 2) + Style.space(4)
-    readonly property bool dragHere: active && !!root.barDragSource && root.sameWindow(root.barDragWindow, window)
-
-    // Keep measuring crowded sections. Making a list invisible releases its
-    // widgets, shrinking it to zero and making it fit again on the next frame.
-    // Hold the fit steady while a drag is opening spacers on this bar so a
-    // spacer cannot hide its own section and yank the drop target out from
-    // under the pointer.
-    readonly property var liveFit: aroundNotch ? BarModel.notchFit(notchStart - leftEnd, rightStart - notchEnd, beginList.width, centerBox.width, endList.width) : null
-    property var fit: null
-
-    function sameFit(a, b) {
-      if (a === b) return true
-      if (!a || !b) return false
-      return a.begin === b.begin && a.box === b.box && a.end === b.end
-    }
-
-    function syncFit(force) {
-      if (!force && aroundNotch && dragHere && fit !== null) return
-      var next = liveFit
-      if (!sameFit(fit, next)) {
-        fit = next
-        if (dragHere) root.clearBarDrag()
-      }
-    }
-
-    Component.onCompleted: syncFit(true)
-    onAroundNotchChanged: syncFit(true)
-    onWidthChanged: syncFit(true)
-    onNotchSpanChanged: {
-      syncFit(true)
-      root.noteWidgetsMoved()
-    }
-    onDragHereChanged: syncFit(false)
-    onLiveFitChanged: syncFit(false)
-    onFitChanged: root.noteWidgetsMoved()
 
     implicitWidth: root.vertical ? root.barSize : beginList.width + centerBox.width + endList.width
     implicitHeight: root.vertical ? beginList.height + centerBox.height + endList.height : root.barSize
 
     ModuleList {
       id: beginList
-      enabled: !sections.fit || sections.fit.begin
-      opacity: enabled ? 1 : 0
       keys: sections.active ? root.layoutWidgets.sections.centerBegin : []
       window: sections.active ? sections.window : null
       pool: sections.pool
       region: "centerBegin"
       fixedEdge: "end"
-      x: root.vertical ? Math.round((sections.width - width) / 2) : (sections.aroundNotch ? sections.notchStart - width : centerBox.x - width)
+      x: root.vertical ? Math.round((sections.width - width) / 2) : centerBox.x - width
       y: root.vertical ? centerBox.y - height : Math.round((sections.height - height) / 2)
     }
 
     ModuleList {
       id: endList
-      enabled: !sections.fit || sections.fit.end
-      opacity: enabled ? 1 : 0
       keys: sections.active ? root.layoutWidgets.sections.centerEnd : []
       window: sections.active ? sections.window : null
       pool: sections.pool
@@ -2879,17 +2735,12 @@ Item {
 
     CenterBox {
       id: centerBox
-      enabled: !sections.fit || sections.fit.box
-      opacity: enabled ? 1 : 0
       window: sections.window
       pool: sections.pool
       active: sections.active
-      fixedEdge: sections.besideRight ? "end" : (sections.aroundNotch ? "start" : "center")
-      beginGap: sections.aroundNotch ? sections.notchEnd - sections.notchStart : 0
-      allowBegin: beginList.enabled
-      allowEnd: endList.enabled
+      fixedEdge: sections.besideRight ? "end" : "center"
       crossSize: root.vertical ? sections.width : sections.height
-      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : (sections.aroundNotch ? sections.notchEnd : Math.round((sections.width - width) / 2)))
+      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : Math.round((sections.width - width) / 2))
       y: root.vertical ? Math.round((sections.height - height) / 2) : 0
     }
   }
@@ -2907,12 +2758,6 @@ Item {
     property var pool: null
     property bool active: true
     property string fixedEdge: "center"
-    // How far before the box centerBegin's inner end is, across a display
-    // notch, or 0 where centerBegin meets the box.
-    property real beginGap: 0
-    // False when crowding hides the neighbouring section, keeping drops out of it.
-    property bool allowBegin: true
-    property bool allowEnd: true
     // The bar's thickness: the least length along the bar a drop into the
     // box reaches.
     property real crossSize: 0
@@ -2940,7 +2785,7 @@ Item {
     }
 
     DropOutline {
-      visible: box.dragHere && box.enabled
+      visible: box.dragHere
       length: box.extent
       dropInto: box.dropInto
       x: root.vertical ? Math.round((box.width - across) / 2) : 0
@@ -3103,7 +2948,6 @@ Item {
     // The widgets the list shows, by their keys (root.layoutWidgets).
     property var keys: []
     property string region: ""
-    property string trayHostRegion: ""
     // The edge of each module that stays put when the module grows: the side
     // this list is anchored by. The centered box grows both ways.
     property string fixedEdge: "center"
@@ -3156,7 +3000,6 @@ Item {
             required property var modelData
             widgetKey: modelData.key
             region: moduleListRoot.region
-            trayHostRegion: moduleListRoot.trayHostRegion
             fixedEdge: BarModel.slotEdge(moduleListRoot.keys.length, moduleListRoot.keys.indexOf(modelData.key), moduleListRoot.fixedEdge, moduleListRoot.firstEdge, moduleListRoot.lastEdge)
             pool: moduleListRoot.pool
             window: moduleListRoot.window
@@ -3401,7 +3244,6 @@ Item {
 
     property string widgetKey: ""
     property string region: ""
-    property string trayHostRegion: ""
     property string fixedEdge: "center"
     property var pool: null
     // The bar surface its section is drawn on.
@@ -3566,8 +3408,7 @@ Item {
         readonly property int inset: Style.space(2)
 
         visible: opacity > 0
-        // A module that lights up what its panel hangs from needs no mark.
-        opacity: slot.panelOpen && !slot.dragSource && !(slot.activeItem && slot.activeItem.marksOwnPanel === true) ? 0.9 : 0
+        opacity: slot.panelOpen && !slot.dragSource ? 0.9 : 0
         color: Commons.Color.accent
         radius: Math.min(width, height) / 2
         width: root.vertical ? Style.space(2) : slot.panelIndicatorExtent
@@ -3605,7 +3446,6 @@ Item {
     }
     Binding { target: traySectionLoader.item; property: "window"; value: slot.window }
     Binding { target: traySectionLoader.item; property: "pool"; value: slot.pool }
-    Binding { target: traySectionLoader.item; property: "trayHostRegion"; value: slot.region }
     // Its widgets grow from the edge the tray anchors the section by.
     Binding { target: traySectionLoader.item; property: "fixedEdge"; value: slot.hostsTraySection && slot.activeItem.sectionEdge || "center" }
 
