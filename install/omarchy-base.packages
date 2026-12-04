@@ -52,8 +52,7 @@ fzf
 ghostscript
 git
 gliff
-gnome-keyring
-gnome-themes-extra
+omasecrets
 google-chrome
 greetd
 grim
@@ -91,7 +90,7 @@ maplemono-nf-cn-basic
 mariadb-libs
 mise-bin
 monologue
-gnome-disk-utility
+omadisk
 nodejs
 noto-fonts
 noto-fonts-cjk-vf
@@ -109,6 +108,7 @@ omarchy-nvim
 # Omarchy's English voice, which Omi speaks with. Brings omarchy-speech, to hear with.
 omarchy-voice
 omarchy-hyprland-titlebars
+omarchy-ssh-askpass
 # Local model recipes and their engine.
 omarchy-local-ai
 # Stock power-profiles-daemon has no cppc_cpufreq driver, so profiles do nothing
@@ -126,7 +126,7 @@ omasnap
 owe
 pacman-contrib
 pamixer
-papers
+omadoc
 pi-coding-agent
 plain
 playwright-cli
@@ -145,7 +145,7 @@ qt6-multimedia
 qt6-shadertools
 qt6-svg
 qt6-wayland
-qtengine
+qt6ct
 ttfx
 qemu-user-static-binfmt
 qrencode
