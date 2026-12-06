@@ -120,7 +120,6 @@ run_theme_set() {
     HOME="$test_home" \
     USER="${USER:-omarchy}" \
     LANG=C.UTF-8 \
-    TMPDIR="${TMPDIR:-/tmp}" \
     OMARCHY_PATH="$ROOT" \
     HYPRLAND_INSTANCE_SIGNATURE=test_1_1 \
     PATH="$stub_bin:$ROOT/cmd/omarchy-theme/build:$ROOT/bin:$tools_bin" \
