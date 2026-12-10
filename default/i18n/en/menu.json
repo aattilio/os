@@ -845,11 +845,8 @@
   "setup.security.fingerprint": {
     "label": "Fingerprint"
   },
-  "setup.security.sshd": {
-    "label": "SSHD"
-  },
   "setup.security.fido2": {
-    "label": "Fido2",
+    "label": "Security Key",
     "description": "Use a YubiKey or other FIDO2 key for sudo and admin prompts"
   },
   "setup.security.ssh": {
@@ -898,10 +895,6 @@
   "setup.security.tpm": {
     "label": "Disk Lock",
     "description": "Make the disk open only in this computer, using its TPM security chip"
-  },
-  "setup.security.ssh-agent": {
-    "label": "SSH Agent"
-  },
   },
   "setup.git": {
     "label": "Git"
@@ -1447,9 +1440,6 @@
   },
   "remove.service.microsoft": {
     "label": "Microsoft"
-  },
-  "remove.service.ssh-agent": {
-    "label": "SSH Agent"
   },
   "remove.ai.desktop.amp": {
     "label": "Amp"
