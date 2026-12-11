@@ -14,6 +14,11 @@ function normalizePosition(value) {
   return /^(top|bottom|left|right)$/.test(next) ? next : "top"
 }
 
+// A widget's popup has its own surface; it must not pin the bar on screen.
+function shouldTuck(autohide, revealed, dragActive, _widgetOpen) {
+  return autohide === true && revealed !== true && dragActive !== true
+}
+
 function entrySettings(entry) {
   if (!isPlainObject(entry)) return {}
   var copy = {}
@@ -778,6 +783,7 @@ if (typeof module !== "undefined") {
     popoutAlign: popoutAlign,
     slotEdge: slotEdge,
     sections: sections,
+    shouldTuck: shouldTuck,
     normalizePosition: normalizePosition,
     entrySettings: entrySettings,
     entryId: entryId,
