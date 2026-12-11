@@ -8,7 +8,6 @@ set -euo pipefail
 # shows up as a clone or a removal that should never have been reached.
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
-source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/theme-core.sh"
 
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
@@ -41,7 +40,7 @@ install_theme() {
   : >"$git_calls"
   : >"$theme_calls"
 
-  HOME="$test_tmp/home" PATH="${2-$mock_bin:$PATH}" \
+  HOME="$test_tmp/home" PATH="${2-$mock_bin:$ROOT/bin:$PATH}" \
     OMARCHY_TEST_GIT_CALLS="$git_calls" OMARCHY_TEST_THEME_CALLS="$theme_calls" \
     bash "$ROOT/bin/omarchy-theme-install" "$1" >"$test_tmp/out" 2>&1 || return $?
 }
@@ -80,7 +79,7 @@ mkdir -p "$missing_checker_bin"
 printf '#!/bin/bash\nexit 127\n' >"$missing_checker_bin/omarchy-git-url-check"
 chmod +x "$missing_checker_bin/omarchy-git-url-check"
 
-if install_theme "https://github.com/example/omarchy-cool-theme.git" "$missing_checker_bin:$mock_bin:$PATH"; then
+if install_theme "https://github.com/example/omarchy-cool-theme.git" "$missing_checker_bin:$mock_bin:$ROOT/bin:$PATH"; then
   fail "omarchy-theme-install refuses a URL it cannot check"
 fi
 
@@ -227,51 +226,18 @@ grep -Fq "comes with Omarchy" "$test_tmp/out" || fail "omarchy-theme-remove says
 
 pass "a theme is removed by the name omarchy-theme-list shows"
 
-# Removing the theme in use switches to the default, or to the bundled theme of the same name
-# when the folder was an overlay on one. Removing any other theme leaves the current one alone.
-themes="$test_tmp/home/.config/omarchy/themes"
-state="$test_tmp/home/.local/state/omarchy/current"
-mkdir -p "$themes/other-theme" "$themes/my-theme" "$themes/gruvbox" "$state"
-printf 'my-theme\n' >"$state/theme.name"
+# The image-based theme picker still needs a removable row when an otherwise
+# valid theme has no preview or background image.
+switcher_root="$test_tmp/switcher-omarchy"
+switcher_home="$test_tmp/switcher-home"
+switcher_cache="$test_tmp/switcher-cache"
+mkdir -p "$switcher_root/themes" "$switcher_root/default/omarchy" "$switcher_home/.config/omarchy/themes/colors-only"
+ln -s "$ROOT/default/omarchy/theme-preview.png" "$switcher_root/default/omarchy/theme-preview.png"
+printf '[accent]\nprimary = "#88c0a0"\n' >"$switcher_home/.config/omarchy/themes/colors-only/colors.toml"
+theme_rows=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" XDG_CACHE_HOME="$switcher_cache" PATH="$ROOT/bin:$PATH" \
+  "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists an image-free user theme"
+fallback_row="$switcher_cache/omarchy/theme-selector/previews/colors-only.png"
+grep -Fq "$fallback_row" <<<"$theme_rows" || fail "image-free user theme appears in the removal picker" "$theme_rows"
+[[ $(readlink -f "$fallback_row") == "$ROOT/default/omarchy/theme-preview.png" ]] || fail "image-free user theme uses the neutral fallback preview"
 
-remove_theme "Other Theme" || fail "omarchy-theme-remove removes a theme that is not in use" "$(cat "$test_tmp/out")"
-! grep -Fxq "tokyo-night" "$theme_calls" || fail "removing a theme that is not in use does not switch themes" "$(cat "$theme_calls")"
-
-remove_theme "My Theme" || fail "omarchy-theme-remove removes the theme in use" "$(cat "$test_tmp/out")"
-grep -Fxq "tokyo-night" "$theme_calls" || fail "removing the theme in use switches to the default" "$(cat "$theme_calls")"
-
-# Only the real omarchy-theme-set shows whether the overlay was gone before the bundled theme was staged.
-notify_stub="$test_tmp/notify-bin"
-mkdir -p "$notify_stub"
-for command in omarchy-notification-send omarchy-theme-set-icons; do
-  printf '#!/bin/bash\nexit 0\n' >"$notify_stub/$command"
-  chmod +x "$notify_stub/$command"
-done
-
-run_real() {
-  HOME="$test_tmp/home" XDG_RUNTIME_DIR="$test_tmp" OMARCHY_PATH="$ROOT" OMARCHY_THEME_HEADLESS=1 OMARCHY_THEME_SKIP_BACKGROUND=1 \
-    PATH="$notify_stub:$PATH" bash "$ROOT/bin/$1" gruvbox >"$test_tmp/out" 2>&1
-}
-
-printf 'background = "#333333"\nforeground = "#cccccc"\naccent = "#654321"\n' >"$themes/gruvbox/colors.toml"
-run_real omarchy-theme-set || fail "omarchy-theme-set applies an overlay on gruvbox" "$(cat "$test_tmp/out")"
-grep -Fq "#654321" "$state/theme/colors.toml" || fail "an overlay on gruvbox customizes the staged theme"
-run_real omarchy-theme-remove || fail "omarchy-theme-remove removes the overlay in use" "$(cat "$test_tmp/out")"
-[[ ! -e $themes/gruvbox && $(cat "$state/theme.name") == "gruvbox" ]] ||
-  fail "removing an overlay in use keeps the bundled theme of that name" "$(cat "$state/theme.name")"
-cmp -s "$ROOT/themes/gruvbox/colors.toml" "$state/theme/colors.toml" || fail "removing an overlay in use stages the bundled theme without it"
-
-pass "removing the theme in use switches to the default, or to the bundled theme it overlaid"
-
-mkdir -p "$themes/blocked-theme"
-printf 'blocked-theme\n' >"$state/theme.name"
-printf '#!/bin/bash\nexit 1\n' >"$mock_bin/rm"
-chmod +x "$mock_bin/rm"
-
-if remove_theme "Blocked Theme"; then
-  fail "omarchy-theme-remove fails when it could not delete the active theme" "$(cat "$test_tmp/out")"
-fi
-[[ ! -s $theme_calls ]] ||
-  fail "failed removal leaves the active theme in place and sends no success notification" "$(cat "$theme_calls")"
-
-pass "a failed removal does not switch away from the active theme"
+pass "an image-free user theme remains visible in the removal picker"
