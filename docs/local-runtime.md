@@ -7,7 +7,7 @@
 All upgrades and runtime builds are based exclusively on the `local` branch of `aattilio/os`. No other branch, checkout, or private line may be the base of an upgrade.
 
 - The persistent source checkout is `/omarchy` (`OMARCHY_SOURCE_PATH`). It must track `aattilio/os:local` exactly. If it has diverged (local-only commits), preserve them on a backup branch and `git reset --hard` to `aattilio/local`; never let a private line accumulate next to the published one. Clean merges keep local deletions, so a diverged checkout drifts away from the published branch instead of following it.
-- Working checkouts commit on `local` and push to `aattilio/os`; `/omarchy` receives them through the update flow's merge (`omarchy-update-dev`, incoming wins for `aattilio/local`).
+- Working checkouts commit on `local` and push to `aattilio/os`; `/omarchy` receives them through the update flow's merge (`omarchy-update-dev`, local wins every conflict, including against `aattilio/local`).
 - Working checkouts must not be the build source: the runtime is always rebuilt from `/omarchy`.
 
 ## Package version and channel

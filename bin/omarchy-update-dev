@@ -46,21 +46,6 @@ resolve_unmerged_paths() {
   done < <(git -C "$checkout" diff --name-only --diff-filter=U -z)
 }
 
-# The published downstream branch is the new shoe: on a conflicting hunk it
-# kicks out the old one the checkout holds. What the branch deleted counts as
-# its word too, so a delete/modify conflict resolves as a deletion.
-resolve_unmerged_paths_incoming_wins() {
-  local ref=$1 path
-  while IFS= read -r -d '' path; do
-    if git_in_checkout cat-file -e "$ref:$path" 2>/dev/null &&
-      git -C "$checkout" checkout --theirs -- "$path" 2>/dev/null; then
-      git -C "$checkout" add -- "$path"
-    else
-      git -C "$checkout" rm -f -- "$path"
-    fi
-  done < <(git -C "$checkout" diff --name-only --diff-filter=U -z)
-}
-
 merge_with_local_wins() {
   local ref=$1 description=$2
 
@@ -76,26 +61,6 @@ merge_with_local_wins() {
     return 1
   fi
   resolve_unmerged_paths
-
-  git_in_checkout commit --no-edit
-  rm -f -- "$merge_marker"
-}
-
-merge_with_incoming_wins() {
-  local ref=$1 description=$2
-
-  echo "Merging $description into the local Omarchy branch (the published version wins conflicts)."
-  printf '%s\n%s\n' "$(git -C "$checkout" rev-parse HEAD)" "$(git -C "$checkout" rev-parse "$ref")" >"$merge_marker"
-  if git_in_checkout merge --no-edit -X theirs "$ref"; then
-    rm -f -- "$merge_marker"
-    return 0
-  fi
-
-  if ! git -C "$checkout" rev-parse --verify -q MERGE_HEAD >/dev/null; then
-    rm -f -- "$merge_marker"
-    return 1
-  fi
-  resolve_unmerged_paths_incoming_wins "$ref"
 
   git_in_checkout commit --no-edit
   rm -f -- "$merge_marker"
@@ -148,18 +113,10 @@ recover_interrupted_update() {
     fi
 
     if [[ -n $(git -C "$checkout" ls-files -u) ]]; then
-      # The side a merge's conflicts resolve to is the side it was merging:
-      # an interrupted downstream merge takes the published version, anything
-      # else keeps the local side.
-      merge_head=$(git -C "$checkout" rev-parse MERGE_HEAD 2>/dev/null || true)
-      downstream_head=$(git -C "$checkout" rev-parse --verify refs/remotes/aattilio/local 2>/dev/null || true)
-      if [[ -n $downstream_head && $merge_head == "$downstream_head" ]]; then
-        echo "Concluding the interrupted merge, taking the published downstream side of its conflicts."
-        resolve_unmerged_paths_incoming_wins refs/remotes/aattilio/local
-      else
-        echo "Concluding the interrupted merge, keeping the local side of its conflicts."
-        resolve_unmerged_paths
-      fi
+      # Every merge this updater runs keeps the local side on conflicts, so
+      # an interrupted merge concludes the same way.
+      echo "Concluding the interrupted merge, keeping the local side of its conflicts."
+      resolve_unmerged_paths
       git_in_checkout commit --no-edit
     else
       echo "Concluding the interrupted merge left uncommitted in $checkout."
@@ -210,10 +167,10 @@ if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio;
 fi
 
 if [[ -n $downstream_remote ]]; then
-  # The published branch is the new shoe: it always wins conflicts, whatever
-  # the checkout held.
+  # The checkout's own branch always wins conflicts, whatever the published
+  # branch holds.
   fetch_filtered "$downstream_remote" '+refs/heads/local:refs/remotes/aattilio/local'
-  merge_with_incoming_wins refs/remotes/aattilio/local "the published downstream branch"
+  merge_with_local_wins refs/remotes/aattilio/local "the published downstream branch"
 
   # Still anchored to the father: upstream changes keep merging with the
   # local side winning, so the downstream takes its own path over them.
