@@ -146,6 +146,9 @@ from omarchy_voice.preview import PreviewSpeechClient, VoiceTurnPreview
 from omarchy_voice.language import voice_phrase
 from omarchy_voice import computer
 
+def stream(*deltas):
+  return io.BytesIO("".join("data: " + json.dumps({"choices": [{"delta": delta}]}) + "\n\n" for delta in deltas).encode())
+
 tmp = Path(sys.argv[1])
 
 # Screen capture requires a direct, affirmative request in the current turn.
