@@ -8,12 +8,31 @@ set -euo pipefail
 
 repo_root=${1:-.}
 
-# 1. Remove any dock files if upstream reintroduced them.
+# 1. Remove any dock files if upstream reintroduced them, together with the
+# test and fixture only the dock had and its menu strings: the local menu no
+# longer declares them, so leaving the strings behind would fail the i18n
+# orphan check after every sync.
 rm -rf \
   "$repo_root/shell/plugins/dock" \
   "$repo_root/bin/omarchy-dock" \
   "$repo_root/bin/omarchy-refresh-dock" \
-  "$repo_root/default/hypr/toggles/dock-"*.lua
+  "$repo_root/default/hypr/toggles/dock-"*.lua \
+  "$repo_root/test/shell.d/dock-test.sh" \
+  "$repo_root/test/shell.d/fixtures/dock-menu"
+python3 - "$repo_root" <<'PY'
+from pathlib import Path
+import json
+import sys
+
+root = Path(sys.argv[1])
+for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
+    data = json.loads(catalog.read_text(encoding="utf-8"))
+    trimmed = {k: v for k, v in data.items() if not k.startswith("appearance.dock")}
+    if trimmed != data:
+        catalog.write_text(
+            json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+PY
 
 # 2. Neutralize any float = true rules in default/hypr/apps or windows.lua,
 # and ensure the pure-scrolling catch-all rule remains present.
