@@ -33,6 +33,23 @@ assertDeepEqual(
 )
 
 assertDeepEqual(
+  menu.dmenuPalette('palette:#101418,#eceff4,#88c0a0\tColors Only\tcolors-only'),
+  ['#101418', '#eceff4', '#88c0a0'],
+  'dmenu palette glyphs expose only valid native color swatches'
+)
+assertDeepEqual(
+  menu.dmenuPalette('palette:#101418,not-a-color,#abcdef\tColors Only\tcolors-only'),
+  ['#101418', '#abcdef'],
+  'dmenu palette glyphs reject invalid colors'
+)
+assertDeepEqual(menu.dmenuPalette('\tArtwork Only\tartwork-only'), [], 'text-only theme rows have no palette')
+assertEqual(
+  menu.dmenuValue('palette:#101418,#eceff4\tColors Only\tcolors-only'),
+  'Colors Only\tcolors-only',
+  'palette glyphs never become part of the selected theme key'
+)
+
+assertDeepEqual(
   menu.summonAction("omarchy-shell shell summon omarchy.speedtest"),
   { id: 'omarchy.speedtest', payload: '{}' },
   'menu runs a bare summon action in-process'

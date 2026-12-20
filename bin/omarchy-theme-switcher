@@ -2,154 +2,84 @@
 
 # omarchy:summary=Open the Omarchy theme switcher
 
-print_rows=false
+set -euo pipefail
 
-# The shell's picker opens from rows it already holds and runs this to refresh
-# them, so the theme list never waits on the index below.
-if [[ $1 == "--print-rows" ]]; then
+print_rows=false
+if [[ ${1:-} == "--print-rows" ]]; then
   print_rows=true
   shift
 fi
 
 USER_THEMES_PATH="$HOME/.config/omarchy/themes"
 OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
-HIDDEN_THEMES_PATH="$HOME/.config/omarchy/hidden-themes"
-CACHE_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy/theme-selector"
-preview_dir="$CACHE_PATH/previews"
-fallback_preview="$OMARCHY_PATH/default/omarchy/theme-preview.png"
-fast_signature_file="$CACHE_PATH/fast-signature"
+current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null || true)
 
-mkdir -p "$preview_dir"
+options=()
+selected_value=""
+declare -A COLOR=()
 
-find_preview() {
-  local theme_path="$1"
-  local ext match best=""
-  local -a matches=()
-
-  shopt -s nullglob nocaseglob
-  for ext in png jpg jpeg webp gif bmp mp4 m4v mov webm mkv avi; do
-    matches=("$theme_path/"[p]review."$ext")
-    for match in "${matches[@]}"; do
-      if [[ -f $match ]]; then
-        shopt -u nocaseglob
-        printf '%s\n' "$match"
-        return
-      fi
-    done
+while IFS= read -r theme_name; do
+  [[ -n $theme_name ]] || continue
+  label=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$theme_name")
+  colors=""
+  for candidate in "$USER_THEMES_PATH/$theme_name/colors.toml" "$OMARCHY_THEMES_PATH/$theme_name/colors.toml"; do
+    if [[ -f $candidate ]]; then
+      colors=$candidate
+      break
+    fi
   done
 
-  if [[ -d $theme_path/backgrounds ]]; then
-    for ext in jpg jpeg png gif bmp webp mp4 m4v mov webm mkv avi; do
-      for match in "$theme_path/backgrounds"/*."$ext"; do
-        [[ -f $match ]] || continue
-        if [[ -z $best || $match < $best ]]; then
-          best="$match"
-        fi
-      done
-    done
-  fi
-  shopt -u nocaseglob
+  palette=""
+  if [[ -n $colors ]]; then
+    COLOR=()
+    while IFS=$'\t' read -r key value; do
+      COLOR[$key]=$value
+    done < <(omarchy-theme-color --file "$colors" --all 2>/dev/null)
 
-  [[ -n $best ]] && printf '%s\n' "$best"
-}
-
-add_theme_preview() {
-  local theme_name="$1"
-  local preview="$2"
-  local extension="${preview##*.}"
-  extension="${extension,,}"
-
-  [[ -n $preview ]] || return
-  [[ -e $preview_dir/$theme_name.$extension ]] && return
-
-  ln -s "$preview" "$preview_dir/$theme_name.$extension"
-}
-
-shopt -s nullglob
-sig_dirs=()
-for theme_dir in "$USER_THEMES_PATH" "$OMARCHY_THEMES_PATH"; do
-  if [[ -d $theme_dir ]]; then
-    sig_dirs+=("$theme_dir")
-    for theme_path in "$theme_dir"/*; do
-      if [[ -d $theme_path || -L $theme_path ]]; then
-        sig_dirs+=("$theme_path")
+    swatches=()
+    for key in background foreground accent red yellow green cyan blue magenta; do
+      value=${COLOR[$key]:-}
+      if [[ $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+        swatches+=("$value")
       fi
     done
+    if (( ${#swatches[@]} > 0 )); then
+      palette="palette:$(IFS=,; echo "${swatches[*]}")"
+    fi
   fi
-done
 
-fast_signature="v3"$'\n'
-for marker in "$HIDDEN_THEMES_PATH"/*; do
-  [[ -f $marker ]] && fast_signature+="hidden:${marker##*/}"$'\n'
-done
-if (( ${#sig_dirs[@]} > 0 )); then
-  fast_signature+="$(stat -Lc '%n:%Y' "${sig_dirs[@]}" 2>/dev/null)"$'\n'
-fi
-
-if [[ ! -f $fast_signature_file ]] || ! cmp -s "$fast_signature_file" <(printf '%s' "$fast_signature"); then
-  rm -rf "$preview_dir"
-  mkdir -p "$preview_dir"
-
-  # A user's copy of a theme supplies its colors ahead of the built-in one.
-  # The preview is the theme's palette, rendered: never a screenshot, so every
-  # theme previews the same way and nothing depends on a capture staying
-  # current. Themes without a colors.toml fall back to shipped artwork.
-  while read -r theme_name; do
-    [[ -n $theme_name ]] || continue
-    preview=""
-
-    for colors in "$USER_THEMES_PATH/$theme_name/colors.toml" "$OMARCHY_THEMES_PATH/$theme_name/colors.toml"; do
-      [[ -f $colors ]] || continue
-      if omarchy-theme-preview-generate "$colors" "$preview_dir/$theme_name.png" 2>/dev/null; then
-        preview="$preview_dir/$theme_name.png"
-      fi
-      break
-    done
-
-    if [[ -z $preview ]]; then
-      preview=$(find_preview "$USER_THEMES_PATH/$theme_name")
-
-      if [[ -z $preview ]]; then
-        preview=$(find_preview "$OMARCHY_THEMES_PATH/$theme_name")
-      fi
-
-      if [[ -z $preview && -f $fallback_preview ]]; then
-        preview="$fallback_preview"
-      fi
-    fi
-
-    if [[ -z $preview && -f $fallback_preview ]]; then
-      preview="$fallback_preview"
-    fi
-
-    if [[ -z $preview && -f $fallback_preview ]]; then
-      preview="$fallback_preview"
-    fi
-
-    add_theme_preview "$theme_name" "$preview"
-  done < <(omarchy-theme-list --folders)
-
-  printf '%s' "$fast_signature" >"$fast_signature_file"
-fi
-
-current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-selected_preview=""
-for extension in png jpg jpeg webp gif bmp mp4 m4v mov webm mkv avi; do
-  if [[ -e $preview_dir/$current_theme.$extension ]]; then
-    selected_preview="$preview_dir/$current_theme.$extension"
-    break
+  # The first tab-separated field is a glyph or palette and is never returned.
+  # A leading empty field keeps text-only themes in the same stable format.
+  if [[ -n $palette ]]; then
+    option="$palette"$'\t'"$label"$'\t'"$theme_name"
+  else
+    option=$'\t'"$label"$'\t'"$theme_name"
   fi
-done
-menu_args=(
-  --print-name
-  --show-labels
-  --filterable
-  --lazy-thumbnails
-  --selected "$selected_preview"
-)
+  options+=("$option")
+
+  if [[ $theme_name == "$current_theme" ]]; then
+    selected_value="$label"$'\t'"$theme_name"
+  fi
+done < <(omarchy-theme-list --folders)
 
 if [[ $print_rows == true ]]; then
-  menu_args+=(--print-rows)
+  if (( ${#options[@]} > 0 )); then
+    printf '%s\n' "${options[@]}"
+  fi
+  exit 0
 fi
 
-exec omarchy-menu-images "${menu_args[@]}" "$preview_dir"
+if (( ${#options[@]} == 0 )); then
+  exit 3
+fi
+
+menu_args=(--width 520 --maxheight 520)
+if [[ -n $selected_value ]]; then
+  menu_args+=(--selected "$selected_value")
+fi
+
+selection=$(omarchy-menu-select "$(omarchy-i18n firstRun.themeTitle)" "${options[@]}" -- "${menu_args[@]}") || exit $?
+theme_name=${selection##*$'\t'}
+[[ -n $theme_name ]] || exit 1
+
+exec omarchy-theme-set "$theme_name"

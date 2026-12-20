@@ -3,6 +3,8 @@
 bin/omarchy-dock
 bin/omarchy-refresh-dock
 bin/omarchy-theme-set-gnome
+bin/omarchy-theme-preview-generate
+default/omarchy/theme-preview.png
 default/hypr/toggles/dock-glassy.lua
 default/nautilus-python/extensions/localsend.py
 default/nautilus-python/extensions/transcode.py
@@ -12,3 +14,4 @@ shell/plugins/dock/
 test/shell.d/dock-test.sh
 test/shell.d/fixtures/dock-menu/
 test/shell.d/ollama-apple-install-test.sh
+themes/*/preview.png

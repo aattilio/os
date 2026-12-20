@@ -694,6 +694,18 @@ function summonAction(action) {
 }
 
 
+// A dmenu glyph may carry native palette swatches as
+// "palette:#rrggbb,#rrggbb". Only valid six-digit hex colors are rendered;
+// the glyph itself is never part of the returned selection.
+function dmenuPalette(option) {
+  var parts = String(option || "").split("\t")
+  var glyph = parts.length > 1 ? parts[0] : ""
+  if (glyph.indexOf("palette:") !== 0) return []
+  return glyph.substring(8).split(",").filter(function(color) {
+    return /^#[0-9a-fA-F]{6}$/.test(color)
+  })
+}
+
 // Multi-select requests return stable values, without icons, in option order.
 function dmenuValue(option) {
   var parts = String(option || "").split("\t")
@@ -811,6 +823,7 @@ if (typeof module !== "undefined") {
     matchesQuery: matchesQuery,
     searchScore: searchScore,
     dmenuValue: dmenuValue,
+    dmenuPalette: dmenuPalette,
     dmenuSelections: dmenuSelections,
     toggleDmenuSelection: toggleDmenuSelection,
     parseKeybindingsRecords: parseKeybindingsRecords,

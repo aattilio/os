@@ -11,7 +11,7 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/default/hypr/toggles" "$repo/default/uwsm/env.d" "$repo/install" \
   "$repo/default/nautilus-python/extensions" "$repo/default/themed" \
   "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
-  "$repo/.github/local-policy"
+  "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/.github/local-policy"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
@@ -21,7 +21,9 @@ touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
   "$repo/default/themed/qtengine.colors.tpl" \
   "$repo/install/user/first-run/gtk-primary-paste.sh" \
   "$repo/test/shell.d/fixtures/dock-menu/shell.qml" \
-  "$repo/test/shell.d/ollama-apple-install-test.sh"
+  "$repo/test/shell.d/ollama-apple-install-test.sh" \
+  "$repo/themes/tokyo-night/preview.png" "$repo/default/omarchy/theme-preview.png" \
+  "$repo/bin/omarchy-theme-preview-generate"
 printf 'o.window("foo", { float = true })\n' >"$repo/default/hypr/apps/foo.lua"
 printf 'o.window("bar", { idle_inhibit = "always" })\n' >"$repo/default/hypr/windows.lua"
 cat >"$repo/default/hypr/workspace-modes.lua" <<'LUA'
@@ -69,6 +71,9 @@ grep -qx "new-upstream-arm-app" "$repo/install/omarchy-aarch64.packages" || fail
 [[ ! -e $repo/test/shell.d/fixtures/dock-menu ]] || fail "manifest directory should stay removed"
 [[ ! -e $repo/test/shell.d/ollama-apple-install-test.sh ]] || fail "manifest path should stay removed"
 [[ ! -e $repo/extra-removed.txt ]] || fail "extra sync manifest path should stay removed"
+[[ ! -e $repo/themes/tokyo-night/preview.png ]] || fail "theme preview glob should stay removed"
+[[ ! -e $repo/default/omarchy/theme-preview.png ]] || fail "theme preview fallback should stay removed"
+[[ ! -e $repo/bin/omarchy-theme-preview-generate ]] || fail "image preview generator should stay removed"
 ! grep -qx "extra-removed-package" "$repo/install/omarchy-base.packages" || fail "extra sync package should stay removed"
 
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---

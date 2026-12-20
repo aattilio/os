@@ -23,6 +23,7 @@ fi
 
 python3 - "$repo_root" "$extra_policy_dir" <<'PY'
 from pathlib import Path, PurePosixPath
+import glob
 import json
 import shutil
 import sys
@@ -51,13 +52,23 @@ def entries(name):
     return result
 
 
-# 1. Keep every locally removed path absent, including whole directory trees.
-for line in entries("removed-paths"):
-    target = root / line
+def targets_for(line):
+    if glob.has_magic(line):
+        return list(root.glob(line))
+    return [root / line]
+
+
+def remove_target(target):
     if target.is_symlink() or target.is_file():
         target.unlink()
     elif target.is_dir():
         shutil.rmtree(target)
+
+
+# 1. Keep every locally removed path absent, including whole directory trees.
+for line in entries("removed-paths"):
+    for target in targets_for(line):
+        remove_target(target)
 
 # Dock toggles use a prefix rather than one fixed filename.
 for toggle in (root / "default/hypr/toggles").glob("dock-*.lua"):
@@ -83,9 +94,9 @@ for manifest in sorted((root / "install").rglob("*.packages")):
 
 # Verify the invariants before a caller is allowed to publish the branch.
 for line in entries("removed-paths"):
-    target = root / line
-    if target.exists() or target.is_symlink():
-        raise SystemExit(f"Removed path is still present: {line}")
+    for target in targets_for(line):
+        if target.exists() or target.is_symlink():
+            raise SystemExit(f"Removed path is still present: {line}")
 if any((root / "default/hypr/toggles").glob("dock-*.lua")):
     raise SystemExit("A dock toggle is still present")
 for manifest in sorted((root / "install").rglob("*.packages")):

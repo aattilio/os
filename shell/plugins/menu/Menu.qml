@@ -721,7 +721,8 @@ Item {
     var query = root.filterText.trim().toLowerCase()
     for (var i = 0; i < root.dmenuOptions.length; i++) {
       // An option is "<label>", "<glyph>\t<label>", or
-      // "<glyph>\t<label>\t<subtext>". The glyph never comes back with the
+      // "<glyph>\t<label>\t<subtext>". A glyph may be "palette:#rrggbb,#rrggbb"
+      // to render native color swatches. Glyphs never come back with the
       // selection; the subtext renders under the label, filters alongside it,
       // and returns with the selection as a stable key for same-named rows.
       var parts = String(root.dmenuOptions[i] || "").split("\t")
@@ -1789,7 +1790,11 @@ Item {
 
               readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
               readonly property bool isApp: row.kind === "app"
-              readonly property bool hasIcon: row.icon.length > 0 || row.isApp
+              readonly property bool hasPalette: row.kind === "dmenu" && row.icon.indexOf("palette:") === 0
+              readonly property var paletteColors: row.hasPalette && row.itemId.indexOf("dmenu.") === 0
+                ? MenuModel.dmenuPalette(root.dmenuOptions[Number(row.itemId.substring(6))])
+                : []
+              readonly property bool hasIcon: (row.icon.length > 0 && !row.hasPalette) || row.isApp || row.hasPalette
 
               width: ListView.view.width
               height: root.rowHeightForDetail(row.itemId, row.detail)
@@ -1817,7 +1822,7 @@ Item {
               Text {
                 id: iconText
                 textFormat: Text.PlainText
-                visible: row.hasIcon && !row.isApp
+                visible: row.hasIcon && !row.isApp && !row.hasPalette
                 readonly property string glyphFont: row.altVariant ? row.altVariant.iconFont : row.iconFont
                 text: row.altVariant ? row.altVariant.icon : row.icon
                 color: row.hasCursor ? root.selectedText : root.foreground
@@ -1843,6 +1848,28 @@ Item {
                 }
               }
 
+              Row {
+                id: paletteRow
+                visible: row.hasPalette
+                spacing: Style.space(4)
+                height: Style.space(20)
+                anchors.left: parent.left
+                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
+                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
+
+                Repeater {
+                  model: row.paletteColors
+                  delegate: Rectangle {
+                    width: Style.space(18)
+                    height: Style.space(18)
+                    radius: Math.min(root.cornerRadius, Style.space(4))
+                    color: modelData
+                    border.color: Util.alpha(root.foreground, 0.25)
+                    border.width: 1
+                  }
+                }
+              }
+
               Image {
                 id: appIconImage
                 visible: row.isApp
@@ -1864,7 +1891,7 @@ Item {
 
               Column {
                 id: contentColumn
-                anchors.left: row.hasIcon ? iconText.right : parent.left
+                anchors.left: row.hasPalette ? paletteRow.right : (row.hasIcon ? iconText.right : parent.left)
                 anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
                 anchors.right: row.isApp ? uninstallButton.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left)
                 anchors.rightMargin: root.isSnapshotRow(row.itemId) ? root.rowReservedBorderRight + Style.space(8) : Style.space(6)

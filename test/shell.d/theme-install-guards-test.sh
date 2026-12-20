@@ -248,24 +248,18 @@ remove_theme "Walk Handmade Theme" || fail "omarchy-theme-remove removes a folde
 [[ ! -e $test_tmp/home/.config/omarchy/themes/my-theme && ! -e "$test_tmp/home/.config/omarchy/themes/Walk Handmade Theme" ]] ||
   fail "omarchy-theme-remove deletes the folders it named"
 
-cat >"$mock_bin/omarchy-menu-images" <<'EOF'
-#!/bin/bash
-find "${@: -1}" -maxdepth 1 \( -type l -o -type f \) -printf '%f\n'
-EOF
-chmod +x "$mock_bin/omarchy-menu-images"
-
-preview_names() {
-  HOME="$test_tmp/home" XDG_CACHE_HOME="$test_tmp/cache" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
+switcher_rows() {
+  HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" PATH="$mock_bin:$ROOT/bin:$PATH" \
     bash "$ROOT/bin/omarchy-theme-switcher" --print-rows
 }
 
-preview_names | grep -Eq '^tokyo-night\.' || fail "a bundled theme initially appears in the picker"
+switcher_rows | grep -Fq $'\ttokyo-night' || fail "a bundled theme initially appears in the picker"
 remove_theme "Tokyo Night" || fail "a bundled theme can be hidden" "$(cat "$test_tmp/out")"
 if HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fxq "Tokyo Night"; then
   fail "a hidden bundled theme is still listed"
 fi
-if preview_names | grep -Eq '^tokyo-night\.'; then
-  fail "the picker still shows a cached preview for the hidden theme"
+if switcher_rows | grep -Fq $'\ttokyo-night'; then
+  fail "the picker still shows the hidden theme"
 fi
 [[ -d $ROOT/themes/tokyo-night ]] || fail "hiding a theme must preserve the packaged files"
 mkdir -p "$test_tmp/home/.local/state/omarchy/current"
@@ -273,56 +267,54 @@ printf 'everforest\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 remove_theme --restore "Tokyo Night" || fail "a bundled theme can be restored"
 HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fxq "Tokyo Night" ||
   fail "a restored bundled theme is missing from the list"
-preview_names | grep -Eq '^tokyo-night\.' || fail "a restored bundled theme is missing from the picker"
+switcher_rows | grep -Fq $'\ttokyo-night' || fail "a restored bundled theme is missing from the picker"
 pass "a bundled theme can be hidden and restored without changing its files"
 
 printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 personal_theme_folders=$(HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" --folders)
 grep -Fxq tokyo-night <<<"$personal_theme_folders" || fail "restored themes remain selectable when inactive"
 
-# The image-based theme picker still needs a removable row when an otherwise
-# valid theme has no preview or background image. A theme with a colors.toml
-# gets its palette rendered as the preview instead; only a theme without one
-# falls back to the neutral artwork.
+# Palette rows are native swatches, never image paths. A theme without a
+# colors.toml remains available as a text-only row.
 switcher_root="$test_tmp/switcher-omarchy"
 switcher_home="$test_tmp/switcher-home"
-switcher_cache="$test_tmp/switcher-cache"
-mkdir -p "$switcher_root/themes" "$switcher_root/default/omarchy" \
-  "$switcher_home/.config/omarchy/themes/colors-only" "$switcher_home/.config/omarchy/themes/artwork-only/backgrounds"
-ln -s "$ROOT/default/omarchy/theme-preview.png" "$switcher_root/default/omarchy/theme-preview.png"
+mkdir -p "$switcher_root/themes" \
+  "$switcher_home/.config/omarchy/themes/colors-only" \
+  "$switcher_home/.config/omarchy/themes/artwork-only"
 printf 'accent = "#88c0a0"\nbackground = "#101418"\nforeground = "#eceff4"\nred = "#bf616a"\nyellow = "#ebcb8b"\ngreen = "#a3be8c"\ncyan = "#88c0d0"\nblue = "#81a1c1"\nmagenta = "#b48ead"\n' >"$switcher_home/.config/omarchy/themes/colors-only/colors.toml"
-cp "$ROOT/default/omarchy/theme-preview.png" "$switcher_home/.config/omarchy/themes/artwork-only/preview.png"
-theme_rows=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" XDG_CACHE_HOME="$switcher_cache" PATH="$ROOT/bin:$PATH" \
-  "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists an image-free user theme"
-rendered_row="$switcher_cache/omarchy/theme-selector/previews/colors-only.png"
-grep -Fq "$rendered_row" <<<"$theme_rows" || fail "image-free user theme appears in the removal picker" "$theme_rows"
-[[ -f $rendered_row && ! -L $rendered_row && $(identify -format '%wx%h' "$rendered_row") == "480x270" ]] ||
-  fail "a colors-only theme previews its rendered palette" "$(ls -la "$rendered_row" 2>&1)"
-[[ $(readlink -f "$switcher_cache/omarchy/theme-selector/previews/artwork-only.png") == "$switcher_home/.config/omarchy/themes/artwork-only/preview.png" ]] ||
-  fail "a theme without colors.toml still previews its shipped artwork"
+printf 'not an image\n' >"$switcher_home/.config/omarchy/themes/artwork-only/preview.png"
+theme_rows=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists palette and text-only themes"
+grep -Eq '^palette:.*#101418' <<<"$theme_rows" || fail "a colors-only theme emits native palette swatches" "$theme_rows"
+grep -Fq $'Colors Only\tcolors-only' <<<"$theme_rows" || fail "the palette row keeps a stable theme key" "$theme_rows"
+grep -Fq $'\tArtwork Only\tartwork-only' <<<"$theme_rows" || fail "a theme without colors.toml remains a text-only row" "$theme_rows"
+! grep -Fq 'preview.png' <<<"$theme_rows" || fail "the theme switcher emits no image path" "$theme_rows"
+pass "theme rows use native palettes and text-only fallbacks"
 
-pass "an image-free user theme remains visible in the removal picker"
+# The interactive selection returns the stable folder key, not a palette or an
+# image path, and applies exactly that theme.
+cat >"$mock_bin/omarchy-menu-select" <<'SH'
+#!/bin/bash
+printf '%s\n' "$*" >>"$OMARCHY_TEST_THEME_CALLS"
+printf 'Colors Only\tcolors-only\n'
+SH
+chmod +x "$mock_bin/omarchy-menu-select"
+: >"$test_tmp/theme-calls"
+HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$mock_bin:$ROOT/bin:$PATH" \
+  OMARCHY_TEST_THEME_CALLS="$test_tmp/theme-calls" \
+  bash "$ROOT/bin/omarchy-theme-switcher" >/dev/null || fail "the interactive theme switcher fails"
+grep -Fxq colors-only "$test_tmp/theme-calls" ||
+  fail "the interactive theme switcher applies the selected folder" "$(cat "$test_tmp/theme-calls")"
+pass "the interactive theme switcher applies the selected theme"
 
-# A blank theme-list row after all themes are hidden must not become a
-# nameless card backed by the generic fallback preview.
-empty_theme_cache="$test_tmp/empty-theme-cache"
+# A blank theme-list row produces no nameless row or image fallback.
 empty_theme_home="$test_tmp/empty-theme-home"
 empty_theme_omarchy="$test_tmp/empty-theme-omarchy"
 empty_theme_bin="$test_tmp/empty-theme-bin"
-mkdir -p "$empty_theme_home/.config/omarchy/themes" "$empty_theme_omarchy/themes" \
-  "$empty_theme_omarchy/default/omarchy" "$empty_theme_bin"
-ln -s "$ROOT/default/omarchy/theme-preview.png" "$empty_theme_omarchy/default/omarchy/theme-preview.png"
+mkdir -p "$empty_theme_home/.config/omarchy/themes" "$empty_theme_omarchy/themes" "$empty_theme_bin"
 printf '#!/bin/bash\nprintf "\\n"\n' >"$empty_theme_bin/omarchy-theme-list"
-cat >"$empty_theme_bin/omarchy-menu-images" <<'SH'
-#!/bin/bash
-for argument in "$@"; do
-  preview_dir="$argument"
-done
-find "$preview_dir" -maxdepth 1 -type l -printf '%f\n'
-SH
-chmod +x "$empty_theme_bin/omarchy-theme-list" "$empty_theme_bin/omarchy-menu-images"
+chmod +x "$empty_theme_bin/omarchy-theme-list"
 empty_theme_rows=$(HOME="$empty_theme_home" OMARCHY_PATH="$empty_theme_omarchy" PATH="$empty_theme_bin:$ROOT/bin:$PATH" \
-  XDG_CACHE_HOME="$empty_theme_cache" "$ROOT/bin/omarchy-theme-switcher" --print-rows)
-[[ -z $empty_theme_rows && ! -L $empty_theme_cache/omarchy/theme-selector/previews/.png ]] ||
-  fail "the theme selector skips blank theme names" "rows=$empty_theme_rows"
+  bash "$ROOT/bin/omarchy-theme-switcher" --print-rows)
+[[ -z $empty_theme_rows ]] || fail "the theme selector skips blank theme names" "rows=$empty_theme_rows"
 pass "the theme selector skips blank theme names"
