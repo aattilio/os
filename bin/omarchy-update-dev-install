@@ -34,9 +34,12 @@ else
 fi
 
 # The package version carries the source branch, so an installed runtime always
-# shows which branch it was built from: dev.<branch>.<sha> (dev.local.<sha> on
-# the downstream local branch). pkgver cannot hold '/', so branch slashes become
-# dots. A dirty checkout is marked as before.
+# shows which branch it was built from: dev.<branch>.<commit-count>.<sha>
+# (dev.local.<commit-count>.<sha> on the downstream local branch). The numeric
+# commit count makes pacman ordering follow fast-forward history; an SHA alone
+# is lexicographic and can make a newer commit look like a downgrade. pkgver
+# cannot hold '/', so branch slashes become dots. A dirty checkout is marked as
+# before.
 source_branch=$(git -C "$source_path" branch --show-current)
 branch=${source_branch//\//.}
 
@@ -55,10 +58,11 @@ if [[ $source_branch == "local" ]]; then
 fi
 
 short_sha=$(git -C "$source_path" rev-parse --short HEAD)
+commit_count=$(git -C "$source_path" rev-list --count HEAD)
 if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
   short_sha+='.dirty'
 fi
-pkgver="dev.$branch.$short_sha"
+pkgver="dev.$branch.$commit_count.$short_sha"
 
 # omarchy-settings-dev owns /usr/share/omarchy/config and /etc/skel, so it must
 # be rebuilt from the same merged source as omarchy-dev: an update that only

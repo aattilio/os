@@ -23,10 +23,11 @@ may be the base of an upgrade.
 ## Package version and channel
 
 - `omarchy-update-dev-install` builds `omarchy-settings-dev` and `omarchy-dev`
-  from `$OMARCHY_SOURCE_PATH` with `pkgver=dev.<branch>.<sha>` (for example
-  `dev.local.50d1328bc5-2`), so the installed runtime always shows which branch
-  it was built from. A downstream `local` build refuses dirty or non-published
-  source state.
+  from `$OMARCHY_SOURCE_PATH` with `pkgver=dev.<branch>.<commit-count>.<sha>`
+  (for example `dev.local.20017.05c80041d2-2`), so the installed runtime always
+  shows which branch and commit it was built from. The numeric commit count
+  keeps pacman upgrades ordered; SHA lexical order does not. A downstream
+  `local` build refuses dirty or non-published source state.
 - The channel is `dev`: `omarchy-channel-current` reports `dev` whenever
   `OMARCHY_SOURCE_PATH` is set. Keep `/etc/omarchy.conf` exporting both
   `OMARCHY_PATH=/usr/share/omarchy` and `OMARCHY_SOURCE_PATH=/omarchy`;

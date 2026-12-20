@@ -8,7 +8,7 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 - `/omarchy` tracks the published `local` ref exactly. It fast-forwards only; it never creates an upstream merge or a policy commit of its own.
 - Conflicting edits keep the local side. Paths and packages listed in `.github/local-policy/` stay removed after every upstream or PR merge.
 - The default desktop remains pure-scrolling: no dock, no glass, no compositor titlebars, no floating terminal, and no floating application menu.
-- `omarchy-dev` and `omarchy-settings-dev` are built from the same clean `/omarchy` HEAD as `dev.local.<sha>`. The channel remains `dev`.
+- `omarchy-dev` and `omarchy-settings-dev` are built from the same clean `/omarchy` HEAD as `dev.local.<commit-count>.<sha>`. The numeric commit count keeps pacman upgrades ordered; the channel remains `dev`.
 - Migrations are idempotent and remain the mechanism for repairing existing user state; Git ancestry is repaired by the update flow, not by migrations.
 - Graphical acceptance and screenshots run only in a disposable VM. The live desktop is never captured.
 

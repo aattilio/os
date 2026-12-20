@@ -418,6 +418,7 @@ git -C "$package_checkout" branch feat/omarchy-cpp-replacements
 
 cat >"$dev_bin/makepkg" <<'STUB'
 #!/bin/bash
+grep '^pkgver=' "$PWD/PKGBUILD" >>"$MAKEPKG_LOG"
 touch "${PWD##*/}-fixture.pkg.tar.zst"
 STUB
 cat >"$dev_bin/omarchy-shell" <<'STUB'
@@ -430,6 +431,7 @@ printf '%s\n' "$*" >>"$PKEXEC_LOG"
 STUB
 chmod +x "$dev_bin/"*
 PKEXEC_LOG="$pkexec_log" \
+  MAKEPKG_LOG="$dev_install/makepkg.log" \
   HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" \
   PATH="$dev_bin:$PATH" \
@@ -443,6 +445,20 @@ IFS= read -r command <"$pkexec_log"
   $command == *"omarchy-dev-fixture.pkg.tar.zst"* ]] ||
   fail "the local runtime installer replaces settings and runtime in the same transaction" "$command"
 pass "first local runtime update atomically replaces both stable packages with dev packages"
+
+# The numeric commit count, not the lexicographic SHA, orders dev packages.
+# Both packages must carry the same source identity in their pkgver.
+mapfile -t dev_versions < <(cut -d= -f2- "$dev_install/makepkg.log")
+(( ${#dev_versions[@]} == 2 )) || fail "both dev package versions were recorded"
+[[ ${dev_versions[0]} == "${dev_versions[1]}" ]] ||
+  fail "settings and runtime use the same dev source version" "${dev_versions[*]}"
+expected_count=$(git -C "$source_checkout" rev-list --count HEAD)
+expected_sha=$(git -C "$source_checkout" rev-parse --short HEAD)
+[[ ${dev_versions[0]} == "dev.main.$expected_count.$expected_sha" ]] ||
+  fail "dev pkgver carries the numeric commit count and source SHA" "${dev_versions[0]}"
+[[ $(vercmp dev.main.zzzz "${dev_versions[0]}") == "-1" ]] ||
+  fail "a newer numeric dev version is not treated as a downgrade" "${dev_versions[0]}"
+pass "dev package versions follow commit order instead of SHA lexical order"
 
 # A downstream local build must come from the published ref, not from private
 # or uncommitted state. These cases stop before makepkg or pkexec.
