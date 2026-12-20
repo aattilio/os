@@ -63,6 +63,6 @@ Wat er uit een geïnstalleerd thema wordt verwijderd, en waarom:
 | De terminalconfiguraties (`alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf`) | Een terminalconfiguratie benoemt het programma dat je terminal start |
 | `vscode.json` | Het benoemt een VSCode-extensie die moet worden geïnstalleerd |
 
-Al het andere werkt nog precies zoals de thema-auteur het heeft geschreven: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, de achtergronden en de previews blijven allemaal behouden. Alleen wat is verwijderd, wordt op jouw machine opnieuw gegenereerd vanuit `colors.toml`. Dus als je een thema verspreidt, bouw het dan niet rond die bestanden.
+Al het andere werkt nog precies zoals de thema-auteur het heeft geschreven: `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, de achtergronden blijven behouden. Alleen wat is verwijderd, wordt op jouw machine opnieuw gegenereerd vanuit `colors.toml`. Dus als je een thema verspreidt, bouw het dan niet rond die bestanden.
 
 Omarchy onderscheidt de twee soorten aan de hand van de vraag of het thema een eigen git-repo in zich heeft, wat `omarchy theme install` achterlaat wanneer het kloont.

@@ -32,73 +32,27 @@ Privzeti nabor v `/usr/share/omarchy/icons/papercraft/` je dobro izhodišče. Č
 
 Zaslon, ki ob zagonu računalnika zahteva geslo vašega diska, in prijavni zaslon prav tako sledita temi. Vsakič, ko zamenjate temo, prevzameta njeno ozadje, besedilo, poudarjeno in rdečo barvo, zato ni nobenega ločenega videza za odklepanje, ki bi ga bilo treba izbrati. Na računalnikih Mac z Apple Silicon zaslon za geslo diska ohrani privzeti videz Omarchy ne glede na temo.
 
-![Zaslon za geslo diska v treh temah, vsaka z logotipom Omarchy in poljem za geslo v barvah te teme](images/themes-login.webp)
-
 ### Teme
 
- ![tokyo-night](../themes/tokyo-night/preview.png)
-_Tokyo Night_
-
- ![catppuccin](../themes/catppuccin/preview.png)
-_Catppuccin_
-
- ![lumon](../themes/lumon/preview.png)
-_Lumon_
-
- ![ethereal](../themes/ethereal/preview.png)
-_Ethereal_
-
- ![everforest](../themes/everforest/preview.png)
-_Everforest_
-
- ![gruvbox](../themes/gruvbox/preview.png)
-_Gruvbox_
-
- ![miasma](../themes/miasma/preview.png)
-_Miasma_
-
- ![hackerman](../themes/hackerman/preview.png)
-_Hackerman_
-
- ![jade-horse](../themes/jade-horse/preview.png)
-_Jade Horse_
-
- ![kanagawa](../themes/kanagawa/preview.png)
-_Kanagawa_
-
- ![nord](../themes/nord/preview.png)
-_Nord_
-
- ![matte-black](../themes/matte-black/preview.png)
-_Matte Black_
-
- ![vantablack](../themes/vantablack/preview.png)
-_Vantablack_
-
- ![ristretto](../themes/ristretto/preview.png)
-_Ristretto_
-
- ![retro-82](../themes/retro-82/preview.png)
-_Retro 82_
-
- ![flexoki-light](../themes/flexoki-light/preview.png)
-_Flexoki Light_
-
- ![rose-pine](../themes/rose-pine/preview.png)
-_Rose Pine_
-
- ![catppuccin-latte](../themes/catppuccin-latte/preview.png)
-_Catppuccin Latte_
-
- ![white](../themes/white/preview.png)
-_White_
-
-
- ![lupine](../themes/lupine/preview.png)
-_Lupine_
-
- ![solitude](../themes/solitude/preview.png)
-_Solitude_
-
- ![starship](../themes/starship/preview.png)
-_Starship_
+- Tokyo Night — `themes/tokyo-night/colors.toml`
+- Catppuccin — `themes/catppuccin/colors.toml`
+- Lumon — `themes/lumon/colors.toml`
+- Ethereal — `themes/ethereal/colors.toml`
+- Everforest — `themes/everforest/colors.toml`
+- Gruvbox — `themes/gruvbox/colors.toml`
+- Miasma — `themes/miasma/colors.toml`
+- Hackerman — `themes/hackerman/colors.toml`
+- Jade Horse — `themes/jade-horse/colors.toml`
+- Kanagawa — `themes/kanagawa/colors.toml`
+- Nord — `themes/nord/colors.toml`
+- Matte Black — `themes/matte-black/colors.toml`
+- Vantablack — `themes/vantablack/colors.toml`
+- Ristretto — `themes/ristretto/colors.toml`
+- Retro 82 — `themes/retro-82/colors.toml`
+- Flexoki Light — `themes/flexoki-light/colors.toml`
+- Rose Pine — `themes/rose-pine/colors.toml`
+- Catppuccin Latte — `themes/catppuccin-latte/colors.toml`
+- White — `themes/white/colors.toml`
+- Lupine — `themes/lupine/colors.toml`
+- Solitude — `themes/solitude/colors.toml`
+- Starship — `themes/starship/colors.toml`

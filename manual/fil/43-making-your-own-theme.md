@@ -63,6 +63,6 @@ Ano ang tinatanggal mula sa isang naka-install na theme, at bakit:
 | Ang mga config ng terminal (`alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf`) | Pinangalanan ng isang config ng terminal ang program na sinisimulan ng terminal mo |
 | `vscode.json` | Pinangalanan nito ang isang VSCode extension na i-install |
 
-Gumagana pa rin ang lahat ng iba pa nang eksakto kung paano ito isinulat ng may-akda ng theme: pinapanatili ang lahat ng `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, ang mga background at ang mga preview. Tanging ang mga tinanggal lang ang muling bubuuin mula sa `colors.toml` sa makina mo. Kaya kung nagbabahagi ka ng theme, huwag mo itong itayo sa paligid ng mga file na iyon.
+Gumagana pa rin ang lahat ng iba pa nang eksakto kung paano ito isinulat ng may-akda ng theme: pinapanatili ang lahat ng `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, ang mga background. Tanging ang mga tinanggal lang ang muling bubuuin mula sa `colors.toml` sa makina mo. Kaya kung nagbabahagi ka ng theme, huwag mo itong itayo sa paligid ng mga file na iyon.
 
 Nakikilala ng Omarchy ang dalawang uri sa pamamagitan ng kung may sariling git repo ang theme sa loob nito, na siyang iniiwan ng `omarchy theme install` kapag nag-clone ito.

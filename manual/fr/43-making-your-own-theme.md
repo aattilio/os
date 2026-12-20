@@ -63,6 +63,6 @@ Ce qui est supprimé d'un thème installé, et pourquoi :
 | Les configurations du terminal (`alacritty.toml`, `foot.ini`, `ghostty.conf`, `kitty.conf`) | Une configuration de terminal nomme le programme que votre terminal démarre |
 | `vscode.json` | Il nomme une extension VSCode à installer |
 
-Tout le reste fonctionne toujours exactement comme l'auteur du thème l'a écrit : `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, les arrière-plans et les aperçus sont tous conservés. Seul ce qui a été supprimé est régénéré à partir de `colors.toml` sur votre machine. Donc si vous distribuez un thème, ne le construisez pas autour de ces fichiers.
+Tout le reste fonctionne toujours exactement comme l'auteur du thème l'a écrit : `btop.theme`, `chromium.theme`, `helix.toml`, `shell.toml`, les arrière-plans sont conservés. Seul ce qui a été supprimé est régénéré à partir de `colors.toml` sur votre machine. Donc si vous distribuez un thème, ne le construisez pas autour de ces fichiers.
 
 Omarchy distingue les deux types selon que le thème possède ou non son propre dépôt git en son sein, ce qui est ce que `omarchy theme install` laisse derrière lui lorsqu'il clone.
