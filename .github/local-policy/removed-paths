@@ -1,0 +1,14 @@
+# Repository paths that must stay absent after every upstream or PR merge.
+# A trailing slash removes the whole directory tree. Paths are repository-relative.
+bin/omarchy-dock
+bin/omarchy-refresh-dock
+bin/omarchy-theme-set-gnome
+default/hypr/toggles/dock-glassy.lua
+default/nautilus-python/extensions/localsend.py
+default/nautilus-python/extensions/transcode.py
+default/themed/qtengine.colors.tpl
+install/user/first-run/gtk-primary-paste.sh
+shell/plugins/dock/
+test/shell.d/dock-test.sh
+test/shell.d/fixtures/dock-menu/
+test/shell.d/ollama-apple-install-test.sh

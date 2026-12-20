@@ -3,28 +3,56 @@
 set -euo pipefail
 
 # Enforce local's pure-scrolling WM and debloat invariants after merging
-# upstream changes or open PRs. Permissive on new upstream features/packages
-# unless they reintroduce dock, floating rules, classic tiling, or removed bloat.
+# upstream changes or open PRs. The removal manifests are declarative: anything
+# upstream reintroduces is removed again instead of relying on merge conflicts.
 
 repo_root=${1:-.}
+policy_dir="$repo_root/.github/local-policy"
 
-# 1. Remove any dock files if upstream reintroduced them, together with the
-# test and fixture only the dock had and its menu strings: the local menu no
-# longer declares them, so leaving the strings behind would fail the i18n
-# orphan check after every sync.
-rm -rf \
-  "$repo_root/shell/plugins/dock" \
-  "$repo_root/bin/omarchy-dock" \
-  "$repo_root/bin/omarchy-refresh-dock" \
-  "$repo_root/default/hypr/toggles/dock-"*.lua \
-  "$repo_root/test/shell.d/dock-test.sh" \
-  "$repo_root/test/shell.d/fixtures/dock-menu"
+for manifest in removed-paths removed-packages; do
+  if [[ ! -f $policy_dir/$manifest ]]; then
+    echo "Missing local policy manifest: $policy_dir/$manifest" >&2
+    exit 1
+  fi
+done
+
 python3 - "$repo_root" <<'PY'
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import json
+import shutil
 import sys
 
 root = Path(sys.argv[1])
+policy = root / ".github/local-policy"
+
+
+def entries(name):
+    result = []
+    for raw in (policy / name).read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        path = PurePosixPath(line)
+        if path.is_absolute() or ".." in path.parts:
+            raise SystemExit(f"Unsafe path in {name}: {line}")
+        result.append(line)
+    return result
+
+
+# 1. Keep every locally removed path absent, including whole directory trees.
+for line in entries("removed-paths"):
+    target = root / line
+    if target.is_symlink() or target.is_file():
+        target.unlink()
+    elif target.is_dir():
+        shutil.rmtree(target)
+
+# Dock toggles use a prefix rather than one fixed filename.
+for toggle in (root / "default/hypr/toggles").glob("dock-*.lua"):
+    toggle.unlink()
+
+# The local menu no longer declares dock strings; leaving them behind would
+# fail the i18n orphan check after every sync.
 for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
     data = json.loads(catalog.read_text(encoding="utf-8"))
     trimmed = {k: v for k, v in data.items() if not k.startswith("appearance.dock")}
@@ -32,10 +60,16 @@ for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
         catalog.write_text(
             json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+
+# 2. Keep every locally removed package out of every platform package list.
+blocked = set(entries("removed-packages"))
+for manifest in sorted((root / "install").rglob("*.packages")):
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    filtered = [line for line in lines if line.strip() not in blocked]
+    if filtered != lines:
+        manifest.write_text("\n".join(filtered) + "\n", encoding="utf-8")
 PY
 
-# 2. Neutralize any float = true rules in default/hypr/apps or windows.lua,
-# and ensure the pure-scrolling catch-all rule remains present.
 python3 - "$repo_root" <<'PY'
 from pathlib import Path
 import re
@@ -43,6 +77,8 @@ import sys
 
 root = Path(sys.argv[1])
 
+# Neutralize any float = true rules in default/hypr/apps or windows.lua,
+# and ensure the pure-scrolling catch-all rule remains present.
 for lua_path in sorted((root / "default/hypr/apps").glob("*.lua")):
     text = lua_path.read_text()
     updated = re.sub(r"\bfloat\s*=\s*true\b", "float = false", text)
@@ -87,27 +123,4 @@ if workspace_modes.exists():
     )
     if updated != text:
         workspace_modes.write_text(updated)
-
-base_pkgs = root / "install/omarchy-base.packages"
-if base_pkgs.exists():
-    blocked = {
-        "gnome-keyring",
-        "gnome-themes-extra",
-        "gnome-disk-utility",
-        "papers",
-        "omarchy-hyprland-titlebars",
-        # The local debloat: the default set is what the maintainer's machine
-        # runs (kitty, brave-origin, zed), so upstream must not reintroduce
-        # the removed apps through merges.
-        "aether", "cliamp", "fantasi", "flowtunes", "foot", "google-chrome",
-        "gvfs-mtp", "gvfs-nfs", "gvfs-smb", "hype", "libreoffice-fresh",
-        "maplemono-nf-cn-basic", "monologue", "noto-fonts-cjk-vf", "nvim",
-        "obsidian", "omacalc", "omacut", "omadisk", "omarchy-ssh-askpass",
-        "omasecrets", "omawrite", "pi-coding-agent", "pinta", "plain",
-        "signed", "superwhisper-bin", "sway", "terminus-font", "wlroots0.20",
-    }
-    lines = base_pkgs.read_text().splitlines()
-    filtered = [line for line in lines if line.strip() not in blocked]
-    if filtered != lines:
-        base_pkgs.write_text("\n".join(filtered) + "\n")
 PY

@@ -8,9 +8,20 @@ trap 'rm -rf "$scratch"' EXIT
 # --- Level 1: Git policy filter (.github/scripts/enforce-local-policy.sh) ---
 repo="$scratch/repo"
 mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
-  "$repo/default/hypr/toggles" "$repo/default/uwsm/env.d" "$repo/install"
+  "$repo/default/hypr/toggles" "$repo/default/uwsm/env.d" "$repo/install" \
+  "$repo/default/nautilus-python/extensions" "$repo/default/themed" \
+  "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
+  "$repo/.github/local-policy"
+cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
+  "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
-  "$repo/bin/omarchy-refresh-dock" "$repo/default/hypr/toggles/dock-glassy.lua"
+  "$repo/bin/omarchy-refresh-dock" "$repo/default/hypr/toggles/dock-glassy.lua" \
+  "$repo/bin/omarchy-theme-set-gnome" \
+  "$repo/default/nautilus-python/extensions/localsend.py" \
+  "$repo/default/themed/qtengine.colors.tpl" \
+  "$repo/install/user/first-run/gtk-primary-paste.sh" \
+  "$repo/test/shell.d/fixtures/dock-menu/shell.qml" \
+  "$repo/test/shell.d/ollama-apple-install-test.sh"
 printf 'o.window("foo", { float = true })\n' >"$repo/default/hypr/apps/foo.lua"
 printf 'o.window("bar", { idle_inhibit = "always" })\n' >"$repo/default/hypr/windows.lua"
 cat >"$repo/default/hypr/workspace-modes.lua" <<'LUA'
@@ -24,7 +35,8 @@ local function titlebars_installed()
 end
 LUA
 printf 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-dwindle,scrolling,floating}"\n' >"$repo/default/uwsm/env.d/10-omarchy"
-printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
+printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nqtengine\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
+printf 'qtengine\nnew-upstream-arm-app\n' >"$repo/install/omarchy-aarch64.packages"
 
 bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo"
 
@@ -39,7 +51,16 @@ grep -qx 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-scrolli
 ! grep -qx "gnome-keyring" "$repo/install/omarchy-base.packages" || fail "gnome-keyring should be blocked"
 ! grep -qx "papers" "$repo/install/omarchy-base.packages" || fail "papers should be blocked"
 ! grep -qx "omarchy-hyprland-titlebars" "$repo/install/omarchy-base.packages" || fail "application titlebars should be blocked"
+! grep -qx "qtengine" "$repo/install/omarchy-base.packages" || fail "qtengine should stay removed from the base list"
+! grep -qx "qtengine" "$repo/install/omarchy-aarch64.packages" || fail "removed packages should be filtered from every platform list"
 grep -qx "new-upstream-app" "$repo/install/omarchy-base.packages" || fail "new upstream app should be preserved"
+grep -qx "new-upstream-arm-app" "$repo/install/omarchy-aarch64.packages" || fail "new upstream ARM app should be preserved"
+[[ ! -e $repo/bin/omarchy-theme-set-gnome ]] || fail "manifest path should stay removed"
+[[ ! -e $repo/default/nautilus-python/extensions/localsend.py ]] || fail "manifest path should stay removed"
+[[ ! -e $repo/default/themed/qtengine.colors.tpl ]] || fail "manifest path should stay removed"
+[[ ! -e $repo/install/user/first-run/gtk-primary-paste.sh ]] || fail "manifest path should stay removed"
+[[ ! -e $repo/test/shell.d/fixtures/dock-menu ]] || fail "manifest directory should stay removed"
+[[ ! -e $repo/test/shell.d/ollama-apple-install-test.sh ]] || fail "manifest path should stay removed"
 
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---
 export HOME="$scratch/home"
