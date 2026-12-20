@@ -35,7 +35,7 @@ fi
 head_before=$(git -C "$checkout" rev-parse HEAD)
 status_before=$(git -C "$checkout" status --porcelain)
 index_before=$(git -C "$checkout" ls-files -u)
-if OMARCHY_PATH="$checkout" bash "$ROOT/bin/omarchy-update-dev" >"$test_tmp/out" 2>"$test_tmp/err"; then
+if OMARCHY_SOURCE_PATH="$checkout" OMARCHY_PATH="$checkout" bash "$ROOT/bin/omarchy-update-dev" >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "an update during a manual merge reports success"
 fi
 grep -q "merge is already in progress" "$test_tmp/err" ||
