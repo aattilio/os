@@ -4,6 +4,22 @@
 
 set -euo pipefail
 
+# Quickshell and other non-Bash callers do not inherit the Bash environment
+# bootstrap. Read only the configured source identity from the root-owned
+# runtime config so the channel shown in the menu matches the installed dev
+# runtime. Explicit environment values always take precedence.
+conf_file=${OMARCHY_CONF_FILE:-/etc/omarchy.conf}
+if [[ -z ${OMARCHY_SOURCE_PATH:-} && -r $conf_file ]]; then
+  configured_source=$(
+    unset OMARCHY_PATH OMARCHY_SOURCE_PATH
+    [[ -r $conf_file ]] && . "$conf_file" 2>/dev/null || true
+    printf '%s' "${OMARCHY_SOURCE_PATH:-}"
+  )
+  if [[ -n $configured_source ]]; then
+    export OMARCHY_SOURCE_PATH=$configured_source
+  fi
+fi
+
 # A source checkout is the dev channel: the dev channel is the downstream
 # fork's local branch, whatever branch the checkout happens to be on.
 if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then

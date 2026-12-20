@@ -330,6 +330,7 @@ current_channel() {
     OMARCHY_TEST_PACKAGES="$2" \
     OMARCHY_PATH="$3" \
     OMARCHY_SOURCE_PATH="${4:-}" \
+    OMARCHY_CONF_FILE=/dev/null \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
     "$ROOT/bin/omarchy-channel-current"
 }
@@ -366,3 +367,12 @@ pass "current channel keeps dev for a development branch"
   PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
   fail "current channel reports dev when its runtime is package-backed"
 pass "current channel reports dev independently of the runtime path"
+
+# Non-Bash callers such as Quickshell do not source the Bash bootstrap. The
+# runtime config still identifies the downstream source and therefore dev.
+printf 'export OMARCHY_SOURCE_PATH="%s"\n' "$test_tmp/local-source" >"$test_tmp/omarchy.conf"
+[[ $(OMARCHY_CONF_FILE="$test_tmp/omarchy.conf" OMARCHY_TEST_VERSION_CHANNEL=edge \
+  OMARCHY_TEST_PACKAGES=dev OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH= \
+  PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
+  fail "current channel reads the configured source outside the Bash bootstrap"
+pass "current channel reads the configured source outside the Bash bootstrap"
