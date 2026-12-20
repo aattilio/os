@@ -166,33 +166,50 @@ if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio;
   downstream_remote=aattilio
 fi
 
-if [[ -n $downstream_remote ]]; then
-  # The checkout's own branch always wins conflicts, whatever the published
-  # branch holds.
-  fetch_filtered "$downstream_remote" '+refs/heads/local:refs/remotes/aattilio/local'
-  merge_with_local_wins refs/remotes/aattilio/local "the published downstream branch"
+sync_downstream_checkout() {
+  local remote=$1
+  local ref="refs/remotes/$remote/local"
+  local branch head published
 
-  # Still anchored to the father: upstream changes keep merging with the
-  # local side winning, so the downstream takes its own path over them.
-  if git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
-    upstream_ref=$(git -C "$checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
-    if [[ -z $upstream_ref ]]; then
-      upstream_ref=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-      if [[ ${upstream_ref%%/*} == "upstream" ]]; then
-        :
-      else
-        upstream_ref=""
-      fi
-    fi
-    if [[ -z $upstream_ref ]]; then
-      echo "Error: cannot determine the default branch for the upstream remote." >&2
-      exit 1
-    fi
-    fetch_filtered upstream
-    merge_with_local_wins "$upstream_ref" "$upstream_ref"
+  branch=$(git -C "$checkout" branch --show-current)
+  if [[ $branch != "local" ]]; then
+    echo "Error: $checkout must be on the local branch, not $branch." >&2
+    exit 1
+  fi
+  if [[ -n $(git -C "$checkout" status --porcelain) ]]; then
+    echo "Error: $checkout has uncommitted changes; commit or stash them before updating." >&2
+    exit 1
   fi
 
-  enforce_local_policy
+  fetch_filtered "$remote" "+refs/heads/local:$ref"
+  head=$(git -C "$checkout" rev-parse HEAD)
+  published=$(git -C "$checkout" rev-parse "$ref")
+
+  if [[ $head == "$published" ]]; then
+    echo "Already at the published downstream branch: $remote/local"
+    return 0
+  fi
+
+  if git -C "$checkout" merge-base --is-ancestor "$head" "$published"; then
+    git -C "$checkout" merge --ff-only "$published"
+  elif git -C "$checkout" merge-base --is-ancestor "$published" "$head"; then
+    echo "Error: $checkout has unpublished local commits. Preserve them on a backup branch and reset --hard to $ref, or publish them from the working checkout." >&2
+    exit 1
+  else
+    echo "Error: $checkout has diverged from $remote/local. Preserve local-only commits on a backup branch before resetting to $ref." >&2
+    exit 1
+  fi
+
+  if [[ $(git -C "$checkout" rev-parse HEAD) != "$published" ]]; then
+    echo "Error: $checkout did not reach the published downstream branch." >&2
+    exit 1
+  fi
+}
+
+if [[ -n $downstream_remote ]]; then
+  # Published local is canonical. Upstream and PR merges happen in CI or the
+  # working checkout; this checkout only follows that branch.
+  sync_downstream_checkout "$downstream_remote"
 elif git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
   upstream_ref=$(git -C "$checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
   if [[ -z $upstream_ref ]]; then

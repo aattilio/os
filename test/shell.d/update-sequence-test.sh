@@ -444,3 +444,36 @@ IFS= read -r command <"$pkexec_log"
   fail "the local runtime installer replaces settings and runtime in the same transaction" "$command"
 pass "first local runtime update atomically replaces both stable packages with dev packages"
 
+# A downstream local build must come from the published ref, not from private
+# or uncommitted state. These cases stop before makepkg or pkexec.
+guard_remote="$dev_install/guard-remote.git"
+guard_source="$dev_install/guard-source"
+git init -q --bare -b local "$guard_remote"
+git init -q -b local "$guard_source"
+git -C "$guard_source" config user.name test
+git -C "$guard_source" config user.email test@example.invalid
+printf 'fixture\n' >"$guard_source/README"
+git -C "$guard_source" add README
+git -C "$guard_source" commit -qm fixture
+git -C "$guard_source" remote add origin "$guard_remote"
+git -C "$guard_source" push -q origin local
+git -C "$guard_source" fetch -q origin
+git -C "$guard_source" branch --set-upstream-to=origin/local local
+printf 'private\n' >>"$guard_source/README"
+git -C "$guard_source" commit -qam private
+if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  fail "the local runtime installer accepts an ahead source checkout"
+fi
+grep -q "not at its published" "$dev_install/guard-out" ||
+  fail "the local runtime installer explains the published-ref mismatch" "$(cat "$dev_install/guard-out")"
+git -C "$guard_source" reset -q --hard origin/local
+printf 'dirty\n' >>"$guard_source/README"
+if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  fail "the local runtime installer accepts a dirty source checkout"
+fi
+grep -q "dirty checkout" "$dev_install/guard-out" ||
+  fail "the local runtime installer explains the dirty checkout" "$(cat "$dev_install/guard-out")"
+pass "the local runtime installer refuses ahead and dirty downstream checkouts"
+

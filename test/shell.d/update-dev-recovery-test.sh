@@ -50,7 +50,8 @@ printf '#!/bin/bash\nexit 1\n' >"$stub_bin/pgrep"
 chmod +x "$stub_bin/"*
 
 run_update_dev() {
-  OMARCHY_SOURCE_PATH="$checkout" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  local target=${1:-$checkout}
+  OMARCHY_SOURCE_PATH="$target" PATH="$stub_bin:$ROOT/bin:$PATH" \
     GIT_CONFIG_GLOBAL="${GIT_CONFIG_GLOBAL_OVERRIDE:-$test_tmp/gitconfig}" \
     GIT_CONFIG_SYSTEM=/dev/null \
     bash "$ROOT/bin/omarchy-update-dev" >"$test_tmp/out" 2>"$test_tmp/err"
@@ -127,38 +128,64 @@ run_update_dev || fail "an uncommitted clean merge defers the update" "$(cat "$t
 [[ ! -e $checkout/.git/MERGE_HEAD ]] || fail "an uncommitted clean merge is not concluded"
 pass "an interrupted clean merge concludes itself"
 
-# The checkout's own branch always wins conflicts: a conflicting hunk in the
-# published downstream branch kicks out what the branch held there.
+# Published downstream is canonical: the persistent checkout follows its
+# configured remote ref and never creates a private upstream merge.
 downstream="$test_tmp/downstream.git"
+consumer="$test_tmp/consumer"
 git init -q --bare -b local "$downstream"
-git -C "$checkout" remote add aattilio "$downstream"
+git init -q -b local "$consumer"
+git -C "$consumer" config user.email "consumer@example.com"
+git -C "$consumer" config user.name "Consumer"
+commit_file "$consumer" widget.qml "published widget" "published base"
+git -C "$consumer" remote add aattilio "$downstream"
+git -C "$consumer" push -q aattilio local
+git -C "$consumer" fetch -q aattilio '+refs/heads/local:refs/remotes/aattilio/local'
+git -C "$consumer" branch --set-upstream-to=aattilio/local local
+git -C "$consumer" remote add upstream "$upstream"
+git -C "$consumer" fetch -q upstream
+
+# A published fast-forward lands on aattilio/local and does not merge upstream.
+git clone -q "$downstream" "$test_tmp/downstream-work"
 downstream_work="$test_tmp/downstream-work"
-git init -q -b local "$downstream_work"
 git -C "$downstream_work" config user.email "dev@example.com"
 git -C "$downstream_work" config user.name "Dev"
-git -C "$downstream_work" remote add origin "$downstream"
-commit_file "$downstream_work" widget.qml "published widget" "the published version"
+printf 'published update\n' >"$downstream_work/widget.qml"
+git -C "$downstream_work" commit -qam "published update"
 git -C "$downstream_work" push -q origin local
-git -C "$checkout" fetch -q aattilio '+refs/heads/local:refs/remotes/aattilio/local'
-if git -C "$checkout" merge --no-edit --allow-unrelated-histories refs/remotes/aattilio/local; then
-  fail "the fabricated downstream conflict did not conflict"
+run_update_dev "$consumer" || fail "the downstream fast-forward fails" "$(cat "$test_tmp/err")"
+[[ $(git -C "$consumer" rev-parse HEAD) == $(git -C "$consumer" rev-parse refs/remotes/aattilio/local) ]] ||
+  fail "the consumer does not land on aattilio/local"
+[[ $(git -C "$consumer" show HEAD:widget.qml) == "published update" ]] ||
+  fail "the consumer did not fast-forward the published file"
+if git -C "$consumer" merge-base --is-ancestor upstream/main HEAD; then
+  fail "the downstream consumer merged upstream instead of following published local"
 fi
-[[ -e $checkout/.git/MERGE_HEAD ]] || fail "the fabricated downstream merge did not leave conflicts"
-# Concluding it by hand stands in for the interrupted-update case: MERGE_HEAD
-# is the published ref, but every merge this updater runs keeps the local side.
-[[ $(git -C "$checkout" rev-parse MERGE_HEAD) == $(git -C "$checkout" rev-parse refs/remotes/aattilio/local) ]] ||
-  fail "MERGE_HEAD is not the published downstream tip"
-git -C "$checkout" checkout --ours -- widget.qml 2>/dev/null || true
-git -C "$checkout" add widget.qml
-git -C "$checkout" commit -q --no-edit
-run_update_dev || fail "the downstream update defers the update" "$(cat "$test_tmp/err")"
-grep -q "published downstream branch" "$test_tmp/out" ||
-  fail "the downstream merge is not announced" "$(cat "$test_tmp/out")"
-[[ $(git -C "$checkout" show HEAD:widget.qml) == "locally edited widget" ]] ||
-  fail "the local version does not win the conflict" "$(git -C "$checkout" show HEAD:widget.qml)"
-git -C "$checkout" merge-base --is-ancestor refs/remotes/aattilio/local HEAD ||
-  fail "the update does not land on the published downstream tip"
-pass "the local version wins conflicts against the published downstream branch"
+pass "the downstream consumer fast-forwards only the published local ref"
+
+# Unpublished local work is preserved and reported, never silently merged or
+# discarded by the runtime checkout.
+printf 'private\n' >"$consumer/private.txt"
+git -C "$consumer" add private.txt
+git -C "$consumer" commit -qm "private local commit"
+head_before=$(git -C "$consumer" rev-parse HEAD)
+if run_update_dev "$consumer"; then
+  fail "an ahead downstream checkout reports success"
+fi
+grep -q "unpublished local commits" "$test_tmp/err" ||
+  fail "an ahead downstream checkout explains the required reconciliation" "$(cat "$test_tmp/err")"
+[[ $(git -C "$consumer" rev-parse HEAD) == "$head_before" ]] ||
+  fail "an ahead downstream checkout is changed anyway"
+pass "an ahead downstream checkout is rejected without changing HEAD"
+
+# Dirty source state is refused before a runtime build can consume it.
+printf 'dirty\n' >>"$consumer/widget.qml"
+if run_update_dev "$consumer"; then
+  fail "a dirty downstream checkout reports success"
+fi
+grep -q "uncommitted changes" "$test_tmp/err" ||
+  fail "a dirty downstream checkout explains the required cleanup" "$(cat "$test_tmp/err")"
+git -C "$consumer" checkout -- widget.qml
+pass "a dirty downstream checkout is rejected"
 
 # A fresh install has no git identity; the update's own commits still land.
 rm -rf "$test_tmp/gitconfig"
