@@ -38,7 +38,14 @@ printf 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-dwindle,s
 printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nqtengine\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
 printf 'qtengine\nnew-upstream-arm-app\n' >"$repo/install/omarchy-aarch64.packages"
 
-bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo"
+extra_policy="$scratch/extra-policy"
+mkdir -p "$extra_policy"
+printf 'extra-removed.txt\n' >"$extra_policy/removed-paths"
+printf 'extra-removed-package\n' >"$extra_policy/removed-packages"
+touch "$repo/extra-removed.txt"
+printf 'extra-removed-package\n' >>"$repo/install/omarchy-base.packages"
+
+bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo" "$extra_policy"
 
 [[ ! -e $repo/shell/plugins/dock ]] || fail "dock plugin should be removed"
 [[ ! -e $repo/bin/omarchy-dock ]] || fail "omarchy-dock should be removed"
@@ -61,6 +68,8 @@ grep -qx "new-upstream-arm-app" "$repo/install/omarchy-aarch64.packages" || fail
 [[ ! -e $repo/install/user/first-run/gtk-primary-paste.sh ]] || fail "manifest path should stay removed"
 [[ ! -e $repo/test/shell.d/fixtures/dock-menu ]] || fail "manifest directory should stay removed"
 [[ ! -e $repo/test/shell.d/ollama-apple-install-test.sh ]] || fail "manifest path should stay removed"
+[[ ! -e $repo/extra-removed.txt ]] || fail "extra sync manifest path should stay removed"
+! grep -qx "extra-removed-package" "$repo/install/omarchy-base.packages" || fail "extra sync package should stay removed"
 
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---
 export HOME="$scratch/home"
@@ -95,3 +104,104 @@ PATH="$stub_bin:$ROOT/bin:$PATH" bash "$ROOT/bin/omarchy-local-enforce"
 [[ ! -s $branding/screensaver.txt ]] || fail "the default extended Omarchy logo should be removed from the screensaver"
 
 pass "local two-level sync and runtime enforcement work"
+
+# --- Level 3: CI sync keeps local deletions and local-wins conflicts ---
+sync_root="$scratch/sync"
+seed="$sync_root/seed"
+mkdir -p "$seed/install"
+git init -q -b local "$seed"
+git -C "$seed" config user.name test
+git -C "$seed" config user.email test@example.invalid
+printf 'base\n' >"$seed/keep.txt"
+printf 'remove me\n' >"$seed/removed.txt"
+{
+  printf 'base-package\nremoved-package\nkeep-package\n'
+  for n in {1..12}; do printf 'package-%s\n' "$n"; done
+} >"$seed/install/omarchy-base.packages"
+mkdir -p "$seed/.github/scripts" "$seed/.github/local-policy"
+cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$seed/.github/scripts/"
+cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
+  "$seed/.github/local-policy/"
+git -C "$seed" add -A
+git -C "$seed" commit -qm base
+
+origin_remote="$sync_root/origin.git"
+upstream_remote="$sync_root/upstream.git"
+git init -q --bare -b local "$origin_remote"
+git init -q --bare -b quattro "$upstream_remote"
+git -C "$seed" remote add origin "$origin_remote"
+git -C "$seed" remote add upstream "$upstream_remote"
+git -C "$seed" push -q origin local
+git -C "$seed" push -q upstream local:quattro
+
+git clone -q "$origin_remote" "$sync_root/work"
+git -C "$sync_root/work" config user.name test
+git -C "$sync_root/work" config user.email test@example.invalid
+git clone -q "$upstream_remote" "$sync_root/upstream-work"
+git -C "$sync_root/upstream-work" config user.name upstream
+git -C "$sync_root/upstream-work" config user.email upstream@example.invalid
+
+git -C "$sync_root/work" rm -q removed.txt
+sed -i '/^removed-package$/d' "$sync_root/work/install/omarchy-base.packages"
+printf 'local\n' >"$sync_root/work/keep.txt"
+git -C "$sync_root/work" add -A
+git -C "$sync_root/work" commit -qm 'local deletions and edit'
+git -C "$sync_root/work" push -q origin local
+
+printf 'upstream\n' >"$sync_root/upstream-work/removed.txt"
+printf 'upstream\n' >"$sync_root/upstream-work/keep.txt"
+printf 'new-upstream-arm-app\n' >"$sync_root/upstream-work/install/omarchy-aarch64.packages"
+git -C "$sync_root/upstream-work" add -A
+git -C "$sync_root/upstream-work" commit -qm 'upstream edits'
+git -C "$sync_root/upstream-work" push -q origin quattro
+
+mkdir -p "$sync_root/bin"
+printf '#!/bin/bash\nexit 0\n' >"$sync_root/bin/curl"
+chmod +x "$sync_root/bin/curl"
+export GIT_CONFIG_GLOBAL="$sync_root/gitconfig"
+export GIT_CONFIG_SYSTEM=/dev/null
+
+(
+  cd "$sync_root/work"
+  PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
+    bash "$ROOT/.github/scripts/sync-local.sh"
+) >"$sync_root/out" 2>&1 || fail "the local CI sync fails" "$(cat "$sync_root/out")"
+[[ $(<"$sync_root/work/keep.txt") == "local" ]] || fail "CI sync does not keep the local side of a conflict"
+[[ ! -e $sync_root/work/removed.txt ]] || fail "CI sync restores a locally deleted path"
+! grep -qx "removed-package" "$sync_root/work/install/omarchy-base.packages" ||
+  fail "CI sync restores a locally removed package"
+grep -qx "new-upstream-arm-app" "$sync_root/work/install/omarchy-aarch64.packages" ||
+  fail "CI sync drops an unrelated upstream package addition"
+git -C "$sync_root/work" fetch -q origin
+[[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
+  fail "CI sync does not publish the enforced local branch"
+pass "CI sync preserves local deletions and local-wins conflicts"
+
+printf 'unpublished\n' >"$sync_root/work/unpublished.txt"
+git -C "$sync_root/work" add unpublished.txt
+git -C "$sync_root/work" commit -qm unpublished
+head_before=$(git -C "$sync_root/work" rev-parse HEAD)
+if (
+  cd "$sync_root/work"
+  PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
+    bash "$ROOT/.github/scripts/sync-local.sh"
+) >"$sync_root/out" 2>&1; then
+  fail "CI sync accepts unpublished local commits"
+fi
+grep -q "unpublished commits" "$sync_root/out" ||
+  fail "CI sync does not explain unpublished local commits" "$(cat "$sync_root/out")"
+[[ $(git -C "$sync_root/work" rev-parse HEAD) == "$head_before" ]] ||
+  fail "CI sync changes an ahead local branch"
+git -C "$sync_root/work" reset -q --hard refs/remotes/origin/local
+pass "CI sync rejects unpublished local commits without changing HEAD"
+
+git -C "$sync_root/work" reset -q --hard HEAD~1
+(
+  cd "$sync_root/work"
+  PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
+    bash "$ROOT/.github/scripts/sync-local.sh"
+) >"$sync_root/out" 2>&1 || fail "CI sync rejects a clean behind branch" "$(cat "$sync_root/out")"
+git -C "$sync_root/work" fetch -q origin
+[[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
+  fail "CI sync does not fast-forward a clean behind branch"
+pass "CI sync fast-forwards a clean behind branch"
