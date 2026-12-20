@@ -3,8 +3,8 @@
 # omarchy:summary=Open the Omarchy icon set switcher
 # omarchy:args=[--removable] [--print-rows]
 
-# The picker the theme switcher uses, over one large preview per icon set, and
-# it prints the set that was picked. A set brings its own preview.png; the
+# The image picker used by the icon-set switcher, over one large preview per
+# icon set, and it prints the set that was picked. A set brings its own preview.png; the
 # user's goes ahead of the built-in set of its name. A set without one gets a
 # sheet of its icons drawn in the current theme, kept until an icon of the set
 # or a color of the theme changes.

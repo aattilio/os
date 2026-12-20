@@ -42,7 +42,7 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 
 **Goal:** remove shipped theme preview artwork and redesign preview/palette selection from `colors.toml` without screenshot or PNG dependencies.
 
-**Applied:** the theme switcher uses native palette swatches and text-only rows, bundled `preview.png` assets, the fallback image, and the image preview generator are removed, and the policy keeps them out of future merges.
+**Applied:** the theme switcher uses native palette swatches and text-only rows, bundled `preview.png` assets, the fallback image, and the image preview generator are removed, and the policy keeps them out of future merges. The menu, background action, and legacy image-picker payloads use the native switcher/remover; the image carousel has no theme mode.
 
 **Exit evidence:** focused theme, menu, staging, and policy tests pass; visual picker verification remains assigned to the dedicated VM.
 

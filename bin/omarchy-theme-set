@@ -314,8 +314,8 @@ stage_installed_colors_from_alacritty() {
 }
 
 # Copies a directory without ever following a symlink: in an installed theme one
-# points wherever the theme author chose, which is how a preview.png becomes a
-# copy of any file the session can read.
+# points wherever the theme author chose, which could copy any file the session
+# can read into the staged theme.
 stage_installed_dir() {
   local source="$1"
   local dest="$2"

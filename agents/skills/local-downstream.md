@@ -50,7 +50,9 @@ may be the base of an upgrade.
 - No floating terminal: `omarchy-launch-floating-terminal-with-presentation` is
   removed from the local branch; use `omarchy-launch-presentation-terminal`.
 - Theme previews are native swatches from `colors.toml`; bundled `preview.png`
-  files and `omarchy-theme-preview-generate` stay removed by policy.
+  files and `omarchy-theme-preview-generate` stay removed by policy. The menu,
+  background action, and legacy image-picker payloads all use the native
+  switcher/remover; the image carousel has no theme mode.
 
 ## Verification
 

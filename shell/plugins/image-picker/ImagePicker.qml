@@ -15,7 +15,6 @@ Item {
   // Injected by omarchy-shell; defaults to the session OMARCHY_PATH.
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
   property string stateHome: Quickshell.env("HOME") + "/.local/state"
-  property string userThemesPath: Quickshell.env("HOME") + "/.config/omarchy/themes"
   property string imageDirs: Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIRS") || Quickshell.env("OMARCHY_IMAGE_SELECTOR_DIR") || Quickshell.env("OMARCHY_STOCK_BACKGROUNDS_DIR") || (stateHome + "/omarchy/current/theme/backgrounds")
   property string imageRows: ""
   property string loadedImageRows: ""
@@ -35,13 +34,9 @@ Item {
   property string doneFile: ""
   property string filterText: ""
   property var doneFilesToRelease: []
-  // Themes and backgrounds open from rows the shell already holds, so the
+  // Backgrounds and icons open from rows the shell already holds, so the
   // picker shows without waiting on a directory scan; each open refreshes them
   // behind it.
-  property string themeRows: ""
-  property bool themeMode: false
-  property bool removeThemeMode: false
-  property bool themeOpenPending: false
   property string backgroundRows: ""
   property bool backgroundMode: false
   property bool removeBackgroundMode: false
@@ -58,13 +53,6 @@ Item {
   property string deleteIconSelectionPath: ""
   property string currentBackgroundPath: ""
   property string initialBackgroundSelection: ""
-  property var extraThemeNames: []
-  property bool extraThemesKnown: false
-  property var stockThemeNames: []
-  property bool stockThemesKnown: false
-  property string deleteRequestTheme: ""
-  property bool awaitingDeleteRefresh: false
-  property string pendingDeleteTheme: ""
   property string deleteSelectionPath: ""
   property bool deleteConfirmOpen: false
   // Bound to the central [image-picker] section in shell.toml via Commons.Color.qml.
@@ -94,10 +82,7 @@ Item {
       layoutSettled = false
       renderedFrames = 0
       deleteConfirmOpen = false
-      pendingDeleteTheme = ""
       deleteSelectionPath = ""
-      awaitingDeleteRefresh = false
-      deleteRequestTheme = ""
       pendingDeleteIcon = ""
       deleteIconSelectionPath = ""
       awaitingDeleteIconRefresh = false
@@ -206,7 +191,6 @@ Item {
     if (index === selectedIndex && immediate !== true) return
 
     selectedIndex = index
-    cancelStaleDeleteRequest()
   }
 
   function selectFromKeyboard(direction) {
@@ -248,7 +232,6 @@ Item {
       var first = ImagePickerModel.nextSelectedIndexForFilter(imageArray, selectedIndex, filterText)
       if (first >= 0) selectedIndex = first
     }
-    cancelStaleDeleteRequest()
   }
 
   function releaseNextDoneFile() {
@@ -266,20 +249,8 @@ Item {
   }
 
   function applySelected() {
-    if (themeMode && (deleteThemeProc.running || awaitingDeleteRefresh)) return
     if (iconMode && (deleteIconProc.running || awaitingDeleteIconRefresh)) return
     var path = currentPath()
-
-    if (themeMode) {
-      if (removeThemeMode) {
-        root.requestDeleteSelectedTheme()
-        return
-      }
-      themeMode = false
-      root.opened = false
-      if (path) Util.execArgv(["omarchy-theme-set", nameForPath(path)])
-      return
-    }
 
     if (backgroundMode) {
       if (removeBackgroundMode) {
@@ -318,9 +289,7 @@ Item {
   }
 
   function cancel() {
-    themeOpenPending = false
     backgroundOpenPending = false
-    deleteRequestTheme = ""
     iconOpenPending = false
 
     if (requestActive)
@@ -334,9 +303,7 @@ Item {
 
   function closeSelector(nextDoneFile) {
     requestSerial += 1
-    themeOpenPending = false
     backgroundOpenPending = false
-    deleteRequestTheme = ""
     iconOpenPending = false
 
     if (requestActive)
@@ -360,7 +327,6 @@ Item {
     root.selectedIndex = ImagePickerModel.nextSelectedIndexForFilter(newImages, nextIndex, root.filterText)
     root.neighborImagesEnabled = false
     root.imageArray = newImages
-    if (root.deleteRequestTheme) root.cancelStaleDeleteRequest()
     root.imagesLoaded = true
     if (root.backgroundMode && !root.initialBackgroundSelection)
       root.initialBackgroundSelection = root.currentPath()
@@ -374,17 +340,11 @@ Item {
 
   function openSelector(nextImageDirs, nextImageRows, nextSelectedImage, nextSelectionFile, nextDoneFile, nextShowLabels, nextFilterable) {
     deleteConfirmOpen = false
-    pendingDeleteTheme = ""
-    deleteRequestTheme = ""
     deleteSelectionPath = ""
-    awaitingDeleteRefresh = false
     if (requestActive && doneFile && doneFile !== nextDoneFile)
       finishDoneFile(doneFile)
 
     requestSerial += 1
-    themeMode = false
-    removeThemeMode = false
-    themeOpenPending = false
     backgroundMode = false
     backgroundOpenPending = false
     iconMode = false
@@ -438,29 +398,8 @@ Item {
   onMatchingImageIndicesChanged: updateVisibleItems()
   onSelectedIndexChanged: {
     updateVisibleItems()
-    introPrepareTimer.restart()
     if (pendingDeleteIcon && pendingDeleteIcon !== root.selectedIconName()) pendingDeleteIcon = ""
   }
-  onThemeModeChanged: if (themeMode) introPrepareTimer.restart()
-
-  Timer {
-    id: introPrepareTimer
-    interval: 75
-    onTriggered: {
-      if (root.opened && root.themeMode && !introPrepare.running) {
-        introPrepare.theme = root.nameForPath(root.currentPath())
-        introPrepare.command = ["omarchy-theme-bg-boot-intro", "--prepare-theme", root.nameForPath(root.currentPath())]
-        introPrepare.running = true
-      }
-    }
-  }
-
-  Process {
-    id: introPrepare
-    property string theme: ""
-    onExited: if (root.opened && root.themeMode && theme !== root.nameForPath(root.currentPath())) introPrepareTimer.restart()
-  }
-
   function updateVisibleItems() {
     var window = previewHold.held ? ImagePickerModel.visibleWindow(matchingImageIndices, selectedIndex, previewRadius) : []
     ImagePickerModel.syncWindow(visibleImages, window)
@@ -475,36 +414,6 @@ Item {
 
   ListModel { id: visibleImages }
 
-
-  function currentThemePreview() {
-    var name = String(themeNameFile.text() || "").trim()
-    var images = ImagePickerModel.loadRows(themeRows)
-    for (var i = 0; i < images.length; i++) {
-      if (nameForPath(images[i].filePath) === name) return images[i].filePath
-    }
-    return ""
-  }
-
-  function openThemes(forRemoval) {
-    removeThemeMode = forRemoval === true
-    if (themeRows) {
-      openThemeRows()
-    } else {
-      // First open before theme rows have been loaded.
-      closeSelector("")
-      themeOpenPending = true
-    }
-    refreshThemeRows()
-    refreshExtraThemes()
-    refreshStockThemes()
-  }
-
-  function openThemeRows() {
-    var forRemoval = removeThemeMode
-    openSelector("", themeRows, currentThemePreview(), "", "", true, true)
-    themeMode = true
-    removeThemeMode = forRemoval
-  }
 
   function openBackgrounds() {
     if (backgroundRows) {
@@ -664,124 +573,6 @@ Item {
     }
   }
 
-  // A refresh asked mid-refresh (a deletion finishing behind the open-time
-  // one) queues a second pass instead of leaving the list stale.
-  function refreshThemeRows() {
-    if (themeRowsProc.running) { themeRowsProc.queued = true; return }
-    themeRowsProc.running = true
-  }
-
-  function refreshExtraThemes() {
-    extraThemesKnown = false
-    if (extraThemesProc.running) { extraThemesProc.queued = true; return }
-    extraThemesProc.running = true
-  }
-
-  function refreshStockThemes() {
-    stockThemesKnown = false
-    if (!stockThemesProc.running) stockThemesProc.running = true
-  }
-
-  function extraThemesCommand(path) {
-    return [
-      "bash", "-c",
-      "if [[ -d $1 ]]; then\n" +
-        "  exec find \"$1\" -mindepth 1 -maxdepth 1 -type d '!' -xtype l -printf '%f\\n'\n" +
-        "fi",
-      "omarchy-theme-list-extra", path
-    ]
-  }
-
-  function selectedThemeName() {
-    return nameForPath(currentPath())
-  }
-
-  function canDeleteSelectedTheme() {
-    return themeMode && !deleteThemeProc.running && !awaitingDeleteRefresh && stockThemesKnown && ImagePickerModel.canDeleteTheme(selectedThemeName(), extraThemeNames, stockThemeNames)
-  }
-
-  function requestDeleteSelectedTheme(deferred) {
-    if (!themeMode || deleteThemeProc.running || awaitingDeleteRefresh) return
-    if (!extraThemesKnown || !stockThemesKnown) {
-      deleteRequestTheme = selectedThemeName()
-      return
-    }
-    deleteRequestTheme = ""
-    if (!canDeleteSelectedTheme()) return
-    pendingDeleteTheme = selectedThemeName()
-    // Enter can arrive as a deferred dialog appears while applying the theme.
-    deleteConfirm.selectedIndex = deferred ? 0 : 1
-    deleteConfirmOpen = true
-  }
-
-  function cancelDeleteTheme() {
-    deleteConfirmOpen = false
-    pendingDeleteTheme = ""
-    deleteRequestPending = false
-  }
-
-  function cancelPendingDeleteRequest() {
-    deleteRequestPending = false
-    deleteRequestTheme = ""
-  }
-
-  function cancelStaleDeleteRequest() {
-    if (deleteRequestTheme && deleteRequestTheme !== selectedThemeName())
-      deleteRequestTheme = ""
-  }
-
-  function tryPendingDeleteRequest() {
-    if (!deleteRequestTheme || !extraThemesKnown || !stockThemesKnown) return
-    var requestedTheme = deleteRequestTheme
-    deleteRequestTheme = ""
-    if (opened && requestedTheme === selectedThemeName())
-      requestDeleteSelectedTheme(true)
-  }
-
-
-  // Removal itself is omarchy-theme-remove's job (including its guards and
-  // notification); the picker only refreshes its rows once it finishes.
-  function confirmDeleteTheme() {
-    var name = pendingDeleteTheme
-    deleteConfirmOpen = false
-    pendingDeleteTheme = ""
-    if (!name || deleteThemeProc.running) return
-    // Keep the user's place in the list once the deleted theme is gone.
-    if (name === selectedThemeName()) deleteSelectionPath = ImagePickerModel.replacementSelectionPath(imageArray, selectedIndex, filterText)
-    deleteThemeProc.command = ["omarchy-theme-remove", name]
-    deleteThemeProc.running = true
-  }
-
-  function updateThemeRows(rows) {
-    var changed = rows !== themeRows
-    themeRows = rows
-
-    if (themeOpenPending) {
-      themeOpenPending = false
-      if (rows) openThemeRows()
-    } else if ((changed || awaitingDeleteRefresh) && themeMode && opened) {
-      // A theme was added or removed since the rows were last read. Keep the
-      // user's place in the carousel rather than jumping back to the current;
-      // a just-deleted selection lands on the theme before it.
-      if (!rows) {
-        themeMode = false
-        opened = false
-        awaitingDeleteRefresh = false
-        return
-      }
-      selectedImage = deleteSelectionPath || currentPath() || currentThemePreview()
-      deleteSelectionPath = ""
-      awaitingDeleteRefresh = false
-      if (!rows) {
-        themeMode = false
-        opened = false
-        return
-      }
-      imageRows = rows
-      loadRows(rows, false)
-    }
-  }
-
   FileView {
     id: themeNameFile
     path: root.stateHome + "/omarchy/current/theme.name"
@@ -859,21 +650,6 @@ Item {
   }
 
   Process {
-    id: themeRowsProc
-    property bool queued: false
-    command: [root.omarchyPath + "/bin/omarchy-theme-switcher", "--print-rows"]
-    stdout: StdioCollector {
-      onStreamFinished: root.updateThemeRows(String(text || "").trim())
-    }
-    onExited: {
-      if (queued) {
-        queued = false
-        running = true
-      }
-    }
-  }
-
-  Process {
     id: iconRowsProc
     property bool queued: false
     command: [root.omarchyPath + "/bin/omarchy-icons-switcher", "--removable", "--print-rows"]
@@ -884,55 +660,7 @@ Item {
       if (queued) {
         queued = false
         running = true
-      } else if (exitCode === 0) {
-        root.extraThemeNames = ImagePickerModel.parseThemeNames(extraThemesOutput.text)
-        root.extraThemesKnown = true
-        root.tryPendingDeleteRequest()
       }
-    }
-  }
-
-  // The same listing omarchy-theme-remove offers interactively: real
-  // directories under the user themes path, never symlinked working copies.
-  Process {
-    id: extraThemesProc
-    property bool queued: false
-    command: root.extraThemesCommand(root.userThemesPath)
-    stdout: StdioCollector { id: extraThemesOutput }
-    onExited: function(exitCode) {
-      if (queued) {
-        queued = false
-        running = true
-      } else if (exitCode === 0) {
-        root.extraThemeNames = ImagePickerModel.parseThemeNames(extraThemesOutput.text)
-        root.extraThemesKnown = true
-        root.tryPendingDeleteRequest()
-      }
-    }
-  }
-
-  Process {
-    id: stockThemesProc
-    command: ["find", root.omarchyPath + "/themes", "-mindepth", "1", "-maxdepth", "1", "-type", "d", "-printf", "%f\n"]
-    stdout: StdioCollector { id: stockThemesOutput }
-    // Wait for the stock list so confirmation can distinguish hiding a
-    // bundled theme from deleting a user-installed theme.
-    onExited: function(exitCode) {
-      if (exitCode === 0) {
-        root.stockThemeNames = ImagePickerModel.parseThemeNames(stockThemesOutput.text)
-        root.stockThemesKnown = true
-        root.tryPendingDeleteRequest()
-      }
-    }
-  }
-
-  Process {
-    id: deleteThemeProc
-    onExited: function(exitCode) {
-      if (exitCode === 0) root.awaitingDeleteRefresh = true
-      else root.deleteSelectionPath = ""
-      root.refreshExtraThemes()
-      root.refreshThemeRows()
     }
   }
 
@@ -1000,7 +728,7 @@ Item {
       try { args = JSON.parse(payload) || {} } catch (e) { args = {} }
     }
     if (args.source === "themes") {
-      openThemes(args.action === "remove")
+      Util.execArgv([args.action === "remove" ? "omarchy-theme-remove" : "omarchy-theme-switcher"])
       return
     }
     if (args.source === "backgrounds") {
@@ -1027,7 +755,7 @@ Item {
   }
 
   function preloadRows(nextImageRows, nextSelectedImage, nextShowLabels, nextFilterable) {
-    // Theme/background set hooks can warm selector rows after a picker was
+    // Background set hooks can warm selector rows after a picker was
     // dismissed. Ignore those preloads while a user-visible request is open;
     // otherwise the preload resets layoutSettled without revealing again,
     // leaving the picker invisible behind its own open overlay.
@@ -1147,7 +875,7 @@ Item {
               event.accepted = true
             } else if (event.key === Qt.Key_Delete && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
               if (root.iconMode) root.requestDeleteSelectedIcon()
-              else root.requestDeleteSelectedTheme(false)
+              else if (root.backgroundMode && root.removeBackgroundMode) root.requestDeleteSelectedBackground()
               event.accepted = true
             } else if (root.filterable && Util.editsFilter(event, root.filterText)) {
               root.updateFilter(Util.editedFilter(event, root.filterText))
@@ -1287,9 +1015,6 @@ Item {
                   if (root.iconMode && root.iconRemoveMode) {
                     root.select(item.imageIndex)
                     root.requestDeleteSelectedIcon()
-                  } else if (root.removeThemeMode) {
-                    root.select(item.imageIndex)
-                    root.requestDeleteSelectedTheme()
                   } else if (item.selected) {
                     root.applySelected()
                   } else {
@@ -1365,26 +1090,20 @@ Item {
       anchors.fill: parent
       opened: root.deleteConfirmOpen
       z: 10
-      readonly property bool bundled: root.stockThemeNames.includes(root.pendingDeleteTheme)
-        && !root.extraThemeNames.includes(root.pendingDeleteTheme)
       readonly property bool deletingBackground: root.backgroundMode
       message: deletingBackground
         ? Commons.I18n.t("imagePicker.deleteTheme").arg(root.nameForPath(root.pendingDeleteBackground))
-        : root.iconMode
-        ? Commons.I18n.t("imagePicker.deleteTheme").arg(root.labelForPath(root.pendingDeleteIcon))
-        : (bundled ? Commons.I18n.t("imagePicker.hideTheme") : Commons.I18n.t("imagePicker.deleteTheme")).arg(root.pendingDeleteTheme ? root.labelForPath(root.pendingDeleteTheme) : "")
-      confirmText: root.iconMode || deletingBackground ? Commons.I18n.t("common.delete") : (bundled ? Commons.I18n.t("imagePicker.hideButton") : Commons.I18n.t("common.delete"))
+        : Commons.I18n.t("imagePicker.deleteTheme").arg(root.labelForPath(root.pendingDeleteIcon))
+      confirmText: Commons.I18n.t("common.delete")
       background: root.dimColor
       foreground: root.foreground
       onCanceled: {
         if (deletingBackground) { root.deleteConfirmOpen = false; root.pendingDeleteBackground = "" }
-        else if (root.iconMode) root.cancelDeleteIcon()
-        else root.cancelDeleteTheme()
+        else root.cancelDeleteIcon()
       }
       onConfirmed: {
         if (deletingBackground) root.confirmDeleteBackground()
-        else if (root.iconMode) root.confirmDeleteIcon()
-        else root.confirmDeleteTheme()
+        else root.confirmDeleteIcon()
       }
     }
   }

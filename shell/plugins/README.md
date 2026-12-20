@@ -60,7 +60,9 @@ and customization schema.
 Fullscreen image-grid selector overlay. Used by `omarchy-menu-images`
 for wallpapers, icon sets, and any other caller that wants to present a
 directory of images with previews. Theme selection uses native palette
-swatches instead of this image grid.
+swatches instead of this image grid. Legacy `source: "themes"` payloads are
+forwarded to `omarchy-theme-switcher` or `omarchy-theme-remove`; they never
+create theme image rows.
 
 Two ways to drive it:
 

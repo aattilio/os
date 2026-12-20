@@ -6,18 +6,6 @@ function labelForPath(path) {
   return nameForPath(path).replace(/[-_]+/g, " ").replace(/\b\w/g, function(match) { return match.toUpperCase() })
 }
 
-// Extra (user-installed) theme names, one per line, as listed from the user
-// themes directory: the set omarchy-theme-remove can delete.
-function parseThemeNames(text) {
-  var names = []
-  var lines = String(text || "").split("\n")
-  for (var i = 0; i < lines.length; i++) {
-    var name = lines[i].trim()
-    if (name) names.push(name)
-  }
-  return names
-}
-
 // Bundled entries are hidden, including those with a custom overlay.
 // omarchy-icons-switcher emits preview rows and the user's active preview;
 // both point into its private cache so the picker can reuse its image loader.
@@ -41,11 +29,6 @@ function hasRemovableIcon(name, rows) {
     if (nameForPath(images[i].filePath) === wanted) return true
   }
   return false
-}
-
-function canDeleteTheme(name, extraNames, stockNames) {
-  return !!name && ((Array.isArray(extraNames) && extraNames.includes(name)) ||
-    (Array.isArray(stockNames) && stockNames.includes(name)))
 }
 
 // Where selection lands when the selected image goes away: the previous
@@ -221,10 +204,8 @@ if (typeof module !== "undefined") {
   module.exports = {
     nameForPath: nameForPath,
     labelForPath: labelForPath,
-    parseThemeNames: parseThemeNames,
     parseIconRows: parseIconRows,
     hasRemovableIcon: hasRemovableIcon,
-    canDeleteTheme: canDeleteTheme,
     replacementSelectionPath: replacementSelectionPath,
     loadRows: loadRows,
     itemMatches: itemMatches,

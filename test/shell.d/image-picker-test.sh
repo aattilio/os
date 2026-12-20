@@ -152,6 +152,28 @@ for (const radius of [1, 8, 16]) {
 }
 
 const imagePickerQml = fs.readFileSync(path.join(root, 'shell/plugins/image-picker/ImagePicker.qml'), 'utf8')
+
+// Legacy shell payloads must reach the native text/palette commands, never
+// recreate the removed image-carousel theme mode.
+const openPicker = imagePickerQml.match(/function open\(payload\) \{[\s\S]*?\n  \}/)[0]
+const openPickerContext = {
+  Util: { execArgv(argv) { this.argv = argv } }
+}
+require('vm').runInNewContext(openPicker, openPickerContext)
+openPickerContext.open('{"source":"themes"}')
+assertDeepEqual(Array.from(openPickerContext.Util.argv), ['omarchy-theme-switcher'], 'legacy theme payloads open the native palette switcher')
+openPickerContext.open('{"source":"themes","action":"remove"}')
+assertDeepEqual(Array.from(openPickerContext.Util.argv), ['omarchy-theme-remove'], 'legacy theme removal payloads use the native text remover')
+
+const backgroundQml = fs.readFileSync(path.join(root, 'shell/plugins/background/Background.qml'), 'utf8')
+const openThemeSwitcher = backgroundQml.match(/function openThemeSwitcher\(\) \{[\s\S]*?\n  \}/)[0]
+const backgroundContext = {
+  Util: { execArgv(argv) { this.argv = argv } }
+}
+require('vm').runInNewContext(openThemeSwitcher, backgroundContext)
+backgroundContext.openThemeSwitcher()
+assertDeepEqual(Array.from(backgroundContext.Util.argv), ['omarchy-theme-switcher'], 'the background theme action uses the native palette switcher')
+
 // Exercise the actual QML refresh handler: model-only filtering tests cannot
 // catch a row refresh selecting an image outside the active filter.
 const refreshHandler = imagePickerQml.match(/function loadRows\(rows, reveal\) \{[\s\S]*?\n  \}/)[0]
@@ -249,123 +271,6 @@ reveal.opened = false
 reveal.settleReveal()
 assert(!reveal.layoutSettled, 'settle does nothing once the picker is closed')
 
-assertEqual(typeof picker.parseThemeNames, 'function', 'image picker model parses extra theme listings')
-assertDeepEqual(picker.parseThemeNames('fjord\ngiants\n\nspace\n'), ['fjord', 'giants', 'space'], 'image picker parses extra theme names one per line')
-assertDeepEqual(picker.parseThemeNames(''), [], 'image picker parses an empty extra theme listing')
-
-const extraThemesCommandFn = imagePickerQml.match(/function extraThemesCommand\(path\) \{[\s\S]*?\n  \}/)[0]
-const extraThemesCommandCtx = {}
-require('vm').runInNewContext(extraThemesCommandFn, extraThemesCommandCtx)
-const catalogTmp = fs.mkdtempSync(require('path').join(require('os').tmpdir(), 'omarchy-theme-catalog-'))
-const absentCatalog = extraThemesCommandCtx.extraThemesCommand(require('path').join(catalogTmp, 'missing'))
-const absentCatalogResult = require('child_process').spawnSync(absentCatalog[0], absentCatalog.slice(1), { encoding: 'utf8' })
-assertEqual(absentCatalogResult.status, 0, 'a missing user theme directory is a successful empty catalog')
-assertEqual(absentCatalogResult.stdout, '', 'a missing user theme directory lists no extra themes')
-fs.rmSync(catalogTmp, { recursive: true, force: true })
-assert(picker.canDeleteTheme('fjord', ['fjord', 'giants']), 'an extra theme can be deleted from the picker')
-assert(picker.canDeleteTheme('nord', ['fjord', 'giants'], ['nord']), 'a bundled theme can be hidden from the picker')
-assert(!picker.canDeleteTheme('', ['fjord']), 'no selection cannot be deleted from the picker')
-assert(!picker.canDeleteTheme('fjord', []), 'nothing can be deleted before extra themes are known')
-assert(picker.canDeleteTheme('nord', ['nord', 'fjord'], ['nord']), 'a bundled theme with customizations can be hidden')
-assert(picker.canDeleteTheme('fjord', ['fjord'], ['nord']), 'an extra theme beside the stock list can be deleted from the picker')
-
-// Run the delete flow itself against a mocked selection and remove process.
-const deleteFns = [
-  imagePickerQml.match(/function selectedThemeName\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function canDeleteSelectedTheme\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function requestDeleteSelectedTheme\(deferred\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function cancelStaleDeleteRequest\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function tryPendingDeleteRequest\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function cancelDeleteTheme\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function confirmDeleteTheme\(\) \{[\s\S]*?\n  \}/)[0]
-].join('\n')
-function deleteContext(path, extras, inThemeMode) {
-  const ctx = {
-    opened: true,
-    themeMode: inThemeMode,
-    extraThemeNames: extras,
-    extraThemesKnown: true,
-    stockThemeNames: [],
-    stockThemesKnown: true,
-    deleteRequestTheme: '',
-    awaitingDeleteRefresh: false,
-    pendingDeleteTheme: '',
-    deleteSelectionPath: '',
-    deleteConfirmOpen: false,
-    imageArray: [{ filePath: path }],
-    selectedIndex: 0,
-    filterText: '',
-    deleteThemeProc: { running: false, command: [] },
-    deleteConfirm: { selectedIndex: 0 },
-    ImagePickerModel: picker,
-    nameForPath: picker.nameForPath,
-    currentPath() { return path }
-  }
-  ctx.root = ctx
-  require('vm').runInNewContext(deleteFns, ctx)
-  return ctx
-}
-const delayedDeletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], true)
-delayedDeletion.stockThemesKnown = false
-delayedDeletion.extraThemesKnown = false
-delayedDeletion.requestDeleteSelectedTheme()
-assert(delayedDeletion.deleteRequestTheme === 'fjord' && !delayedDeletion.deleteConfirmOpen, 'theme removal waits for the bundled theme list')
-delayedDeletion.extraThemesKnown = true
-delayedDeletion.tryPendingDeleteRequest()
-assert(delayedDeletion.deleteRequestTheme === 'fjord' && !delayedDeletion.deleteConfirmOpen, 'loading only the user theme list leaves the request queued')
-delayedDeletion.stockThemesKnown = true
-delayedDeletion.tryPendingDeleteRequest()
-assert(!delayedDeletion.deleteRequestTheme && delayedDeletion.deleteConfirmOpen, 'theme removal opens confirmation after the bundled theme list loads')
-assertEqual(delayedDeletion.deleteConfirm.selectedIndex, 0, 'deferred confirmation selects Cancel')
-const delayedExtraDeletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], true)
-delayedExtraDeletion.extraThemesKnown = false
-delayedExtraDeletion.requestDeleteSelectedTheme()
-assert(delayedExtraDeletion.deleteRequestTheme === 'fjord' && !delayedExtraDeletion.deleteConfirmOpen, 'theme removal waits for the user theme list')
-delayedExtraDeletion.extraThemesKnown = true
-delayedExtraDeletion.tryPendingDeleteRequest()
-assert(!delayedExtraDeletion.deleteRequestTheme && delayedExtraDeletion.deleteConfirmOpen, 'theme removal opens confirmation after the user theme list loads')
-const staleDeletion = deleteContext('/cache/previews/fjord.jpg', ['fjord', 'other'], true)
-staleDeletion.extraThemesKnown = false
-staleDeletion.requestDeleteSelectedTheme()
-staleDeletion.currentPath = () => '/cache/previews/other.jpg'
-staleDeletion.extraThemesKnown = true
-staleDeletion.tryPendingDeleteRequest()
-assert(!staleDeletion.deleteRequestTheme && !staleDeletion.deleteConfirmOpen, 'a queued removal is discarded after selection changes')
-
-const filteredDeletion = deleteContext('', ['fjord', 'other'], true)
-filteredDeletion.imageArray = picker.loadRows('/themes/fjord.png\n/themes/other.png')
-filteredDeletion.selectedIndex = 0
-filteredDeletion.filterText = ''
-filteredDeletion.extraThemesKnown = false
-filteredDeletion.disarmPointer = () => {}
-const filterFns = ['currentPath', 'itemMatches', 'updateFilter'].map(name =>
-  imagePickerQml.match(new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}'))[0]
-).join('\n')
-require('vm').runInNewContext(filterFns, filteredDeletion)
-filteredDeletion.requestDeleteSelectedTheme()
-filteredDeletion.updateFilter('other')
-filteredDeletion.updateFilter('fjord')
-filteredDeletion.extraThemesKnown = true
-filteredDeletion.tryPendingDeleteRequest()
-assert(!filteredDeletion.deleteConfirmOpen, 'filtering away and back discards a queued removal')
-
-let deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord', 'giants'], true)
-deletion.requestDeleteSelectedTheme()
-assert(deletion.deleteConfirmOpen && deletion.pendingDeleteTheme === 'fjord', 'Delete asks to confirm the selected extra theme')
-deletion.cancelDeleteTheme()
-assert(!deletion.deleteConfirmOpen && deletion.pendingDeleteTheme === '' && deletion.deleteThemeProc.command.length === 0, 'canceling deletion removes nothing')
-deletion.requestDeleteSelectedTheme()
-deletion.confirmDeleteTheme()
-assertDeepEqual(deletion.deleteThemeProc.command, ['omarchy-theme-remove', 'fjord'], 'confirming deletion removes exactly the selected theme')
-assert(deletion.deleteThemeProc.running && !deletion.deleteConfirmOpen, 'confirming deletion runs the removal and closes the dialog')
-deletion = deleteContext('/cache/previews/nord.png', ['fjord'], true)
-deletion.stockThemeNames = ['nord']
-deletion.requestDeleteSelectedTheme()
-assert(deletion.deleteConfirmOpen, 'Delete asks whether to hide a bundled theme')
-deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], false)
-deletion.requestDeleteSelectedTheme()
-assert(!deletion.deleteConfirmOpen, 'Delete does nothing in the background picker')
-
 const requestDeleteBackgroundFn = imagePickerQml.match(/function requestDeleteSelectedBackground\(\) \{[\s\S]*?\n  \}/)[0]
 const backgroundDeleteContext = {
   backgroundMode: true, removeBackgroundMode: true, pendingDeleteBackground: '',
@@ -380,136 +285,16 @@ backgroundDeleteContext.deleteConfirmOpen = false
 backgroundDeleteContext.deleteBackgroundProc.running = true
 backgroundDeleteContext.requestDeleteSelectedBackground()
 assert(!backgroundDeleteContext.deleteConfirmOpen, 'background removal does not ask while a deletion is running')
-deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], true)
-deletion.requestDeleteSelectedTheme()
-deletion.deleteThemeProc.running = true
-deletion.confirmDeleteTheme()
-assertEqual(deletion.deleteThemeProc.command.length, 0, 'a second removal cannot start while one is running')
-
 assertEqual(typeof picker.replacementSelectionPath, 'function', 'image picker model finds where to land after a deletion')
 const siblings = ['/p/alpha.png', '/p/bravo.png', '/p/charlie.png'].map(filePath => ({ filePath }))
-assertEqual(picker.replacementSelectionPath(siblings, 1, ''), '/p/alpha.png', 'deleting a theme lands on the one before it')
-assertEqual(picker.replacementSelectionPath(siblings, 2, ''), '/p/bravo.png', 'deleting the last theme lands on the one before it')
-assertEqual(picker.replacementSelectionPath(siblings, 0, ''), '/p/bravo.png', 'deleting the first theme lands on the new first theme')
-assertEqual(picker.replacementSelectionPath(siblings.slice(0, 1), 0, ''), '', 'deleting the only theme has nowhere to land')
+assertEqual(picker.replacementSelectionPath(siblings, 1, ''), '/p/alpha.png', 'deleting an image lands on the one before it')
+assertEqual(picker.replacementSelectionPath(siblings, 2, ''), '/p/bravo.png', 'deleting the last image lands on the one before it')
+assertEqual(picker.replacementSelectionPath(siblings, 0, ''), '/p/bravo.png', 'deleting the first image lands on the new first image')
+assertEqual(picker.replacementSelectionPath(siblings.slice(0, 1), 0, ''), '', 'deleting the only image has nowhere to land')
 assertEqual(picker.replacementSelectionPath(siblings, 9, ''), '', 'a stale selection has nowhere to land')
 const mixed = ['/p/dark-a.png', '/p/light-b.png', '/p/dark-c.png', '/p/dark-d.png'].map(filePath => ({ filePath }))
-assertEqual(picker.replacementSelectionPath(mixed, 2, 'dark'), '/p/dark-a.png', 'deleting a filtered theme lands on the previous match')
+assertEqual(picker.replacementSelectionPath(mixed, 2, 'dark'), '/p/dark-a.png', 'deleting a filtered image lands on the previous match')
 assertEqual(picker.replacementSelectionPath(mixed, 0, 'dark'), '/p/dark-c.png', 'deleting the first match lands on the next match')
-
-function retentionContext(paths, selected, filter) {
-  const ctx = deleteContext(paths[selected], paths.map(filePath => picker.nameForPath(filePath)), true)
-  ctx.imageArray = paths.map(filePath => ({ filePath }))
-  ctx.selectedIndex = selected
-  ctx.filterText = filter
-  ctx.deleteSelectionPath = ''
-  return ctx
-}
-const trio = ['/p/alpha.png', '/p/bravo.png', '/p/charlie.png']
-let retention = retentionContext(trio, 1, '')
-retention.requestDeleteSelectedTheme()
-retention.confirmDeleteTheme()
-assertEqual(retention.deleteSelectionPath, '/p/alpha.png', 'confirming a deletion remembers the theme before it')
-retention = retentionContext(trio, 0, '')
-retention.requestDeleteSelectedTheme()
-retention.confirmDeleteTheme()
-assertEqual(retention.deleteSelectionPath, '/p/bravo.png', 'confirming the first theme remembers the one after it')
-retention = retentionContext(trio, 1, '')
-retention.requestDeleteSelectedTheme()
-retention.currentPath = () => '/p/charlie.png'
-retention.confirmDeleteTheme()
-assertEqual(retention.deleteSelectionPath, '', 'no landing is remembered when the selection moved off the deleted theme')
-assertDeepEqual(retention.deleteThemeProc.command, ['omarchy-theme-remove', 'bravo'], 'the confirmed theme is still the one removed')
-
-deletion = deleteContext('/cache/previews/nord.png', ['nord', 'fjord'], true)
-deletion.stockThemeNames = ['nord']
-deletion.requestDeleteSelectedTheme()
-assert(deletion.deleteConfirmOpen, 'Delete can hide a bundled theme with a custom overlay')
-deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], true)
-deletion.stockThemeNames = ['nord']
-deletion.deleteThemeProc.running = true
-deletion.requestDeleteSelectedTheme()
-assert(!deletion.deleteConfirmOpen, 'Delete does not ask while a removal is running')
-
-const refreshFn = imagePickerQml.match(/function refreshThemeRows\(\) \{[\s\S]*?\n  \}/)[0]
-const refreshCtx = { themeRowsProc: { running: true, queued: false } }
-require('vm').runInNewContext(refreshFn, refreshCtx)
-refreshCtx.refreshThemeRows()
-assert(refreshCtx.themeRowsProc.queued && refreshCtx.themeRowsProc.running, 'a refresh asked mid-refresh queues behind it')
-refreshCtx.themeRowsProc.running = false
-refreshCtx.themeRowsProc.queued = false
-refreshCtx.refreshThemeRows()
-assert(refreshCtx.themeRowsProc.running, 'a refresh asked while idle starts at once')
-
-const updateFn = imagePickerQml.match(/function updateThemeRows\(rows\) \{[\s\S]*?\n  \}/)[0]
-const updateCtx = {
-  themeRows: 'old', themeOpenPending: false, themeMode: true, opened: true,
-  awaitingDeleteRefresh: false,
-  deleteSelectionPath: '/p/alpha.png', selectedImage: '', imageRows: '', loaded: null,
-  currentPath() { return '/p/bravo.png' },
-  currentThemePreview() { return '' },
-  openThemeRows() {},
-  loadRows(rows, reveal) { updateCtx.loaded = [rows, reveal] }
-}
-require('vm').runInNewContext(updateFn, updateCtx)
-updateCtx.updateThemeRows('new-rows')
-assertEqual(updateCtx.selectedImage, '/p/alpha.png', 'a row refresh after deletion selects the remembered previous theme')
-assertEqual(updateCtx.deleteSelectionPath, '', 'the remembered landing is spent by the refresh using it')
-assertDeepEqual(updateCtx.loaded, ['new-rows', false], 'the refresh reloads rows without reopening the picker')
-updateCtx.themeRows = 'new-rows'
-updateCtx.loaded = null
-updateCtx.updateThemeRows('new-rows')
-assertEqual(updateCtx.selectedImage, '/p/alpha.png', 'an unchanged refresh leaves the selection alone')
-updateCtx.awaitingDeleteRefresh = true
-updateCtx.updateThemeRows('')
-assert(!updateCtx.opened && !updateCtx.themeMode && !updateCtx.awaitingDeleteRefresh,
-  'hiding the last theme closes the picker and releases keyboard focus')
-
-
-deletion = deleteContext('/cache/previews/nord.png', ['nord', 'fjord'], true)
-deletion.stockThemeNames = []
-deletion.stockThemesKnown = false
-deletion.requestDeleteSelectedTheme()
-assert(!deletion.deleteConfirmOpen, 'Delete does nothing before stock themes are known')
-deletion = deleteContext('/cache/previews/fjord.jpg', ['fjord'], true)
-deletion.stockThemeNames = ['nord']
-deletion.awaitingDeleteRefresh = true
-deletion.requestDeleteSelectedTheme()
-assert(!deletion.deleteConfirmOpen, 'Delete does not ask while the post-delete refresh is pending')
-
-const applyFn = imagePickerQml.match(/function applySelected\(\) \{[\s\S]*?\n  \}/)[0]
-function applyContext(awaiting) {
-  const ctx = {
-    themeMode: true, removeThemeMode: false, opened: true, awaitingDeleteRefresh: awaiting,
-    deleteThemeProc: { running: false },
-    iconMode: false, deleteIconProc: { running: false }, awaitingDeleteIconRefresh: false,
-    currentPath() { return '/p/fjord.jpg' },
-    nameForPath: picker.nameForPath,
-    Util: { execArgv(argv) { ctx.applied = argv } }
-  }
-  ctx.root = ctx
-  require('vm').runInNewContext(applyFn, ctx)
-  return ctx
-}
-let application = applyContext(true)
-application.applySelected()
-assert(application.applied === undefined && application.opened, 'Enter cannot apply a deleted theme before rows reload')
-application = applyContext(false)
-application.applySelected()
-assertDeepEqual(application.applied, ['omarchy-theme-set', 'fjord'], 'Enter applies the selected theme once no deletion is pending')
-
-updateCtx.awaitingDeleteRefresh = true
-updateCtx.themeMode = true
-updateCtx.opened = true
-updateCtx.deleteSelectionPath = '/p/alpha.png'
-updateCtx.themeRows = 'new-rows'
-updateCtx.updateThemeRows('after-delete-rows')
-assertEqual(updateCtx.awaitingDeleteRefresh, false, 'the post-delete refresh loading rows releases the apply guard')
-updateCtx.awaitingDeleteRefresh = true
-updateCtx.deleteSelectionPath = '/p/alpha.png'
-updateCtx.updateThemeRows('after-delete-rows')
-assertEqual(updateCtx.awaitingDeleteRefresh, false, 'an unchanged post-delete refresh still releases the apply guard')
-assertEqual(updateCtx.deleteSelectionPath, '', 'an unchanged post-delete refresh clears the stale landing selection')
 
 const iconAnchor = picker.createScrubAnchor(3, 1, 720, 1440)
 assertEqual(iconAnchor.leftPitch, 96, 'small collection clamps left scrub pitch to maxPitch')
@@ -556,36 +341,6 @@ assertEqual(visibleModel.count, 0, 'updateVisibleItems releases delegates once p
 visibleCtx.previewHold.held = true
 visibleCtx.updateVisibleItems()
 assertEqual(visibleModel.count, 3, 'updateVisibleItems restores delegates when previews are held again')
-
-const coldOpenFns = [
-  imagePickerQml.match(/function closeSelector\(nextDoneFile\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function openThemes\(forRemoval\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function openBackgrounds\(\) \{[\s\S]*?\n  \}/)[0],
-  imagePickerQml.match(/function updateThemeRows\(rows\) \{[\s\S]*?\n  \}/)[0]
-].join('\n')
-const coldCtx = {
-  requestSerial: 0, requestActive: true, selectionFile: '/tmp/sel', doneFile: '/tmp/done',
-  filterText: '', releasedDoneFiles: [],
-  themeRows: '', backgroundRows: '', themeOpenPending: false, backgroundOpenPending: false,
-  themeMode: false, removeThemeMode: false, opened: true, deleteSelectionPath: '', selectedImage: '', imageRows: '',
-  awaitingDeleteRefresh: false, openedThemes: 0, deleteRequestTheme: 'fjord',
-  finishDoneFile(path) { coldCtx.releasedDoneFiles.push(path) },
-  openThemeRows() { coldCtx.openedThemes += 1 },
-  openBackgroundRows() {},
-  refreshThemeRows() {}, refreshExtraThemes() {}, refreshStockThemes() {},
-  refreshCurrentBackground() {}, refreshBackgroundRows() {},
-  currentPath() { return '' }, currentThemePreview() { return '' }, loadRows() {}
-}
-coldCtx.root = coldCtx
-require('vm').runInNewContext(coldOpenFns, coldCtx)
-coldCtx.openThemes(false)
-assert(coldCtx.themeOpenPending && !coldCtx.backgroundOpenPending && !coldCtx.opened, 'cold theme open closes any active picker and marks theme open pending')
-assertEqual(coldCtx.deleteRequestTheme, '', 'opening another picker request clears a queued removal')
-assertDeepEqual(coldCtx.releasedDoneFiles, ['/tmp/done'], 'cold theme open releases any superseded caller doneFile')
-coldCtx.openBackgrounds()
-assert(!coldCtx.themeOpenPending && coldCtx.backgroundOpenPending, 'a newer cold background open supersedes a pending theme open')
-coldCtx.updateThemeRows('/themes/a.png')
-assertEqual(coldCtx.openedThemes, 0, 'a superseded theme scan caches rows without opening over pending backgrounds')
 
 const bgLoadRoot = {
   filterText: '', selectedImage: '', requestSerial: 1, backgroundMode: true,
