@@ -748,6 +748,11 @@ Item {
     var labels = args.showLabels === true || args.showLabels === "true"
     var filter = args.filterable === true || args.filterable === "true"
     openSelector(dirs, rows, sel, selFile, doneF, labels, filter)
+    if (args.themeDelete === true || args.themeDelete === "true") {
+      themeDeleteMode = true
+      refreshExtraThemes()
+      refreshStockThemes()
+    }
   }
 
   function close() {

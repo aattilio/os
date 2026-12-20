@@ -1484,7 +1484,7 @@
     "description": "Hentikan agen SSH gcr agar SSH menggunakan agen yang Anda atur sendiri"
   },
   "appearance.voice-effect": {
-    "label": "Efek Suara"
+    "label": "Efek Omavoice"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Pita Harmonik"
@@ -1493,7 +1493,7 @@
     "label": "Halo Gerhana"
   },
   "setup.default.voice": {
-    "label": "Suara",
+    "label": "Omavoice",
     "title": "Suara bawaan"
   },
   "setup.default.voice.woman": {
@@ -1506,10 +1506,10 @@
     "label": "TPM"
   },
   "setup.default.voice-brain": {
-    "label": "Voice Brain"
+    "label": "Otak Omavoice"
   },
   "setup.default.voice.install": {
-    "label": "Instal Suara"
+    "label": "Instal Omavoice"
   },
   "update.hardware.ram-tuning": {
     "label": "Penyetelan RAM",

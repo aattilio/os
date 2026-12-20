@@ -1484,7 +1484,7 @@
     "description": "إيقاف وكيل SSH في gcr، ليستخدم SSH وكيلاً تُعدّه بنفسك"
   },
   "appearance.voice-effect": {
-    "label": "المؤثر الصوتي"
+    "label": "تأثير Omavoice"
   },
   "appearance.voice-effect.ribbons": {
     "label": "شرائط متناغمة"
@@ -1493,7 +1493,7 @@
     "label": "هالة الكسوف"
   },
   "setup.default.voice": {
-    "label": "الصوت",
+    "label": "Omavoice",
     "title": "الصوت الافتراضي"
   },
   "setup.default.voice.woman": {
@@ -1506,10 +1506,10 @@
     "label": "TPM"
   },
   "setup.default.voice-brain": {
-    "label": "العقل الصوتي"
+    "label": "عقل Omavoice"
   },
   "setup.default.voice.install": {
-    "label": "تثبيت الصوت"
+    "label": "تثبيت Omavoice"
   },
   "update.hardware.ram-tuning": {
     "label": "ضبط RAM",
