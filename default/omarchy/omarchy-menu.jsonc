@@ -57,7 +57,7 @@
   "learn.community": {"icon":"󰙯","label":"Community","when":"omarchy-region-global","action":"omarchy-launch-discord-community"},
 
   // Appearance
-  "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"themes\"}'"},
+  "appearance.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"omarchy-theme-switcher"},
   "appearance.restore-theme": {"icon":"󰸌","label":"Restore Theme","when":"compgen -G \"$HOME/.config/omarchy/hidden-themes/*\" >/dev/null","action":"omarchy-theme-remove --restore"},
   "appearance.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"backgrounds\"}'"},
   "appearance.remove-background": {"icon":"󰆴","label":"Remove Background","action":"omarchy-shell shell summon omarchy.image-picker '{\"source\":\"backgrounds\",\"action\":\"remove\"}'"},

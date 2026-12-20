@@ -55,8 +55,8 @@ assertDeepEqual(
   'menu runs a bare summon action in-process'
 )
 assertDeepEqual(
-  menu.summonAction(`omarchy-shell shell summon omarchy.image-picker '{"source":"themes"}'`),
-  { id: 'omarchy.image-picker', payload: '{"source":"themes"}' },
+  menu.summonAction(`omarchy-shell shell summon omarchy.image-picker '{"source":"backgrounds"}'`),
+  { id: 'omarchy.image-picker', payload: '{"source":"backgrounds"}' },
   'menu keeps a single-quoted summon payload'
 )
 assertEqual(menu.summonAction("omarchy-shell shell summon omarchy.speedtest && echo done"), null, 'menu leaves compound summon commands to bash')
@@ -215,6 +215,7 @@ assertDeepEqual(
 
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
+assertEqual(defaultById['appearance.theme'].action, 'omarchy-theme-switcher', 'the theme menu uses the native palette switcher')
 
 // A renamed or removed command leaves its menu rows opening a terminal that
 // fails immediately. Check the commands the shipped actions invoke against
