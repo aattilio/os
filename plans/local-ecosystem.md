@@ -16,9 +16,9 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 
 **Goal:** make published `local` canonical and prevent removed files or packages from returning.
 
-**Applied:** `.github/local-policy/removed-paths` and `removed-packages` now drive `.github/scripts/enforce-local-policy.sh`; the focused policy test covers directory removal, platform package lists, and preservation of new upstream entries.
+**Applied:** `.github/local-policy/removed-paths` and `removed-packages` drive `.github/scripts/enforce-local-policy.sh`; `omarchy-update-dev` now fast-forwards only the published downstream ref and rejects dirty, ahead, or diverged source checkouts before a runtime build.
 
-**Next:** make `/omarchy` fast-forward-only and reject dirty, ahead, or diverged source checkouts before a runtime build.
+**Next:** align the current `/omarchy` checkout to the published branch and rebuild the runtime from it.
 
 **Exit evidence:** `test/shell.d/local-enforce-test.sh`, `test/shell.d/update-dev-recovery-test.sh`, and a clean `/omarchy == aattilio/os:local` check.
 
@@ -26,9 +26,9 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 
 **Goal:** make the six-hour upstream/PR sync safe by construction.
 
-**Work:** remove blind fast-forward and force-create behavior, reject unpublished work instead of discarding it, reapply the declarative removal policy after every merge, and run invariant checks before pushing `local`.
+**Applied:** the sync rejects unpublished work, fast-forwards only a clean behind branch, recomputes local deletions against the merge-base, reapplies them after every merge, and verifies the invariants before pushing.
 
-**Exit evidence:** sync fixtures cover local deletion versus upstream edit/re-add, conflicting edits, and ahead/behind histories; CI pushes only a policy-clean branch.
+**Exit evidence:** `test/shell.d/local-enforce-test.sh` covers local deletion versus upstream edit/re-add, conflicting edits, unpublished commits, and behind histories.
 
 ## Sprint 3 — Runtime alignment and migrations
 
@@ -42,9 +42,9 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 
 **Goal:** remove shipped theme preview artwork and redesign preview/palette selection from `colors.toml` without screenshot or PNG dependencies.
 
-**Work:** inventory every preview consumer, replace the image-grid theme picker with native palette swatches and text rows, remove bundled `preview.png` assets and fallback artwork, and preserve user themes without `colors.toml` through an explicit fallback.
+**Applied:** the theme switcher uses native palette swatches and text-only rows, bundled `preview.png` assets, the fallback image, and the image preview generator are removed, and the policy keeps them out of future merges.
 
-**Exit evidence:** no bundled theme preview images remain, focused theme tests pass, and the picker is verified visually only in the VM.
+**Exit evidence:** focused theme, menu, staging, and policy tests pass; visual picker verification remains assigned to the dedicated VM.
 
 ## Sprint 5 — Menu and VM acceptance
 

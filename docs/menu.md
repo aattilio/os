@@ -180,8 +180,10 @@ to `selectionFile` and touches `doneFile`, and cancellation (empty
 selection) exits 1. A select option is `label`, `glyph\tlabel`, or
 `glyph\tlabel\tsubtext` — the glyph shows but never returns, the subtext
 renders under the label, filters with it, and comes back as
-`label\tsubtext` so callers with same-named rows get a stable key. This is
-how the pickers behind menu actions (`omarchy-menu-plugin`,
+`label\tsubtext` so callers with same-named rows get a stable key. A glyph may
+also be `palette:#rrggbb,#rrggbb`; it renders native color swatches and is never
+returned. `omarchy-theme-switcher` uses this for image-free theme palettes. This
+is how the pickers behind menu actions (`omarchy-menu-plugin`,
 `omarchy-menu-timezone`, ...) present lists without owning any UI.
 
 

@@ -58,8 +58,9 @@ and customization schema.
 ## Image picker
 
 Fullscreen image-grid selector overlay. Used by `omarchy-menu-images`
-(wallpaper picker) and `omarchy-theme-switcher` (theme picker) and any
-other caller that wants to present a directory of images with previews.
+for wallpapers, icon sets, and any other caller that wants to present a
+directory of images with previews. Theme selection uses native palette
+swatches instead of this image grid.
 
 Two ways to drive it:
 

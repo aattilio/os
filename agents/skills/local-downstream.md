@@ -10,23 +10,23 @@ All upgrades and runtime builds are based exclusively on the `local` branch of
 `aattilio/os` (the downstream fork). No other branch, checkout, or private line
 may be the base of an upgrade.
 
-- The persistent source checkout is `/omarchy` (`OMARCHY_SOURCE_PATH`). Every
-  merge the update flow runs keeps the checkout's own side on conflicts,
-  including the merge of `aattilio/local`. If `/omarchy` has structurally
-  diverged (a lost parallel line), preserve the local-only commits on a backup
-  branch and `git reset --hard` to `aattilio/local`; never let a private line
-  accumulate next to the published one.
+- The persistent source checkout is `/omarchy` (`OMARCHY_SOURCE_PATH`). It
+  fast-forwards only to the configured downstream `local` ref and never merges
+  upstream or creates policy commits. Dirty, ahead, or diverged checkouts are
+  refused; preserve local-only commits on a backup branch before reconciling
+  them to `aattilio/local`.
 - Working checkouts (for example `~/Projects/omarchy`) commit on `local` and
-  push to `aattilio/os`; `/omarchy` receives them through the update flow's
-  merge (`omarchy-update-dev`, local wins every conflict, including against
-  `aattilio/local`).
+  push to `aattilio/os`. CI and those working checkouts perform upstream and
+  PR merges with local-wins conflicts; `/omarchy` receives only the published
+  result through `omarchy-update-dev`.
 
 ## Package version and channel
 
 - `omarchy-update-dev-install` builds `omarchy-settings-dev` and `omarchy-dev`
   from `$OMARCHY_SOURCE_PATH` with `pkgver=dev.<branch>.<sha>` (for example
   `dev.local.50d1328bc5-2`), so the installed runtime always shows which branch
-  it was built from. A dirty checkout is marked `.dirty`.
+  it was built from. A downstream `local` build refuses dirty or non-published
+  source state.
 - The channel is `dev`: `omarchy-channel-current` reports `dev` whenever
   `OMARCHY_SOURCE_PATH` is set. Keep `/etc/omarchy.conf` exporting both
   `OMARCHY_PATH=/usr/share/omarchy` and `OMARCHY_SOURCE_PATH=/omarchy`;
@@ -42,12 +42,15 @@ may be the base of an upgrade.
 - No floating windows: the workspace layout is scrolling only
   (`OMARCHY_WORKSPACE_LAYOUTS=scrolling`). The dwindle and floating menu entries
   are hidden by their guards, and setting another default layout is refused.
-- No dock, no glass: `.github/scripts/enforce-local-policy.sh` (run by CI and by
-  `omarchy-update-dev`) removes dock files and neutralizes `float = true` rules;
+- No dock, no glass: `.github/scripts/enforce-local-policy.sh` runs in CI after
+  merges and reads `.github/local-policy/removed-paths` and `removed-packages`;
+  it keeps every local deletion absent and neutralizes `float = true` rules.
   `bin/omarchy-local-enforce` (run at the end of `omarchy update`) clears dock
   and glass toggles and rewrites saved floating or dwindle layouts to scrolling.
 - No floating terminal: `omarchy-launch-floating-terminal-with-presentation` is
   removed from the local branch; use `omarchy-launch-presentation-terminal`.
+- Theme previews are native swatches from `colors.toml`; bundled `preview.png`
+  files and `omarchy-theme-preview-generate` stay removed by policy.
 
 ## Verification
 
