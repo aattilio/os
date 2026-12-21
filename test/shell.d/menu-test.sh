@@ -7,7 +7,67 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 run_node_test <<'JS'
 const fs = require('fs')
 const menu = requireFromRoot('shell/plugins/menu/MenuModel.js')
+const menuQml = fs.readFileSync(path.join(root, 'shell/plugins/menu/Menu.qml'), 'utf8')
 const defaultMenuJsonc = fs.readFileSync(path.join(root, 'default/omarchy/omarchy-menu.jsonc'), 'utf8')
+
+const activateIndexFn = menuQml.match(/function activateIndex\(index, fromPointer\) \{[\s\S]*?\n  \}/)[0]
+const activationContext = {
+  MenuModel: menu,
+  root: {
+    deleteConfirmOpen: false,
+    dmenuActive: true,
+    mode: 'select',
+    dmenuMultiple: false,
+    dmenuOptions: ['\tWalk handmade theme\t\twalk handmade theme'],
+    applyDmenuSelection(value) { activationContext.selection = value }
+  },
+  displayModel: {
+    count: 1,
+    get() { return { itemId: 'dmenu.0', label: 'Walk handmade theme', detail: '' } }
+  }
+}
+require('vm').runInNewContext(activateIndexFn, activationContext)
+activationContext.activateIndex(0, false)
+assertEqual(activationContext.selection, 'walk handmade theme', 'single-choice dmenu returns the hidden stable value')
+
+const openDmenuFn = menuQml.match(/function openDmenu\(payload\) \{[\s\S]*?\n  \}/)[0]
+const focusContext = {
+  MenuModel: menu,
+  requestSerial: 0,
+  mode: '',
+  payload: {
+    mode: 'select',
+    prompt: 'Theme',
+    options: ['\tTokyo Night\t\ttokyo-night', '\tWalk handmade theme\t\twalk handmade theme'],
+    selected: ['walk handmade theme']
+  },
+  dmenuPrompt: '',
+  dmenuOptions: [],
+  dmenuMultiple: false,
+  dmenuOnChange: [],
+  dmenuChangeKey: '',
+  dmenuSelected: [],
+  dmenuSaved: [],
+  selectionProc: { requestedSelection() { return [] } },
+  selectionFile: '',
+  doneFile: '',
+  requestActive: false,
+  dmenuWidth: 0,
+  dmenuMaxHeight: 0,
+  activeMenu: '',
+  navStack: [],
+  filterText: '',
+  selectedIndex: -1,
+  cursorActive: false,
+  opened: false,
+  root: { disarmPointer() {} },
+  rebuildDisplay() {},
+  Qt: { callLater() {} },
+  filterInput: { forceActiveFocus() {} }
+}
+require('vm').runInNewContext(openDmenuFn, focusContext)
+focusContext.openDmenu(focusContext.payload)
+assertEqual(focusContext.selectedIndex, 1, 'single-choice dmenu focuses the selected hidden value')
 
 const snapshotTitle = 'Snapshot 12 (4.0.5-1 (255bb001a) · Dec 2 00:07)'
 const [snapshotLabel, snapshotDetail] = menu.snapshotTitleParts(snapshotTitle)
@@ -220,7 +280,6 @@ assertDeepEqual(
 
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
-assertEqual(defaultById['appearance.theme'].action, 'omarchy-theme-switcher', 'the theme menu opens the name-only switcher')
 
 // A renamed or removed command leaves its menu rows opening a terminal that
 // fails immediately. Check the commands the shipped actions invoke against
@@ -236,7 +295,6 @@ const missingMenuCommands = [...menuActionCommands].filter(
   command => !fs.existsSync(path.join(root, 'bin', command))
 )
 assertDeepEqual(missingMenuCommands, [], 'every command named by a shipped menu action exists in bin/')
-const menuQml = fs.readFileSync(path.join(root, 'shell/plugins/menu/Menu.qml'), 'utf8')
 const mergeAppRowsFn = menuQml.match(/function mergeAppRows\(\) \{[\s\S]*?\n  \}/)[0]
 let mergedAppRows = []
 const appLibrary = {

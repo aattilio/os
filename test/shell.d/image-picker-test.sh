@@ -285,6 +285,77 @@ backgroundDeleteContext.deleteConfirmOpen = false
 backgroundDeleteContext.deleteBackgroundProc.running = true
 backgroundDeleteContext.requestDeleteSelectedBackground()
 assert(!backgroundDeleteContext.deleteConfirmOpen, 'background removal does not ask while a deletion is running')
+
+const openFn = imagePickerQml.match(/function open\(payload\) \{[\s\S]*?\n  \}/)[0]
+const legacyDeleteContext = {
+  requests: [],
+  Util: { execArgv() {} },
+  openLegacyThemeSelector(selectionFile, doneFile) {
+    legacyDeleteContext.requests.push([selectionFile, doneFile])
+  },
+  openSelector() { throw new Error('legacy theme payload opened the image carousel') }
+}
+require('vm').runInNewContext(openFn, legacyDeleteContext)
+legacyDeleteContext.open(JSON.stringify({
+  imageRows: '/cache/previews/theme.png', themeDelete: 'true',
+  selectionFile: '/tmp/theme-selection', doneFile: '/tmp/theme-done'
+}))
+assertDeepEqual(legacyDeleteContext.requests, [['/tmp/theme-selection', '/tmp/theme-done']], 'legacy theme-delete payloads preserve their selection handshake')
+
+const openLegacyThemeSelectorFn = imagePickerQml.match(/function openLegacyThemeSelector\(nextSelectionFile, nextDoneFile\) \{[\s\S]*?\n  \}/)[0]
+const legacyOpenContext = {
+  requestSerial: 4,
+  selectionFile: '/tmp/old-selection',
+  doneFile: '/tmp/old-done',
+  requestActive: true,
+  legacyThemeSelectorProc: { running: false, requestSerial: 0, selectedTheme: '' },
+  closeSelector() {
+    legacyOpenContext.requestSerial += 1
+    legacyOpenContext.selectionFile = ''
+    legacyOpenContext.doneFile = ''
+    legacyOpenContext.requestActive = false
+  },
+  finishDoneFile(path) { legacyOpenContext.finished.push(path) },
+  finished: []
+}
+require('vm').runInNewContext(openLegacyThemeSelectorFn, legacyOpenContext)
+legacyOpenContext.openLegacyThemeSelector('/tmp/theme-selection', '/tmp/theme-done')
+assertEqual(legacyOpenContext.selectionFile, '/tmp/theme-selection', 'legacy theme selector retains the caller selection file')
+assertEqual(legacyOpenContext.doneFile, '/tmp/theme-done', 'legacy theme selector retains the caller completion file')
+assert(legacyOpenContext.requestActive && legacyOpenContext.legacyThemeSelectorProc.running, 'legacy theme selector waits for a selection or cancellation')
+assertEqual(legacyOpenContext.legacyThemeSelectorProc.requestSerial, 5, 'legacy selection is tied to the active request')
+
+const writeSelectionFn = imagePickerQml.match(/function writeSelection\(selection\) \{[\s\S]*?\n  \}/)[0]
+const finishLegacyThemeSelectionFn = imagePickerQml.match(/function finishLegacyThemeSelection\(exitCode, serial, selectedTheme\) \{[\s\S]*?\n  \}/)[0]
+const cancelFn = imagePickerQml.match(/function cancel\(\) \{[\s\S]*?\n  \}/)[0]
+function legacyCompletionContext() {
+  const context = {
+    selectionFile: '/tmp/theme-selection',
+    doneFile: '/tmp/theme-done',
+    requestActive: true,
+    requestSerial: 5,
+    applySerial: 0,
+    applyProc: { command: [], running: false },
+    backgroundOpenPending: false,
+    iconOpenPending: false,
+    finished: [],
+    Util: { shellQuote(value) { return `'${value}'` } },
+    finishDoneFile(path) { context.finished.push(path) },
+    opened: true
+  }
+  context.root = context
+  require('vm').runInNewContext(`${writeSelectionFn}\n${cancelFn}\n${finishLegacyThemeSelectionFn}`, context)
+  return context
+}
+let legacyCompletion = legacyCompletionContext()
+legacyCompletion.finishLegacyThemeSelection(0, 5, 'walk handmade theme')
+assert(legacyCompletion.applyProc.running, 'a successful legacy theme selection completes through the result writer')
+assert(legacyCompletion.applyProc.command[2].includes("'walk handmade theme'"), 'legacy callers receive the exact theme folder key')
+assert(!legacyCompletion.requestActive && legacyCompletion.selectionFile === '' && legacyCompletion.doneFile === '', 'a successful legacy selection releases request state')
+legacyCompletion = legacyCompletionContext()
+legacyCompletion.finishLegacyThemeSelection(1, 5, '')
+assertDeepEqual(legacyCompletion.finished, ['/tmp/theme-done'], 'canceling the redirected selector completes the legacy request')
+
 assertEqual(typeof picker.replacementSelectionPath, 'function', 'image picker model finds where to land after a deletion')
 const siblings = ['/p/alpha.png', '/p/bravo.png', '/p/charlie.png'].map(filePath => ({ filePath }))
 assertEqual(picker.replacementSelectionPath(siblings, 1, ''), '/p/alpha.png', 'deleting an image lands on the one before it')
