@@ -36,7 +36,12 @@ for name in ("omarchy-settings", "omarchy-settings-dev"):
     contents, count = pattern.subn(replacement, contents)
     if count == 0:
         if "local removes the GNOME Nautilus extensions" not in contents:
-            raise SystemExit(f"Could not find Nautilus extension installs in {path}")
+            has_nautilus_extensions = any(
+                f"default/nautilus-python/extensions/{extension}" in contents
+                for extension in ("localsend.py", "transcode.py")
+            )
+            if has_nautilus_extensions:
+                raise SystemExit(f"Could not find Nautilus extension installs in {path}")
     else:
         if count != 1:
             raise SystemExit(f"Expected one Nautilus extension block in {path}; found {count}")
@@ -98,6 +103,25 @@ for name in ("omarchy", "omarchy-dev"):
     if dependency in contents:
         contents = contents.replace(dependency, marker, 1)
         path.write_text(contents)
-    elif marker not in contents:
+    elif marker not in contents and "sed -i '/^gnome-keyring$/d' \"$base_packages\"" not in contents:
         raise SystemExit(f"Could not find GNOME Keyring dependency in {path}")
+
+package_defaults = (
+    "    grep -Fxq omasecrets \"$base_packages\" || printf '%s\\n' omasecrets >>\"$base_packages\"\n"
+    "    grep -Fxq omarchy-ssh-askpass \"$base_packages\" || printf '%s\\n' omarchy-ssh-askpass >>\"$base_packages\"\n"
+)
+package_defaults_marker = "    # local keeps removed packages out of package-owned defaults\n"
+for name in ("omarchy", "omarchy-dev"):
+    path = packages / "pkgbuilds" / name / "PKGBUILD"
+    if not path.is_file():
+        continue
+    contents = path.read_text()
+    if package_defaults in contents:
+        contents = contents.replace(package_defaults, package_defaults_marker, 1)
+        path.write_text(contents)
+    elif package_defaults_marker not in contents and (
+        "printf '%s\\n' omasecrets" in contents
+        or "printf '%s\\n' omarchy-ssh-askpass" in contents
+    ):
+        raise SystemExit(f"Could not remove local default package additions in {path}")
 PY

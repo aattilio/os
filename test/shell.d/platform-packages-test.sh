@@ -203,7 +203,19 @@ for package in omarchy omarchy-dev omarchy-settings omarchy-settings-dev; do
   mkdir -p "$patch_packages/pkgbuilds/$package"
 done
 for package in omarchy omarchy-dev; do
-  printf "depends=(\n  'hyprland'\n  'gnome-keyring'\n)\n" >"$patch_packages/pkgbuilds/$package/PKGBUILD"
+  cat >"$patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
+depends=(
+  'hyprland'
+  'gnome-keyring'
+)
+package() {
+  local base_packages="$pkgdir/usr/share/omarchy/install/omarchy-base.packages"
+  if [[ -f $base_packages ]]; then
+    grep -Fxq omasecrets "$base_packages" || printf '%s\n' omasecrets >>"$base_packages"
+    grep -Fxq omarchy-ssh-askpass "$base_packages" || printf '%s\n' omarchy-ssh-askpass >>"$base_packages"
+  fi
+}
+PKGBUILD
 done
 for package in omarchy-settings omarchy-settings-dev; do
   cat >"$patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
@@ -224,6 +236,12 @@ for package in omarchy omarchy-dev; do
     fail "$package replaces the conflicting GNOME Keyring dependency"
   grep -Fxq '  # local replaces GNOME Keyring with omasecrets' "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
     fail "$package records why GNOME Keyring is removed"
+  grep -Fxq '    # local keeps removed packages out of package-owned defaults' "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package preserves the local package removal policy"
+  ! grep -Fq "printf '%s\\n' omasecrets" "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package does not re-add omasecrets to the default package set"
+  ! grep -Fq "printf '%s\\n' omarchy-ssh-askpass" "$patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package does not re-add omarchy-ssh-askpass to the default package set"
 done
 grep -q 'source_path="default/nautilus-python/extensions/\$integration"' "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
   fail "the ISO package overlay keeps optional Nautilus extensions conditional"
@@ -231,6 +249,38 @@ grep -Fxq '    install -Dm644 "default/systemd/system/linux-modules-cleanup.serv
   "$patch_packages/pkgbuilds/omarchy-settings/PKGBUILD" ||
   fail "the ISO package overlay batches the kernel-modules cleanup behind the desktop"
 pass "the local ISO package overlay replaces GNOME Keyring with omasecrets"
+
+# Newer local runtime recipes have already moved the GNOME Keyring removal
+# into package-list processing and omit the Nautilus extension installs.
+local_patch_packages="$work/patch-packages-local"
+for package in omarchy omarchy-dev omarchy-settings omarchy-settings-dev; do
+  mkdir -p "$local_patch_packages/pkgbuilds/$package"
+done
+for package in omarchy omarchy-dev; do
+  cat >"$local_patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
+package() {
+  local base_packages="$pkgdir/usr/share/omarchy/install/omarchy-base.packages"
+  if [[ -f $base_packages ]]; then
+    sed -i '/^gnome-keyring$/d' "$base_packages"
+    grep -Fxq omasecrets "$base_packages" || printf '%s\n' omasecrets >>"$base_packages"
+    grep -Fxq omarchy-ssh-askpass "$base_packages" || printf '%s\n' omarchy-ssh-askpass >>"$base_packages"
+  fi
+}
+PKGBUILD
+done
+for package in omarchy-settings omarchy-settings-dev; do
+  cat >"$local_patch_packages/pkgbuilds/$package/PKGBUILD" <<'PKGBUILD'
+package() {
+  install -Dm644 default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf "$pkgdir/usr/lib/systemd/system/plocate-updatedb.service.d/10-omarchy.conf"
+}
+PKGBUILD
+done
+bash "$ROOT/.github/scripts/local-iso-patch-pkgs.sh" "$local_patch_packages"
+for package in omarchy omarchy-dev; do
+  grep -Fxq '    # local keeps removed packages out of package-owned defaults' "$local_patch_packages/pkgbuilds/$package/PKGBUILD" ||
+    fail "$package preserves local package removals when keyring logic is already patched"
+done
+pass "the local ISO package overlay accepts already-adapted package recipes"
 
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.
