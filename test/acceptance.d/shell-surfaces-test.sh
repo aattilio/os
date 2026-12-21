@@ -26,7 +26,7 @@ open_and_close() {
 omarchy-shell shell summon omarchy.emojis >/dev/null
 wait_until "emoji picker opens" 15 layer_on_overlay "omarchy-emojis"
 wtype "rocket"
-sleep 1
+wait_until "emoji picker search is visible" 15 screen_contains "rocket"
 screenshot "success-emoji-picker-search"
 wtype -k Return
 wait_until "emoji picker selection closes" 15 layer_absent "omarchy-emojis"

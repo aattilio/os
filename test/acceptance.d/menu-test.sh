@@ -105,11 +105,92 @@ for (const item of submenus) {
 JS
 ) || fail "menu submenu routes can be parsed" "the menu definition did not yield any submenu routes"
 
+apps_first_row() {
+  python - "$MENU_SOURCE" <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+
+menu_source = pathlib.Path(sys.argv[1])
+home = pathlib.Path(os.environ.get("HOME", ""))
+data_dirs = os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+dirs = [home / ".local/share/applications"]
+dirs += [pathlib.Path(d) / "applications" for d in data_dirs.split(":") if d]
+dirs.append(home / ".nix-profile/share/applications")
+
+entries = {}
+for directory in dirs:
+  if not directory.is_dir():
+    continue
+  for path in sorted(directory.rglob("*.desktop")):
+    if not path.is_file():
+      continue
+    relative = path.relative_to(directory).as_posix()
+    desktop_id = relative[:-len(".desktop")].replace("/", "-")
+    if desktop_id in entries:
+      continue
+    entries[desktop_id] = path
+
+desktop = ":".join(
+  value
+  for name in ("XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP", "DESKTOP_SESSION")
+  if (value := os.environ.get(name, ""))
+)
+script = menu_source / "shell/services/desktop-entries.sh"
+hidden = set()
+if script.is_file():
+  output = subprocess.run(
+    ["bash", str(script), desktop], text=True, capture_output=True, check=False
+  ).stdout
+  for line in output.splitlines():
+    fields = line.split("\t")
+    if fields and fields[0] == "hidden":
+      hidden.add(fields[-1].replace(".desktop", ""))
+configured = menu_source / "default/omarchy/launcher.hides"
+if configured.is_file():
+  hidden.update(
+    line.strip().removesuffix(".desktop")
+    for line in configured.read_text().splitlines()
+    if line.strip()
+  )
+
+rows = []
+for desktop_id, path in entries.items():
+  if desktop_id in hidden:
+    continue
+  section = ""
+  fields = {}
+  for raw in path.read_text(errors="replace").splitlines():
+    line = raw.rstrip("\r")
+    if line.startswith("[") and line.endswith("]"):
+      section = line[1:-1]
+      continue
+    if section != "Desktop Entry" or "=" not in line:
+      continue
+    key, value = line.split("=", 1)
+    if key in ("Name", "Type", "NoDisplay", "Hidden") and key not in fields:
+      fields[key] = value
+  name = fields.get("Name", "").strip()
+  if not name:
+    continue
+  if fields.get("NoDisplay") == "true" or fields.get("Hidden") == "true":
+    continue
+  if fields.get("Type", "Application") != "Application":
+    continue
+  rows.append((name.lower(), "apps." + desktop_id, name))
+
+if not rows:
+  raise SystemExit(1)
+print(min(rows)[2])
+PY
+}
+
 provider_first_row() {
   local provider=$1
 
   case $provider in
-    apps) echo "kitty" ;;
+    apps) apps_first_row ;;
     fonts) omarchy-font-list | awk 'NF { print; exit }' ;;
     snapshots) omarchy-snapshot list | awk -F '\t' 'NF > 1 { print $2; exit }' ;;
     languages) omarchy-language list | awk -F '\t' 'NF > 2 { print $1; exit }' ;;

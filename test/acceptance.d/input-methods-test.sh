@@ -37,7 +37,7 @@ cleanup() {
     wait "$browser_server" 2>/dev/null || true
   fi
   close_windows '^org\.omarchy\.ime-test$'
-  close_windows '^org\.omarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^chrome-.*_entry.html-Default$'
+  close_windows '^org\.omarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^brave-.*_entry\.html-Default$'
   systemctl --user stop omarchy-fcitx5.service || status=1
   python "$ROOT/test/acceptance.d/input-method-state.py" restore "$work/state" || status=1
   busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null || status=1
@@ -261,7 +261,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
     case "$toolkit" in
       gtk) command="python $work/entry.py $work/result"; class='^org\.omarchy\.ime-test-gtk$' ;;
       qt) command="qml6 $work/entry-$method.qml"; class='^org\.qt-project\.qml6?$' ;;
-      browser) command="brave-origin --user-data-dir=$work/chrome --no-first-run --no-proxy-server --app=http://127.0.0.1:8765/entry.html"; class='^chrome-.*_entry.html-Default$' ;;
+      browser) command="brave-origin --user-data-dir=$work/chrome --skip-origin-startup-dialog --no-first-run --no-proxy-server --app=http://127.0.0.1:8765/entry.html"; class='^brave-.*_entry\.html-Default$' ;;
     esac
     launch_app "omarchy-launch-app -- $command"
     wait_until "$method $toolkit opens" 30 window_present "$class"
