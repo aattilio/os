@@ -706,11 +706,30 @@ function dmenuPalette(option) {
   })
 }
 
+// A four-field option can carry a stable return value that is never displayed.
+function dmenuOption(option) {
+  var parts = String(option || "").split("\t")
+  if (parts.length === 1) {
+    return { glyph: "", label: parts[0] || "", detail: "", value: parts[0] || "" }
+  }
+
+  var glyph = parts.shift()
+  var label = parts.shift() || ""
+  var detail = ""
+  var value
+  if (parts.length === 2) {
+    detail = parts[0]
+    value = parts[1]
+  } else {
+    detail = parts.join("\t")
+    value = [label].concat(parts).join("\t")
+  }
+  return { glyph: glyph, label: label, detail: detail, value: value }
+}
+
 // Multi-select requests return stable values, without icons, in option order.
 function dmenuValue(option) {
-  var parts = String(option || "").split("\t")
-  if (parts.length > 1) parts.shift()
-  return parts.join("\t")
+  return dmenuOption(option).value
 }
 
 function dmenuSelections(options, selected, preserveOrder) {
@@ -822,6 +841,7 @@ if (typeof module !== "undefined") {
     descriptionTextMatches: descriptionTextMatches,
     matchesQuery: matchesQuery,
     searchScore: searchScore,
+    dmenuOption: dmenuOption,
     dmenuValue: dmenuValue,
     dmenuPalette: dmenuPalette,
     dmenuSelections: dmenuSelections,

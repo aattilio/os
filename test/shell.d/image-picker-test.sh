@@ -153,7 +153,7 @@ for (const radius of [1, 8, 16]) {
 
 const imagePickerQml = fs.readFileSync(path.join(root, 'shell/plugins/image-picker/ImagePicker.qml'), 'utf8')
 
-// Legacy shell payloads must reach the native text/palette commands, never
+// Legacy shell payloads must reach the native text commands, never
 // recreate the removed image-carousel theme mode.
 const openPicker = imagePickerQml.match(/function open\(payload\) \{[\s\S]*?\n  \}/)[0]
 const openPickerContext = {
@@ -161,7 +161,7 @@ const openPickerContext = {
 }
 require('vm').runInNewContext(openPicker, openPickerContext)
 openPickerContext.open('{"source":"themes"}')
-assertDeepEqual(Array.from(openPickerContext.Util.argv), ['omarchy-theme-switcher'], 'legacy theme payloads open the native palette switcher')
+assertDeepEqual(Array.from(openPickerContext.Util.argv), ['omarchy-theme-switcher'], 'legacy theme payloads open the name-only switcher')
 openPickerContext.open('{"source":"themes","action":"remove"}')
 assertDeepEqual(Array.from(openPickerContext.Util.argv), ['omarchy-theme-remove'], 'legacy theme removal payloads use the native text remover')
 
@@ -172,7 +172,7 @@ const backgroundContext = {
 }
 require('vm').runInNewContext(openThemeSwitcher, backgroundContext)
 backgroundContext.openThemeSwitcher()
-assertDeepEqual(Array.from(backgroundContext.Util.argv), ['omarchy-theme-switcher'], 'the background theme action uses the native palette switcher')
+assertDeepEqual(Array.from(backgroundContext.Util.argv), ['omarchy-theme-switcher'], 'the background theme action uses the name-only switcher')
 
 // Exercise the actual QML refresh handler: model-only filtering tests cannot
 // catch a row refresh selecting an image outside the active filter.

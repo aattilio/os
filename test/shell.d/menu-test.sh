@@ -48,6 +48,11 @@ assertEqual(
   'Colors Only\tcolors-only',
   'palette glyphs never become part of the selected theme key'
 )
+assertDeepEqual(
+  menu.dmenuOption('\tTokyo Night\t\ttokyo-night'),
+  { glyph: '', label: 'Tokyo Night', detail: '', value: 'tokyo-night' },
+  'dmenu rows can return a hidden stable key while showing only their name'
+)
 
 assertDeepEqual(
   menu.summonAction("omarchy-shell shell summon omarchy.speedtest"),
@@ -215,7 +220,7 @@ assertDeepEqual(
 
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
-assertEqual(defaultById['appearance.theme'].action, 'omarchy-theme-switcher', 'the theme menu uses the native palette switcher')
+assertEqual(defaultById['appearance.theme'].action, 'omarchy-theme-switcher', 'the theme menu opens the name-only switcher')
 
 // A renamed or removed command leaves its menu rows opening a terminal that
 // fails immediately. Check the commands the shipped actions invoke against

@@ -17,7 +17,7 @@ show_help() {
 Usage:
   omarchy dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
 
-Measure theme row generation from colors.toml without creating images.
+Measure name-only theme row generation without reading palettes or creating images.
 
 Options:
   --repeat=<count>  Number of warm runs to measure (default: 5)

@@ -177,14 +177,7 @@ The same plugin doubles as the system's dmenu. `omarchy-menu-select` and
 `omarchy-menu-input` summon it with a `mode: select` or `mode: input`
 payload, then block on a tempfile handshake: the shell writes the selection
 to `selectionFile` and touches `doneFile`, and cancellation (empty
-selection) exits 1. A select option is `label`, `glyph\tlabel`, or
-`glyph\tlabel\tsubtext` — the glyph shows but never returns, the subtext
-renders under the label, filters with it, and comes back as
-`label\tsubtext` so callers with same-named rows get a stable key. A glyph may
-also be `palette:#rrggbb,#rrggbb`; it renders native color swatches and is never
-returned. `omarchy-theme-switcher` uses this for image-free theme palettes. This
-is how the pickers behind menu actions (`omarchy-menu-plugin`,
-`omarchy-menu-timezone`, ...) present lists without owning any UI.
+selection) exits 1. A select option is `label`, `glyph\tlabel`, `glyph\tlabel\tsubtext`, or `glyph\tlabel\tsubtext\tvalue` — the glyph shows but never returns, the subtext renders under the label and filters with it, and the fourth field is a hidden stable return value. Without that field, a subtext returns as `label\tsubtext` so callers with same-named rows get a stable key. A glyph may also be `palette:#rrggbb,#rrggbb`; it renders native color swatches and is never returned. The theme switcher uses a hidden folder key and shows only each theme's name. This is how the pickers behind menu actions (`omarchy-menu-plugin`, `omarchy-menu-timezone`, ...) present lists without owning any UI.
 
 
 Pass `-- --multiple` to `omarchy-menu-select` for a multi-select request. Repeat `--selected <value>` to preselect returned values (labels plus any subtext, without icons). Clicking or pressing Enter toggles an option without closing the menu; Apply returns a JSON array in option order, including `[]` when all choices are deselected. Cancellation still exits 1. Selections survive filtering.

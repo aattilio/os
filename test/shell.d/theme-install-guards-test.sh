@@ -274,36 +274,36 @@ printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 personal_theme_folders=$(HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" --folders)
 grep -Fxq tokyo-night <<<"$personal_theme_folders" || fail "restored themes remain selectable when inactive"
 
-# Palette rows are native swatches, never image paths. A theme without a
-# colors.toml remains available as a text-only row.
+# Theme rows show only their display name and return the exact folder key.
 switcher_root="$test_tmp/switcher-omarchy"
 switcher_home="$test_tmp/switcher-home"
 mkdir -p "$switcher_root/themes" \
   "$switcher_home/.config/omarchy/themes/colors-only" \
-  "$switcher_home/.config/omarchy/themes/artwork-only"
+  "$switcher_home/.config/omarchy/themes/artwork-only" \
+  "$switcher_home/.config/omarchy/themes/Walk Handmade Theme"
 printf 'accent = "#88c0a0"\nbackground = "#101418"\nforeground = "#eceff4"\nred = "#bf616a"\nyellow = "#ebcb8b"\ngreen = "#a3be8c"\ncyan = "#88c0d0"\nblue = "#81a1c1"\nmagenta = "#b48ead"\n' >"$switcher_home/.config/omarchy/themes/colors-only/colors.toml"
 printf 'not an image\n' >"$switcher_home/.config/omarchy/themes/artwork-only/preview.png"
 theme_rows=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists palette and text-only themes"
-grep -Eq '^palette:.*#101418' <<<"$theme_rows" || fail "a colors-only theme emits native palette swatches" "$theme_rows"
-grep -Fq $'Colors Only\tcolors-only' <<<"$theme_rows" || fail "the palette row keeps a stable theme key" "$theme_rows"
-grep -Fq $'\tArtwork Only\tartwork-only' <<<"$theme_rows" || fail "a theme without colors.toml remains a text-only row" "$theme_rows"
-! grep -Fq 'preview.png' <<<"$theme_rows" || fail "the theme switcher emits no image path" "$theme_rows"
-pass "theme rows use native palettes and text-only fallbacks"
+  bash "$ROOT/bin/omarchy-theme-switcher" --print-rows) || fail "theme switcher lists name-only rows"
+grep -Fq $'\tColors Only\t\tcolors-only' <<<"$theme_rows" || fail "a theme row shows only its name and keeps a hidden stable key" "$theme_rows"
+grep -Fq $'\tArtwork Only\t\tartwork-only' <<<"$theme_rows" || fail "a theme without colors.toml remains selectable by name" "$theme_rows"
+grep -Fq $'\tWalk Handmade Theme\t\tWalk Handmade Theme' <<<"$theme_rows" || fail "theme names with spaces keep their exact folder key" "$theme_rows"
+! grep -Eq '^(palette:|.*preview\.png)' <<<"$theme_rows" || fail "theme rows contain no preview swatches or image paths" "$theme_rows"
+pass "theme rows show only names and preserve stable folder keys"
 
-# The interactive selection returns the stable folder key, not a palette or an
-# image path, and applies exactly that theme.
+# The interactive selection returns the hidden stable folder key and applies
+# exactly that theme.
 cat >"$mock_bin/omarchy-menu-select" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$OMARCHY_TEST_THEME_CALLS"
-printf 'Colors Only\tcolors-only\n'
+printf 'Walk Handmade Theme\n'
 SH
 chmod +x "$mock_bin/omarchy-menu-select"
 : >"$test_tmp/theme-calls"
 HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$mock_bin:$ROOT/bin:$PATH" \
   OMARCHY_TEST_THEME_CALLS="$test_tmp/theme-calls" \
   bash "$ROOT/bin/omarchy-theme-switcher" >/dev/null || fail "the interactive theme switcher fails"
-grep -Fxq colors-only "$test_tmp/theme-calls" ||
+grep -Fxq "Walk Handmade Theme" "$test_tmp/theme-calls" ||
   fail "the interactive theme switcher applies the selected folder" "$(cat "$test_tmp/theme-calls")"
 pass "the interactive theme switcher applies the selected theme"
 

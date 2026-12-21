@@ -16,49 +16,17 @@ current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null 
 
 options=()
 selected_value=""
-declare -A COLOR=()
 
 while IFS= read -r theme_name; do
   [[ -n $theme_name ]] || continue
   label=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$theme_name")
-  colors=""
-  for candidate in "$USER_THEMES_PATH/$theme_name/colors.toml" "$OMARCHY_THEMES_PATH/$theme_name/colors.toml"; do
-    if [[ -f $candidate ]]; then
-      colors=$candidate
-      break
-    fi
-  done
-
-  palette=""
-  if [[ -n $colors ]]; then
-    COLOR=()
-    while IFS=$'\t' read -r key value; do
-      COLOR[$key]=$value
-    done < <(omarchy-theme-color --file "$colors" --all 2>/dev/null)
-
-    swatches=()
-    for key in background foreground accent red yellow green cyan blue magenta; do
-      value=${COLOR[$key]:-}
-      if [[ $value =~ ^#[0-9A-Fa-f]{6}$ ]]; then
-        swatches+=("$value")
-      fi
-    done
-    if (( ${#swatches[@]} > 0 )); then
-      palette="palette:$(IFS=,; echo "${swatches[*]}")"
-    fi
-  fi
-
-  # The first tab-separated field is a glyph or palette and is never returned.
-  # A leading empty field keeps text-only themes in the same stable format.
-  if [[ -n $palette ]]; then
-    option="$palette"$'\t'"$label"$'\t'"$theme_name"
-  else
-    option=$'\t'"$label"$'\t'"$theme_name"
-  fi
+  # The hidden fourth field preserves the exact folder key without showing a
+  # palette preview or subtext beneath the theme name.
+  option=$'\t'"$label"$'\t\t'"$theme_name"
   options+=("$option")
 
   if [[ $theme_name == "$current_theme" ]]; then
-    selected_value="$label"$'\t'"$theme_name"
+    selected_value="$theme_name"
   fi
 done < <(omarchy-theme-list --folders)
 
@@ -78,8 +46,7 @@ if [[ -n $selected_value ]]; then
   menu_args+=(--selected "$selected_value")
 fi
 
-selection=$(omarchy-menu-select "$(omarchy-i18n firstRun.themeTitle)" "${options[@]}" -- "${menu_args[@]}") || exit $?
-theme_name=${selection##*$'\t'}
+theme_name=$(omarchy-menu-select "$(omarchy-i18n firstRun.themeTitle)" "${options[@]}" -- "${menu_args[@]}") || exit $?
 [[ -n $theme_name ]] || exit 1
 
 exec omarchy-theme-set "$theme_name"
