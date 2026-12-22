@@ -10,12 +10,11 @@ set -euo pipefail
 OMARCHY_BIN_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 OMARCHY_ROOT=$(cd -- "$OMARCHY_BIN_DIR/.." && pwd)
 REPEAT=5
-KEEP_CACHE=false
 
 show_help() {
   cat <<'EOF'
 Usage:
-  omarchy dev benchmark theme switcher [--repeat=<count>] [--keep-cache]
+  omarchy dev benchmark theme switcher [--repeat=<count>]
 
 Measure name-only theme row generation without reading palettes or creating images.
 
@@ -68,9 +67,6 @@ while (( $# > 0 )); do
   case "$1" in
   --repeat=*)
     REPEAT="${1#*=}"
-    ;;
-  --keep-cache)
-    KEEP_CACHE=true
     ;;
   --help | -h)
     show_help

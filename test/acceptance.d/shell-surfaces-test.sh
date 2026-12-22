@@ -69,7 +69,7 @@ launch_app "omarchy-theme-switcher"
 wait_until "theme selector opens in the shell menu" 30 layer_on_overlay "omarchy-menu"
 wait_until "theme selector does not use the image overlay" 15 layer_absent "omarchy-image-selector"
 sleep 1
-screenshot "success-theme-selector"
+screenshot "success-theme-selector-name-only"
 wtype -k Escape
 wait_until "theme selector closes" 15 layer_absent "omarchy-menu"
 

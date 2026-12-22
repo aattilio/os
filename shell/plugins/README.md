@@ -73,8 +73,8 @@ Two ways to drive it:
 - Direct IPC target: `omarchy-shell image-selector open <imageDirs> <imageRowsB64> <selectedImage> <selectionFile> <doneFile> <showLabels> <filterable>`.
   Positional args; `imageRowsB64` is base64-encoded so embedded newlines /
   tabs survive the bash argv handoff. This is what `omarchy-menu-images`
-  uses. The theme switcher sends the same arguments to `openForThemeDeletion`
-  to enable Delete for user-installed themes. Colors come from the central shell theme singleton; there is no
+  uses. Theme removal is handled separately by `omarchy-theme-remove`.
+  Colors come from the central shell theme singleton; there is no
   per-call override surface.
 
 The selection round-trip remains file-based: callers create a private
