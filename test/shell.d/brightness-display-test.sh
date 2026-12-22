@@ -10,11 +10,40 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 call_log="$test_tmp/calls"
 runtime_dir="$test_tmp/runtime"
+drm_dir="$test_tmp/drm"
 mkdir -p "$mock_bin" "$runtime_dir"
+
+# DP-3 has a connector backlight and DP-1 only a non-backlight child. eDP-1's i915-style backlight must
+# not override omarchy-hw-display, and card1's disconnected DP-3 backlight must be ignored. DP-4 is
+# connected on two cards, so card2's backlight can't be told apart from card1's plain monitor.
+mkdir -p "$drm_dir/card2-DP-3/apple-DP-3-bl" "$drm_dir/card2-DP-1/power" "$drm_dir/card0-eDP-1/intel_backlight" \
+  "$drm_dir/card1-DP-3/other-DP-3-bl" "$drm_dir/card2-DP-4/apple-DP-4-bl" "$drm_dir/card1-DP-4"
+ln -s ../../../../class/backlight "$drm_dir/card2-DP-3/apple-DP-3-bl/subsystem"
+ln -s ../../../../class/backlight "$drm_dir/card0-eDP-1/intel_backlight/subsystem"
+ln -s ../../../../bus/platform "$drm_dir/card2-DP-1/power/subsystem"
+ln -s ../../../../class/backlight "$drm_dir/card1-DP-3/other-DP-3-bl/subsystem"
+ln -s ../../../../class/backlight "$drm_dir/card2-DP-4/apple-DP-4-bl/subsystem"
+for connector in card2-DP-3 card2-DP-1 card0-eDP-1 card2-DP-4 card1-DP-4; do
+  printf 'connected\n' >"$drm_dir/$connector/status"
+done
+printf 'disconnected\n' >"$drm_dir/card1-DP-3/status"
 
 cat >"$mock_bin/omarchy-hyprland-monitor-focused-apple" <<'SH'
 #!/bin/bash
-exit 1
+[[ ${LOG_APPLE_CHECK:-0} == "1" ]] && printf 'omarchy-hyprland-monitor-focused-apple %s\n' "$*" >>"$CALL_LOG"
+[[ ${APPLE_DISPLAY:-0} == "1" ]]
+SH
+
+cat >"$mock_bin/omarchy-brightness-display-apple" <<'SH'
+#!/bin/bash
+printf 'omarchy-brightness-display-apple %s\n' "$*" >>"$CALL_LOG"
+SH
+
+cat >"$mock_bin/omarchy-osd" <<'SH'
+#!/bin/bash
+printf 'omarchy-osd %s\n' "$*" >>"$CALL_LOG"
+[[ ${OSD_FAIL:-0} == "1" ]] && exit 1
+exit 0
 SH
 
 cat >"$mock_bin/omarchy-hyprland-monitor-focused" <<'SH'
@@ -30,7 +59,16 @@ SH
 cat >"$mock_bin/brightnessctl" <<'SH'
 #!/bin/bash
 printf 'brightnessctl %s\n' "$*" >>"$CALL_LOG"
-if [[ $* == *" -m"* ]]; then
+if [[ $* == *" set "* ]]; then
+  [[ -n ${BRIGHTNESSCTL_WRITE_FAIL:-} && $* == "-d $BRIGHTNESSCTL_WRITE_FAIL "* ]] && exit 1
+  if [[ $* == *" -m"* ]]; then
+    pct="${*: -1}"
+    pct="${pct%\%}"
+    [[ $pct =~ ^[0-9]+$ ]] || pct=40
+    printf 'mock_backlight,backlight,%s,%s%%\n' "$pct" "$pct"
+  fi
+elif [[ $* == *" -m"* ]]; then
+  [[ -n ${BRIGHTNESSCTL_READ_FAIL:-} && $* == "-d $BRIGHTNESSCTL_READ_FAIL "* ]] && exit 1
   printf 'mock_backlight,backlight,40,40%%\n'
 fi
 SH
@@ -60,8 +98,8 @@ platform_root="$test_tmp/platform"
 mkdir -p "$platform_root" "$test_tmp/copy"
 brightness_display="$test_tmp/copy/omarchy-brightness-display"
 platform_root_copy "$ROOT/bin/omarchy-brightness-display" "$brightness_display" "$platform_root"
-sed -i "s|/sys/class/drm|$test_tmp/drm|g" "$brightness_display"
-grep -qF "$test_tmp/drm/card" "$brightness_display" || fail "omarchy-brightness-display reads DRM connectors from the fixture"
+sed -i "s|/sys/class/drm|$drm_dir|g" "$brightness_display"
+grep -qF "$drm_dir/card" "$brightness_display" || fail "omarchy-brightness-display reads DRM connectors from the fixture"
 
 # The DDC command reads its I2C devices from a fixture directory too, so the
 # suite never depends on whatever /dev/i2c-* the machine running it exposes.
@@ -258,7 +296,7 @@ pass "named Apple display is detected independently of focus"
 # A platform whose display driver has no DDC channel says so: an external
 # monitor whose connector has no ddc node is not probed and never dims the
 # built-in panel in its place.
-mkdir -p "$test_tmp/drm/card2-USB-1" "$test_tmp/drm/card2-eDP-1"
+mkdir -p "$drm_dir/card2-USB-1" "$drm_dir/card2-eDP-1"
 # The last line needs no newline.
 printf '%s\n%s' '# no DDC channel on the display driver' 'ddc-require-connector-ddc' >"$platform_root/displays.conf"
 : >"$call_log"
@@ -278,14 +316,31 @@ brightness=$(run_brightness --monitor eDP-1)
 (( brightness == 40 )) || fail "the built-in panel still uses the kernel backlight" "actual: $brightness"
 pass "a platform without DDC channels skips DDC for a connector without one"
 
+# Even on a platform without DDC channels, a connector backlight still works,
+# and a failing one fails instead of dimming the built-in panel.
+: >"$call_log"
+brightness=$(run_brightness --monitor DP-3)
+(( brightness == 40 )) || fail "connector backlight works without a ddc node" "actual: $brightness"
+run_brightness --no-osd --monitor DP-3 +5%
+grep -Fx 'brightnessctl -d apple-DP-3-bl -m set 45%' "$call_log" >/dev/null || \
+  fail "connector backlight steps without a ddc node" "$(cat "$call_log")"
+: >"$call_log"
+if BRIGHTNESSCTL_WRITE_FAIL=apple-DP-3-bl run_brightness --no-osd --monitor DP-3 +5% >/dev/null 2>&1; then
+  fail "unwritable connector backlight without DDC fails instead of dimming the panel"
+fi
+if grep -E 'mock_backlight|ddcutil' "$call_log"; then
+  fail "unwritable connector backlight without DDC never probes DDC or dims the built-in panel" "$(cat "$call_log")"
+fi
+pass "connector backlight works without DDC and never falls back to the built-in panel"
+
 rm -f "$runtime_dir/omarchy-brightness-display-ddc/"*
-: >"$test_tmp/drm/card2-USB-1/ddc"
+: >"$drm_dir/card2-USB-1/ddc"
 brightness=$(DDC_CONNECTOR=USB-1 run_brightness --monitor USB-1)
 (( brightness == 50 )) || fail "an external monitor with a ddc node uses DDC" "actual: $brightness"
 pass "a platform without DDC channels still uses DDC where a connector has one"
 
 # Without the directive, every external monitor is probed, ddc node or not.
-rm -f "$runtime_dir/omarchy-brightness-display-ddc/"* "$test_tmp/drm/card2-USB-1/ddc"
+rm -f "$runtime_dir/omarchy-brightness-display-ddc/"* "$drm_dir/card2-USB-1/ddc"
 for conf in "" "ddc-require-connector-ddc extra" "ddc-future"; do
   printf '%s\n' "$conf" >"$platform_root/displays.conf"
   rm -f "$runtime_dir/omarchy-brightness-display-ddc/"*
