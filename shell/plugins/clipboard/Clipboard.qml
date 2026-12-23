@@ -661,17 +661,22 @@ Item {
             elide: Text.ElideRight
           }
 
-          PanelActionButton {
+          Button {
             id: clearHistoryButton
             visible: root.history.length > 0
             enabled: !root.clearConfirmOpen
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, parent.width * 0.55)
+            height: root.headerHeight
             iconText: "󰆴"
-            tooltipText: Commons.I18n.t("clipboard.clearHistory")
-            foreground: Util.alpha(root.foreground, 0.55)
-            hoverColor: Commons.Color.urgent
+            text: Commons.I18n.t("clipboard.clearHistory")
+            bordered: true
+            foreground: root.foreground
+            accent: Commons.Color.urgent
             fontFamily: root.fontFamily
+            fontSize: Style.font.bodySmall
+            iconSize: Style.font.bodySmall
             onClicked: root.requestClearHistory()
           }
         }
