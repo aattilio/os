@@ -22,4 +22,11 @@ if [[ -n ${LC_ALL:-} ]]; then
   env_args+=(LC_ALL="$LC_ALL")
 fi
 
-exec sudo env "${env_args[@]}" "${scope[@]}" pacman "$@"
+if [[ ${OMARCHY_UPDATE_PACMAN_PKEXEC:-0} == "1" ]] && (( EUID != 0 )); then
+  cmd=(/usr/bin/env "${env_args[@]}" "${scope[@]}" pacman "$@")
+  omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
+    "Omarchy needs to update system packages"
+  exec pkexec --keep-cwd "${cmd[@]}"
+else
+  exec sudo env "${env_args[@]}" "${scope[@]}" pacman "$@"
+fi

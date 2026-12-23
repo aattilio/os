@@ -17,6 +17,20 @@ cat >"$stub_bin/sudo" <<'STUB'
 exec "$@"
 STUB
 
+cat >"$stub_bin/pkexec" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$@" >"$PKEXEC_ARGS"
+[[ ${PKEXEC_FAIL:-0} == 0 ]] || exit 126
+[[ $1 == "--keep-cwd" ]] || exit 2
+shift
+exec "$@"
+STUB
+
+cat >"$stub_bin/omarchy-shell" <<'STUB'
+#!/bin/bash
+printf '%s\n' "$@" >"$POLKIT_ARGS"
+STUB
+
 # omarchy-update-pacman wraps the transaction in a real PID 1 scope; the tests
 # must stay inside the fixture, so drop the wrapper's options and run the command.
 cat >"$stub_bin/systemd-run" <<'STUB'
@@ -52,7 +66,7 @@ fi
 echo "upgrade complete"
 STUB
 
-chmod +x "$stub_bin/sudo" "$stub_bin/systemd-run" "$stub_bin/pacman"
+chmod +x "$stub_bin/sudo" "$stub_bin/pkexec" "$stub_bin/omarchy-shell" "$stub_bin/systemd-run" "$stub_bin/pacman"
 
 # Everything a blocked qemu-common upgrade leaves on stderr, and no more. The
 # ":: ... Remove qemu-block-gluster? [y/N]" pacman asked is deliberately absent:
@@ -77,6 +91,9 @@ update_env() {
     "PINTA=${PINTA:-}" \
     "OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-}" \
     "OMARCHY_UPDATE_INTERACTIVE=${OMARCHY_UPDATE_INTERACTIVE:-}" \
+    "OMARCHY_UPDATE_PACMAN_PKEXEC=${OMARCHY_UPDATE_PACMAN_PKEXEC:-0}" \
+    "PKEXEC_ARGS=$test_tmp/pkexec-args" \
+    "POLKIT_ARGS=$test_tmp/polkit-args" \
     "PATH=$stub_bin:$ROOT/bin:$PATH"
 }
 
@@ -103,6 +120,39 @@ call_line() {
 }
 
 write_conflict_report
+echo 1 >"$test_tmp/attempts"
+OMARCHY_UPDATE_PACMAN_PKEXEC=1 LC_ALL=C \
+  PKEXEC_ARGS="$test_tmp/pkexec-args" POLKIT_ARGS="$test_tmp/polkit-args" \
+  PACMAN_ATTEMPTS="$test_tmp/attempts" PACMAN_CALLS="$test_tmp/calls" \
+  CONFLICT_REPORT="$test_tmp/report" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null ||
+  fail "a package update using pkexec mode succeeds"
+mapfile -t pkexec_args <"$test_tmp/pkexec-args"
+mapfile -t polkit_args <"$test_tmp/polkit-args"
+[[ ${pkexec_args[0]} == "--keep-cwd" &&
+  " ${pkexec_args[*]} " == *" OMARCHY_UPDATE_PACMAN=1 "* &&
+  " ${pkexec_args[*]} " == *" LC_ALL=C "* &&
+  ${#polkit_args[@]} == 5 &&
+  ${polkit_args[0]} == "-q" &&
+  ${polkit_args[1]} == "omarchy.polkit" &&
+  ${polkit_args[2]} == "expect" &&
+  ${polkit_args[3]} == "${pkexec_args[*]:1}" &&
+  ${polkit_args[4]} == "Omarchy needs to update system packages" ]] ||
+  fail "package authorization preserves update context and supplies a reason"
+pass "pkexec package updates preserve the pacman update environment"
+
+echo 1 >"$test_tmp/attempts"
+if OMARCHY_UPDATE_PACMAN_PKEXEC=1 PKEXEC_FAIL=1 \
+  PKEXEC_ARGS="$test_tmp/pkexec-args" POLKIT_ARGS="$test_tmp/polkit-args" \
+  PACMAN_ATTEMPTS="$test_tmp/attempts" PACMAN_CALLS="$test_tmp/calls" \
+  CONFLICT_REPORT="$test_tmp/report" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null 2>&1; then
+  fail "denied package authorization cannot pass for a successful update"
+fi
+[[ $(cat "$test_tmp/attempts") == 1 ]] || fail "a denied authorization still ran pacman"
+pass "denied package authorization stops the transaction"
+
+write_conflict_report
 run_on_terminal || fail "a package conflict is not resolved on a terminal"
 (($(cat "$test_tmp/attempts") == 2)) ||
   fail "a package conflict does not get an interactive retry"
@@ -117,6 +167,13 @@ pass "a package conflict is put back to the person running the update"
 [[ $(call_line 2 tty0) == "yes" && $(call_line 2 tty2) == "yes" ]] ||
   fail "the interactive retry cannot be answered: pacman has no terminal left"
 pass "the interactive retry keeps the streams pacman asks and listens on"
+
+write_conflict_report
+OMARCHY_UPDATE_PACMAN_PKEXEC=1 run_on_terminal ||
+  fail "a package conflict in pkexec mode is not resolved on a terminal"
+[[ $(call_line 2 tty0) == "yes" && $(call_line 2 tty2) == "yes" ]] ||
+  fail "the pkexec retry cannot be answered on its terminal"
+pass "pkexec mode preserves the terminal for interactive conflict resolution"
 
 # Which streams have to be a terminal follows from where pacman asks: stderr
 # carries the question once --noconfirm is gone, stdin carries the answer, and
