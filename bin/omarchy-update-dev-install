@@ -48,14 +48,21 @@ fi
 build_dir=$(mktemp -d -t omarchy-local-runtime.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
 
-# The runtime is downstream packaging (aattilio/omarchy-pkgs): the app
-# replacements (omadoc, omadisk, omasecrets) and the dependency switches that
-# go with them live on that fork's integration branch, not on omacom master.
-# Building the dev runtime from omacom master would reinstall the packages
-# this checkout's migrations are retiring, and pin the machine to them.
+# Keep the recipe revision in the published source so rebuilding the same
+# runtime commit cannot silently pick up a different packaging branch tip.
+package_ref_file="$source_path/default/omarchy/local-packaging.ref"
+if ! read -r package_ref <"$package_ref_file" || [[ ! $package_ref =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Error: invalid local packaging revision in $package_ref_file" >&2
+  exit 1
+fi
 package_dir="$build_dir/package"
 git clone --quiet --filter=blob:none --single-branch --branch feat/omarchy-cpp-replacements \
   https://github.com/aattilio/omarchy-pkgs.git "$package_dir"
+if ! git -C "$package_dir" merge-base --is-ancestor "$package_ref" HEAD; then
+  echo "Error: local packaging revision $package_ref is not on the published packaging branch." >&2
+  exit 1
+fi
+git -C "$package_dir" checkout --quiet --detach "$package_ref"
 
 # The package version carries the source branch, so an installed runtime always
 # shows which branch it was built from: dev.<branch>.<commit-count>.<sha>

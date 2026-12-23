@@ -405,11 +405,6 @@ git -C "$source_checkout" init -q --initial-branch=local
 printf 'fixture\n' >"$source_checkout/README"
 git -C "$source_checkout" config user.name test
 git -C "$source_checkout" config user.email test@example.invalid
-git -C "$source_checkout" add .
-git -C "$source_checkout" commit -qm fixture
-git init -q --bare -b local "$dev_install/published.git"
-git -C "$source_checkout" remote add aattilio "$dev_install/published.git"
-git -C "$source_checkout" push -q aattilio local
 git -C "$package_checkout" init -q --initial-branch=main
 mkdir -p "$package_checkout/pkgbuilds/omarchy-settings-dev" "$package_checkout/pkgbuilds/omarchy-dev"
 for pkg in omarchy-settings-dev omarchy-dev; do
@@ -420,10 +415,20 @@ git -C "$package_checkout" config user.email test@example.invalid
 git -C "$package_checkout" add .
 git -C "$package_checkout" commit -qm fixture
 git -C "$package_checkout" switch -q -c feat/omarchy-cpp-replacements
+package_ref=$(git -C "$package_checkout" rev-parse HEAD)
+printf 'newer recipe without a version\n' >"$package_checkout/pkgbuilds/omarchy-dev/PKGBUILD"
+git -C "$package_checkout" commit -qam newer
 git clone -q --bare "$package_checkout" "$dev_install/pkg-published.git"
 git config --file "$dev_install/gitconfig" \
   "url.file://$dev_install/pkg-published.git.insteadOf" "https://github.com/aattilio/omarchy-pkgs.git"
 printf 'unpublished recipe\n' >"$package_checkout/pkgbuilds/omarchy-dev/PKGBUILD"
+mkdir -p "$source_checkout/default/omarchy"
+printf '%s\n' "$package_ref" >"$source_checkout/default/omarchy/local-packaging.ref"
+git -C "$source_checkout" add .
+git -C "$source_checkout" commit -qm fixture
+git init -q --bare -b local "$dev_install/published.git"
+git -C "$source_checkout" remote add aattilio "$dev_install/published.git"
+git -C "$source_checkout" push -q aattilio local
 
 cat >"$dev_bin/makepkg" <<'STUB'
 #!/bin/bash
@@ -469,6 +474,20 @@ expected_sha=$(git -C "$source_checkout" rev-parse --short HEAD)
 [[ $(vercmp dev.local.zzzz "${dev_versions[0]}") == "-1" ]] ||
   fail "a newer numeric dev version is not treated as a downgrade" "${dev_versions[0]}"
 pass "dev package versions follow commit order instead of SHA lexical order"
+
+for invalid_ref in "not-a-commit" "0000000000000000000000000000000000000000"; do
+  printf '%s\n' "$invalid_ref" >"$source_checkout/default/omarchy/local-packaging.ref"
+  git -C "$source_checkout" commit -qam "invalid recipe pin"
+  git -C "$source_checkout" push -q aattilio local
+  if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
+    GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
+    OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
+    "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/pin-out" 2>&1; then
+    fail "an invalid or unpublished packaging revision must stop the runtime build"
+  fi
+done
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "invalid packaging revisions never install packages"
+pass "invalid and unpublished packaging revisions stop before installation"
 
 # A downstream local build must come from the published ref, not from private
 # or uncommitted state. These cases stop before makepkg or pkexec.
