@@ -253,21 +253,21 @@ switcher_rows() {
     bash "$ROOT/bin/omarchy-theme-switcher" --print-rows
 }
 
-switcher_rows | grep -Fq $'\ttokyo-night' || fail "a bundled theme initially appears in the picker"
+switcher_rows | grep -F $'\ttokyo-night' >/dev/null || fail "a bundled theme initially appears in the picker"
 remove_theme "Tokyo Night" || fail "a bundled theme can be hidden" "$(cat "$test_tmp/out")"
-if HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fxq "Tokyo Night"; then
+if HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fx "Tokyo Night" >/dev/null; then
   fail "a hidden bundled theme is still listed"
 fi
-if switcher_rows | grep -Fq $'\ttokyo-night'; then
+if switcher_rows | grep -F $'\ttokyo-night' >/dev/null; then
   fail "the picker still shows the hidden theme"
 fi
 [[ -d $ROOT/themes/tokyo-night ]] || fail "hiding a theme must preserve the packaged files"
 mkdir -p "$test_tmp/home/.local/state/omarchy/current"
 printf 'everforest\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
 remove_theme --restore "Tokyo Night" || fail "a bundled theme can be restored"
-HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fxq "Tokyo Night" ||
+HOME="$test_tmp/home" OMARCHY_PATH="$ROOT" bash "$ROOT/bin/omarchy-theme-list" | grep -Fx "Tokyo Night" >/dev/null ||
   fail "a restored bundled theme is missing from the list"
-switcher_rows | grep -Fq $'\ttokyo-night' || fail "a restored bundled theme is missing from the picker"
+switcher_rows | grep -F $'\ttokyo-night' >/dev/null || fail "a restored bundled theme is missing from the picker"
 pass "a bundled theme can be hidden and restored without changing its files"
 
 printf 'tokyo-night\n' >"$test_tmp/home/.local/state/omarchy/current/theme.name"
