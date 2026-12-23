@@ -5,8 +5,11 @@
 
 set -e
 
+[[ ${1:-} == "-h" || ${1:-} == "--help" ]] && exec omarchy webapp install --help
+
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 ICON_DIR="$DATA_HOME/icons/hicolor/256x256/apps"
+DESKTOP_DIR="$DATA_HOME/applications"
 
 safe_icon_name() {
   printf '%s\n' "$1" \
@@ -227,8 +230,6 @@ else
 fi
 
 # Create application .desktop file
-DESKTOP_DIR="$DATA_HOME/applications"
-DESKTOP_FILE="$DESKTOP_DIR/$APP_NAME.desktop"
 mkdir -p "$DESKTOP_DIR"
 
 # Write the complete launcher separately, then replace the directory entry.
