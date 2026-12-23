@@ -1,21 +1,38 @@
 #!/bin/bash
 
-# omarchy:summary=Reinstall all default Omarchy packages from the stable channel, or on Apple Silicon the edge channel
+# omarchy:summary=Reinstall all default Omarchy packages
 # omarchy:requires-sudo=true
 
 set -e
 
-# Reinstall all default Omarchy packages from the platform's default channel
-# (stable, or edge on Apple Silicon) and downgrade any packages that are too new.
+local_installer=""
+if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+  omarchy-update-dev
+  source_installer="$OMARCHY_SOURCE_PATH/bin/omarchy-update-dev-install"
+  if [[ ! -x $source_installer ]]; then
+    echo "Error: local source has no runtime installer at $source_installer" >&2
+    exit 1
+  fi
+  local_installer=$(mktemp /tmp/omarchy-reinstall-local-runtime.XXXXXX)
+  trap 'rm -f -- "$local_installer"' EXIT
+  cp "$source_installer" "$local_installer"
+  chmod 0700 "$local_installer"
+fi
 
 # Set the package repository to the platform's default channel
 source "$OMARCHY_PATH/install/helpers/pacman.sh"
 platform=$(omarchy-hw-platform)
-channel=$(omarchy_pacman_default_channel "$platform")
+if [[ -n $local_installer ]]; then
+  channel=edge
+  runtime_ignore=(--ignore omarchy-dev,omarchy-settings-dev)
+else
+  channel=$(omarchy_pacman_default_channel "$platform")
+  runtime_ignore=()
+fi
 omarchy-refresh-pacman "$channel"
 
 # Downgrade any packages to that channel's setup
-omarchy-update-pacman -Suu --noconfirm
+omarchy-update-pacman -Suu --noconfirm "${runtime_ignore[@]}"
 
 # Ensure this platform's default packages are installed
 default_packages=$(omarchy-pkg-defaults)
@@ -27,4 +44,8 @@ fi
 mapfile -t packages <<<"$default_packages"
 # --ask 4 accepts removing a stock package a default replaces, such as
 # power-profiles-daemon for omarchy-power-profiles-daemon.
-omarchy-update-pacman -Syu --noconfirm --ask 4 --needed "${packages[@]}"
+omarchy-update-pacman -Syu --noconfirm --ask 4 --needed "${runtime_ignore[@]}" "${packages[@]}"
+
+if [[ -n $local_installer ]]; then
+  "$local_installer"
+fi

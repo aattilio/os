@@ -9,6 +9,7 @@ require_platform_fixtures "platform package lists"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export OMARCHY_PATH="$ROOT"
+export OMARCHY_SOURCE_PATH=
 export PATH="$ROOT/bin:$PATH"
 
 names() {
@@ -305,6 +306,34 @@ if REFRESH_FAILS=1 reinstall_on aarch64; then
 fi
 [[ $(cat "$STUB_LOG") == "refresh edge" ]] || fail "reinstall runs nothing after a failed refresh" "$(cat "$STUB_LOG")"
 pass "omarchy-reinstall-pkgs stops when the refresh fails"
+
+mkdir -p "$work/local-source/bin"
+cat >"$work/stubs/omarchy-update-dev" <<'SH'
+#!/bin/bash
+printf 'sync local\n' >>"$STUB_LOG"
+[[ -z ${SYNC_FAILS:-} ]]
+SH
+cat >"$work/local-source/bin/omarchy-update-dev-install" <<'SH'
+#!/bin/bash
+printf 'install local runtime\n' >>"$STUB_LOG"
+SH
+chmod +x "$work/stubs/omarchy-update-dev" "$work/local-source/bin/omarchy-update-dev-install"
+export STUB_LOG="$work/local-reinstall.log"
+: >"$STUB_LOG"
+OMARCHY_SOURCE_PATH="$work/local-source" OMARCHY_PROC_ROOT="$work/x86/proc" \
+  PATH="$work/stubs:$work/x86/bin:$ROOT/bin:$PATH" omarchy-reinstall-pkgs ||
+  fail "downstream reinstall fails" "$(cat "$STUB_LOG")"
+[[ $(head -n 2 "$STUB_LOG") == $'sync local\nrefresh edge' && $(tail -n 1 "$STUB_LOG") == "install local runtime" ]] ||
+  fail "downstream reinstall syncs before packages and restores the local runtime last" "$(cat "$STUB_LOG")"
+[[ $(grep -c -- '--ignore omarchy-dev,omarchy-settings-dev' "$STUB_LOG") == "2" ]] ||
+  fail "downstream reinstall does not preserve the runtime during package transactions" "$(cat "$STUB_LOG")"
+: >"$STUB_LOG"
+if SYNC_FAILS=1 OMARCHY_SOURCE_PATH="$work/local-source" OMARCHY_PROC_ROOT="$work/x86/proc" \
+  PATH="$work/stubs:$work/x86/bin:$ROOT/bin:$PATH" omarchy-reinstall-pkgs; then
+  fail "downstream reinstall proceeds after a failed source sync"
+fi
+[[ $(cat "$STUB_LOG") == "sync local" ]] || fail "failed sync reaches package work" "$(cat "$STUB_LOG")"
+pass "downstream reinstall preserves the published local runtime"
 
 export STUB_LOG="$work/undetected.log"
 : >"$STUB_LOG"

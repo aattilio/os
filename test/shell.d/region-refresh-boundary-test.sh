@@ -4,10 +4,12 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
+export OMARCHY_SOURCE_PATH=
 copy_boundary_file bin/omarchy-refresh-pacman
 copy_boundary_file bin/omarchy-apply-pacman
 for file in default/pacman/pacman-rc.conf default/pacman/mirrorlist-rc \
-  default/regions/cn/pacman/omarchy-rc.prepend default/regions/cn/pacman/mirrorlist-rc.prepend; do
+  default/regions/cn/pacman/omarchy-rc.prepend default/regions/cn/pacman/mirrorlist-rc.prepend \
+  default/regions/cn/pacman/omarchy-edge.prepend default/regions/cn/pacman/mirrorlist-edge.prepend; do
   copy_boundary_file "$file"
 done
 
@@ -74,6 +76,22 @@ if grep -Eq '^(sudo cp |step:pacman )' "$SUDO_TEST_LOG"; then
   fail "invalid channel reached privileged work" "$(<"$SUDO_TEST_LOG")"
 fi
 pass "failed refresh does not proceed to privileged copies or a package update"
+
+for channel in stable rc; do
+  reset_boundary
+  if OMARCHY_SOURCE_PATH="$boundary_tmp/source" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" "$channel" >"$boundary_tmp/output" 2>&1; then
+    fail "downstream refresh accepts $channel repositories"
+  fi
+  [[ ! -s $SUDO_TEST_LOG ]] || fail "downstream refresh refuses before privileged work" "$(<"$SUDO_TEST_LOG")"
+done
+pass "downstream refresh refuses repositories outside the local update source"
+
+reset_boundary
+OMARCHY_SOURCE_PATH="$boundary_tmp/source" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" edge >"$boundary_tmp/output" 2>&1 ||
+  fail "downstream edge refresh fails" "$(<"$boundary_tmp/output")"
+grep -q -- '--ignore omarchy-dev,omarchy-settings-dev' "$SUDO_TEST_LOG" ||
+  fail "downstream refresh does not preserve the local runtime" "$(<"$SUDO_TEST_LOG")"
+pass "downstream mirror refresh preserves locally built runtime packages"
 
 # A failed render still removes its scratch directory.
 reset_boundary

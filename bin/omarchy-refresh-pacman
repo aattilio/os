@@ -15,6 +15,10 @@ if [[ -n $channel && $channel != "stable" && $channel != "rc" && $channel != "ed
   echo "Invalid channel: $channel" >&2
   exit 2
 fi
+if [[ -n ${OMARCHY_SOURCE_PATH:-} && -n $channel && $channel != "edge" ]]; then
+  echo "This installation uses the downstream local source and edge package repositories; no configuration changed." >&2
+  exit 2
+fi
 
 source "$OMARCHY_PATH/install/helpers/pacman.sh"
 if ! platform=$(omarchy-hw-platform); then
@@ -34,6 +38,10 @@ if [[ -z $channel ]]; then
       exit 1
       ;;
   esac
+fi
+if [[ -n ${OMARCHY_SOURCE_PATH:-} && $channel != "edge" ]]; then
+  echo "This installation uses the downstream local source and edge package repositories; no configuration changed." >&2
+  exit 2
 fi
 if [[ ! -f $templates/pacman-$channel.conf || ! -f $templates/mirrorlist-$channel ]]; then
   echo "Omarchy has no $channel channel for $platform. No repository configuration changed." >&2
@@ -65,7 +73,7 @@ omarchy-hook pre-refresh-pacman
 # onto it here, before omarchy-channel-set swaps the pair, and leave the
 # machine on that old build. The -dev pair is left to the swap.
 ignore=()
-if [[ $channel == "stable" || $channel == "rc" ]]; then
+if [[ -n ${OMARCHY_SOURCE_PATH:-} || $channel == "stable" || $channel == "rc" ]]; then
   ignore=(--ignore omarchy-dev,omarchy-settings-dev)
 fi
 
