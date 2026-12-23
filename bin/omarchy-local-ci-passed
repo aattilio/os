@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omarchy:summary=Check whether a local revision passed CI
+# omarchy:args=<commit-sha>
+# omarchy:hidden=true
+
+set -euo pipefail
+
+if (( $# != 1 )) || [[ ! $1 =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Usage: omarchy-local-ci-passed <full-commit-sha>" >&2
+  exit 2
+fi
+
+sha=$1
+url="https://api.github.com/repos/aattilio/os/actions/workflows/test.yml/runs?branch=local&head_sha=$sha&per_page=100"
+if ! response=$(curl --fail --silent --show-error --max-time 20 \
+  -H 'Accept: application/vnd.github+json' "$url"); then
+  echo "Error: unable to check CI for $sha." >&2
+  exit 2
+fi
+
+if ! jq -e --arg sha "$sha" '
+  [.workflow_runs[]? |
+    select(.head_sha == $sha and .head_branch == "local" and
+      (.event == "push" or .event == "workflow_dispatch"))] |
+  first | .status == "completed" and .conclusion == "success"
+' <<<"$response" >/dev/null; then
+  echo "Error: no current successful local CI run for $sha." >&2
+  exit 1
+fi

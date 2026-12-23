@@ -179,6 +179,43 @@ grep -q '^omarchy ' "$stdout" || fail "update checker prints omarchy updates"
 ! grep -q '^omarchy-dev ' "$stdout" || fail "update checker ignores omarchy-dev when omarchy is installed"
 pass "update checker detects installed omarchy package updates"
 
+# A future automatic update must only accept the newest CI run for its exact
+# published revision; a successful run on another commit is not sufficient.
+ci_sha=1111111111111111111111111111111111111111
+cat >"$stub_bin/curl" <<'SH'
+#!/bin/bash
+[[ ${CI_FETCH_FAIL:-0} == 0 ]] || exit 1
+cat "$CI_RESPONSE"
+SH
+chmod +x "$stub_bin/curl"
+ci_check() {
+  CI_RESPONSE="$test_tmp/ci-response" PATH="$stub_bin:$PATH" \
+    bash "$ROOT/bin/omarchy-local-ci-passed" "$ci_sha" >/dev/null 2>&1
+}
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+ci_check || fail "a successful run for the exact published commit passes"
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"in_progress","conclusion":null},{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" "$ci_sha" >"$test_tmp/ci-response"
+if ci_check; then
+  fail "a newer unfinished CI run cannot be masked by an older success"
+fi
+printf '{"workflow_runs":[{"head_sha":"2222222222222222222222222222222222222222","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' >"$test_tmp/ci-response"
+if ci_check; then
+  fail "a successful CI run for another commit cannot approve this commit"
+fi
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"other","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+if ci_check; then
+  fail "a successful CI run on another branch cannot approve local"
+fi
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+if CI_FETCH_FAIL=1 ci_check; then
+  fail "a failed CI fetch cannot approve an update"
+fi
+printf 'not json\n' >"$test_tmp/ci-response"
+if ci_check; then
+  fail "an invalid CI response cannot approve an update"
+fi
+pass "local CI approval requires the latest run for the exact commit"
+
 if capture_checker "$stdout" "$stderr" TEST_CHECKUPDATES=updates TEST_INSTALLED_PACKAGE=omarchy-dev; then
   status=0
 else

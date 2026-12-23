@@ -59,6 +59,8 @@ This is the evidence-backed backlog for the milestone, not a claim that every po
 
 **Exit evidence:** `test/shell.d/local-enforce-test.sh` covers local deletion versus upstream edit/re-add, conflicting edits, unpublished commits, and behind histories.
 
+**Automatic-update prerequisite:** `omarchy-local-ci-passed` checks the newest relevant test run for an exact commit on `local` and fails closed when GitHub is unavailable or the run has not succeeded. It does not check the current branch tip, start an update, or grant authorization; those remain the responsibility of the future automatic updater.
+
 ## Sprint 3 — Runtime alignment and migrations
 
 **Goal:** keep the installed runtime identical to the published source.
