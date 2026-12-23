@@ -20,6 +20,17 @@ if git -C "$checkout" rev-parse --verify -q MERGE_HEAD >/dev/null && [[ ! -f $me
   exit 1
 fi
 
+# A configured downstream source must never fall back to merging another
+# remote, even during interrupted-update recovery.
+downstream_remote=$(git -C "$checkout" remote -v | awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
+if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio; then
+  downstream_remote=aattilio
+fi
+if [[ -n ${OMARCHY_SOURCE_PATH:-} && -z $downstream_remote ]]; then
+  echo "Error: cannot find the downstream aattilio/os remote in $checkout." >&2
+  exit 1
+fi
+
 upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
 
 # The update's own commits — merge commits included — must not depend on the
@@ -156,15 +167,6 @@ enforce_local_policy() {
     fi
   fi
 }
-
-# The repository this checkout depends on is the downstream fork: its
-# published local branch is what the machine follows. The seed checkout names
-# its remote origin, dev links name it aattilio; either URL decides, and a
-# remote named aattilio is trusted to be it even when it is a local mirror.
-downstream_remote=$(git -C "$checkout" remote -v | awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
-if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio; then
-  downstream_remote=aattilio
-fi
 
 sync_downstream_checkout() {
   local remote=$1

@@ -385,3 +385,13 @@ set -e
 grep -q '^omarchy-dev does not match local checkout ' "$stdout" ||
   fail "a stale installed runtime is reported after checkout fast-forward" "$(cat "$stdout")"
 pass "downstream update remains available until the runtime is installed"
+
+git -C "$test_tmp/consumer" remote remove aattilio
+set +e
+HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  /bin/bash "$checker" >"$stdout" 2>"$stderr"
+status=$?
+set -e
+(( status == 2 )) || fail "a missing downstream remote is a failed check, not an upstream update" "$(cat "$stdout" "$stderr")"
+pass "configured downstream update checks do not fall back to upstream"

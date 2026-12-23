@@ -26,6 +26,8 @@ if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
       dev_ref=""
       check_failed=1
     fi
+  elif [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+    check_failed=1
   elif git -C "$dev_checkout" remote get-url upstream >/dev/null 2>&1; then
     if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet upstream 2>/dev/null; then
       check_failed=1

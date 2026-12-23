@@ -51,7 +51,9 @@ chmod +x "$stub_bin/"*
 
 run_update_dev() {
   local target=${1:-$checkout}
-  OMARCHY_SOURCE_PATH="$target" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  local source="$target"
+  [[ $target != "$checkout" ]] || source=""
+  OMARCHY_PATH="$target" OMARCHY_SOURCE_PATH="$source" PATH="$stub_bin:$ROOT/bin:$PATH" \
     GIT_CONFIG_GLOBAL="${GIT_CONFIG_GLOBAL_OVERRIDE:-$test_tmp/gitconfig}" \
     GIT_CONFIG_SYSTEM=/dev/null \
     bash "$ROOT/bin/omarchy-update-dev" >"$test_tmp/out" 2>"$test_tmp/err"
@@ -161,6 +163,20 @@ if git -C "$consumer" merge-base --is-ancestor upstream/main HEAD; then
   fail "the downstream consumer merged upstream instead of following published local"
 fi
 pass "the downstream consumer fast-forwards only the published local ref"
+
+# Removing the downstream remote must not fall through to an upstream merge.
+git -C "$consumer" remote remove aattilio
+head_before=$(git -C "$consumer" rev-parse HEAD)
+if run_update_dev "$consumer"; then
+  fail "a configured source without its downstream remote reports success"
+fi
+[[ $(git -C "$consumer" rev-parse HEAD) == "$head_before" ]] ||
+  fail "a configured source without its downstream remote was changed"
+grep -q "cannot find the downstream" "$test_tmp/err" ||
+  fail "a missing downstream remote is explained" "$(cat "$test_tmp/err")"
+git -C "$consumer" remote add aattilio "$downstream"
+git -C "$consumer" fetch -q aattilio '+refs/heads/local:refs/remotes/aattilio/local'
+pass "a configured downstream source never falls back to upstream"
 
 # Unpublished local work is preserved and reported, never silently merged or
 # discarded by the runtime checkout.
