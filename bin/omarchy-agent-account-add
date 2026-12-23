@@ -355,13 +355,13 @@ omarchy-agent-account-dispatch "$harness"
 # you pick an account in your normal browser, so agy skips --private while
 # still restoring HOME and D-Bus for the isolated login.
 login_browser() {
-  local flags=()
-  [[ $provider == "agy" ]] || flags=(--private)
+  local browser_command="omarchy-launch-browser"
+  [[ $provider == "agy" ]] || browser_command+=" --private"
   browser_dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/omarchy-account-browser.XXXXXX") || fail "$(omarchy-i18n agents.homeFailed)"
   browser="$browser_dir/xdg-open"
   # A login run with HOME pointed elsewhere (agy's) still opens the person's
   # own browser, on their own desktop session.
-  printf '#!/bin/bash\nexport HOME=%q DBUS_SESSION_BUS_ADDRESS=%q\nexec omarchy-launch-browser --private "$1"\n' "$HOME" "${DBUS_SESSION_BUS_ADDRESS:-}" >"$browser" || fail "$(omarchy-i18n agents.homeFailed)"
+  printf '#!/bin/bash\nexport HOME=%q DBUS_SESSION_BUS_ADDRESS=%q\nexec %s "$1"\n' "$HOME" "${DBUS_SESSION_BUS_ADDRESS:-}" "$browser_command" >"$browser" || fail "$(omarchy-i18n agents.homeFailed)"
   chmod 700 "$browser" || fail "$(omarchy-i18n agents.homeFailed)"
 }
 
