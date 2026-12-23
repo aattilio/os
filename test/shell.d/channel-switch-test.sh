@@ -9,6 +9,7 @@ copy_boundary_file bin/omarchy-refresh-pacman
 copy_boundary_file bin/omarchy-apply-pacman
 copy_boundary_file bin/omarchy-update
 export OMARCHY_UPDATE_LOGGED=1
+export OMARCHY_SOURCE_PATH=
 
 # Relocate the package root into the fixture, including the explicit handoff
 # from the development checkout. All privileged operations remain stand-ins.

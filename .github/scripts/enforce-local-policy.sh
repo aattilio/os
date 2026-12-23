@@ -25,6 +25,7 @@ python3 - "$repo_root" "$extra_policy_dir" <<'PY'
 from pathlib import Path, PurePosixPath
 import glob
 import json
+import re
 import shutil
 import sys
 
@@ -73,6 +74,24 @@ for line in entries("removed-paths"):
 # Dock toggles use a prefix rather than one fixed filename.
 for toggle in (root / "default/hypr/toggles").glob("dock-*.lua"):
     toggle.unlink()
+
+menu = root / "default/omarchy/omarchy-menu.jsonc"
+if menu.exists():
+    lines = menu.read_text(encoding="utf-8").splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if not re.match(r'\s*"update\.channel(?:\.[^"]+)?"\s*:', line):
+            continue
+        match = re.fullmatch(r'(\s*)"([^"]+)":\s*(\{.*\})(,?)(\n?)', line)
+        if not match:
+            raise SystemExit(f"Cannot enforce channel menu policy in {menu}: {line.strip()}")
+        indent, key, value, comma, newline = match.groups()
+        entry = json.loads(value)
+        if entry.get("when") != "false":
+            entry["when"] = "false"
+            lines[index] = f'{indent}"{key}": {json.dumps(entry, ensure_ascii=False, separators=(",", ":"))}{comma}{newline}'
+    updated = "".join(lines)
+    if updated != menu.read_text(encoding="utf-8"):
+        menu.write_text(updated, encoding="utf-8")
 
 # The local menu no longer declares dock strings; leaving them behind would
 # fail the i18n orphan check after every sync.

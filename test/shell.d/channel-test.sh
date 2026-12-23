@@ -109,6 +109,7 @@ run_channel() {
   : >"$log_file"
   OMARCHY_CHANNEL_TEST_LOG="$log_file" \
     OMARCHY_PATH="${OMARCHY_TEST_PATH:-$package_root}" \
+    OMARCHY_SOURCE_PATH="${OMARCHY_TEST_SOURCE_PATH:-}" \
     OMARCHY_REGION_FILE="${OMARCHY_TEST_REGION_FILE:-$test_tmp/no-region}" \
     HOME="$test_tmp/home" \
     PATH="${OMARCHY_TEST_PATH_PREFIX:+$OMARCHY_TEST_PATH_PREFIX:}$stub_bin:$ROOT/bin:$PATH" \
@@ -376,3 +377,16 @@ printf 'export OMARCHY_SOURCE_PATH="%s"\n' "$test_tmp/local-source" >"$test_tmp/
   PATH=/usr/bin:/bin "$ROOT/bin/omarchy-channel-current") == "dev" ]] ||
   fail "current channel reads the configured source outside the Bash bootstrap"
 pass "current channel reads the configured source outside the Bash bootstrap"
+
+for channel in stable rc edge; do
+  if OMARCHY_TEST_SOURCE_PATH="$test_tmp/local-source" run_channel "$channel" >"$test_tmp/refused.out" 2>&1; then
+    fail "downstream source refuses switching to $channel"
+  fi
+  [[ ! -s $log_file ]] || fail "downstream refusal happens before changing packages" "$(cat "$log_file")"
+done
+for channel in local dev; do
+  OMARCHY_TEST_SOURCE_PATH="$test_tmp/local-source" run_channel "$channel" >"$test_tmp/refused.out" 2>&1 ||
+    fail "downstream source accepts its existing $channel identity" "$(cat "$test_tmp/refused.out")"
+  [[ ! -s $log_file ]] || fail "existing downstream identity changes nothing" "$(cat "$log_file")"
+done
+pass "downstream source cannot switch away from published local"

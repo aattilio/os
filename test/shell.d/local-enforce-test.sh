@@ -39,6 +39,7 @@ LUA
 printf 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-dwindle,scrolling,floating}"\n' >"$repo/default/uwsm/env.d/10-omarchy"
 printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nqtengine\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
 printf 'qtengine\nnew-upstream-arm-app\n' >"$repo/install/omarchy-aarch64.packages"
+printf '{\n  "update.channel": {"label":"Channel"},\n  "update.channel.stable": {"label":"Stable","when":"true"}\n}\n' >"$repo/default/omarchy/omarchy-menu.jsonc"
 
 extra_policy="$scratch/extra-policy"
 mkdir -p "$extra_policy"
@@ -49,6 +50,10 @@ printf 'extra-removed-package\n' >>"$repo/install/omarchy-base.packages"
 
 bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo" "$extra_policy"
 
+node - "$repo/default/omarchy/omarchy-menu.jsonc" <<'JS' || fail "sync hides upstream channel menu entries"
+const menu = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"))
+if (menu["update.channel"].when !== "false" || menu["update.channel.stable"].when !== "false") process.exit(1)
+JS
 [[ ! -e $repo/shell/plugins/dock ]] || fail "dock plugin should be removed"
 [[ ! -e $repo/bin/omarchy-dock ]] || fail "omarchy-dock should be removed"
 [[ ! -e $repo/bin/omarchy-refresh-dock ]] || fail "omarchy-refresh-dock should be removed"

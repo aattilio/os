@@ -14,13 +14,19 @@ trap 'exit 143' TERM
 usage() { echo "Usage: omarchy-channel-set [stable|rc|edge|dev|local]"; }
 fail() { echo "Error: $*" >&2; exit 1; }
 
-if [[ ${1:-} == "local" ]]; then
+(( $# == 1 )) || { usage; exit 1; }
+
+if [[ -n ${OMARCHY_SOURCE_PATH:-} && $1 != "local" && $1 != "dev" ]]; then
+  fail "This installation follows the published downstream local branch; switching channels is disabled."
+fi
+
+if [[ $1 == "local" || ( $1 == "dev" && -n ${OMARCHY_SOURCE_PATH:-} ) ]]; then
   source_path=${OMARCHY_SOURCE_PATH:-}
   [[ -n $source_path && -d $source_path/.git ]] ||
     fail "The local branch needs OMARCHY_SOURCE_PATH to name its source checkout."
   branch=$(git -C "$source_path" branch --show-current)
   [[ $branch == "local" ]] || fail "The configured source checkout is on '$branch', not 'local'."
-  echo "The source checkout at $source_path is the dev channel: it follows the downstream local branch. Upstream changes merge during Omarchy update; your open Omacom pull requests are synced by GitHub Actions every six hours."
+  echo "The source checkout at $source_path follows the published downstream local branch. GitHub Actions merges upstream changes and open Omacom pull requests."
   exit 0
 fi
 
@@ -120,8 +126,6 @@ link_dev_checkout() {
 
   omarchy-dev-link "$checkout" --no-reboot
 }
-
-(( $# == 1 )) || { usage; exit 1; }
 
 dev_checkout=""
 channel="$1"
