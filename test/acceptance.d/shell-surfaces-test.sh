@@ -114,6 +114,10 @@ trap cleanup_package_menu EXIT
 
 omarchy-menu summon root >/dev/null
 wait_until "root menu opens for the package finder" 15 layer_on_overlay "omarchy-menu"
+wtype "Install"
+sleep 1
+wtype -k Return
+wait_until "install menu opens for the package finder" 15 screen_contains "Development"
 wtype "Development"
 sleep 1
 wtype -k Return
