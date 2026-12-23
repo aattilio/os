@@ -8,6 +8,7 @@ name: Tests
 # pull requests run the same sharded suite on GitHub's ubuntu-26.04 runners.
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [local]
   push:

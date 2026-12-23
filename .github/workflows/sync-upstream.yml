@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -29,6 +30,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Merge upstream and open user pull requests into local
+        id: sync
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/sync-local.sh
+        run: |
+          before=$(git rev-parse HEAD)
+          bash .github/scripts/sync-local.sh
+          after=$(git rev-parse HEAD)
+          if [[ $before != "$after" ]]; then
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Test the published local branch
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run test.yml --ref local
