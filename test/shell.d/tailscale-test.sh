@@ -720,7 +720,8 @@ fi
 exit 1
 SH
 printf '#!/bin/bash\n' >"$bridge_bin/omarchy-shell"
-chmod +x "$bridge_bin/systemctl" "$bridge_bin/omarchy-shell"
+printf '#!/bin/bash\nexit 1\n' >"$bridge_bin/tailscaled"
+chmod +x "$bridge_bin/systemctl" "$bridge_bin/omarchy-shell" "$bridge_bin/tailscaled"
 
 HOME="$fresh_home" XDG_STATE_HOME="$fresh_home/state" XDG_CONFIG_HOME="$fresh_home/config" \
   XDG_RUNTIME_DIR="$fresh_home/run" PATH="$bridge_bin:$PATH" \
