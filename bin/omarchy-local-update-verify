@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# omarchy:summary=Verify a downstream revision before a pinned update
+# omarchy:args=<commit-sha>
+# omarchy:hidden=true
+
+set -euo pipefail
+
+if (( $# != 1 )) || [[ ! $1 =~ ^[0-9a-f]{40}$ || -z ${OMARCHY_SOURCE_PATH:-} ]]; then
+  echo "Error: a full local commit SHA and source checkout are required." >&2
+  exit 2
+fi
+
+sha=$1
+checkout=$OMARCHY_SOURCE_PATH
+remote=$(omarchy-local-source-remote "$checkout" || true)
+if [[ -z $remote ]] ||
+  ! branch=$(git -C "$checkout" branch --show-current) ||
+  [[ $branch != "local" ]]; then
+  echo "Error: the source is not on the published downstream local branch." >&2
+  exit 1
+fi
+if ! status=$(git -C "$checkout" status --porcelain); then
+  echo "Error: cannot inspect the source checkout." >&2
+  exit 1
+fi
+if [[ -n $status ]]; then
+  echo "Error: the source checkout has uncommitted changes." >&2
+  exit 1
+fi
+
+ref="refs/remotes/$remote/local"
+if ! GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$checkout" fetch --quiet "$remote" \
+  "+refs/heads/local:$ref"; then
+  echo "Error: cannot fetch the published local branch." >&2
+  exit 1
+fi
+if ! published=$(git -C "$checkout" rev-parse --verify "$ref") ||
+  [[ $published != "$sha" ]] ||
+  ! git -C "$checkout" merge-base --is-ancestor HEAD "$sha"; then
+  echo "Error: the requested revision is no longer the fast-forwardable local tip." >&2
+  exit 1
+fi
+
+omarchy-local-ci-passed "$sha"

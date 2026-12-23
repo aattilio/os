@@ -182,6 +182,10 @@ if ! omarchy-update-lock held; then
   exec omarchy-update-lock run "$0" "$@"
 fi
 
+if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
+  omarchy-local-update-verify "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA"
+fi
+
 trap 'echo ""; echo -e "\033[0;31m$(omarchy-i18n update.failed)\n\n$(omarchy-i18n update.failedReview)\n\n$(omarchy-i18n update.failedHelp https://omarchy.org/discord)\033[0m"' ERR
 trap cleanup_update EXIT
 trap 'exit 129' HUP
@@ -235,6 +239,13 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
   # the update here — packages are already consistent on disk — and the next
   # update retries it.
   omarchy-update-dev
+  if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
+    if ! updated_sha=$(git -C "$OMARCHY_SOURCE_PATH" rev-parse --verify HEAD) ||
+      [[ $updated_sha != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" ]]; then
+      echo "Error: the source did not reach the pinned local revision." >&2
+      exit 1
+    fi
+  fi
   if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
     source_installer="$OMARCHY_SOURCE_PATH/bin/omarchy-update-dev-install"
     if [[ ! -x $source_installer ]]; then

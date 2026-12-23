@@ -40,6 +40,13 @@ if [[ $(git -C "$source_path" rev-parse HEAD) != $(git -C "$source_path" rev-par
   echo "Error: $source_path is not at its published $downstream_remote/local; run omarchy update first." >&2
   exit 1
 fi
+if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
+  if [[ $(git -C "$source_path" rev-parse HEAD) != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" ]]; then
+    echo "Error: the source does not match the pinned update revision." >&2
+    exit 1
+  fi
+  "$source_path/bin/omarchy-local-ci-passed" "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA"
+fi
 
 build_dir=$(mktemp -d -t omarchy-local-runtime.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT

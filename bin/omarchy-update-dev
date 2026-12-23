@@ -184,6 +184,11 @@ sync_downstream_checkout() {
   head=$(git -C "$checkout" rev-parse HEAD)
   published=$(git -C "$checkout" rev-parse "$ref")
 
+  if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} && $published != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" ]]; then
+    echo "Error: the published local revision changed; the pinned update is deferred." >&2
+    exit 1
+  fi
+
   if [[ $head == "$published" ]]; then
     echo "Already at the published downstream branch: $remote/local"
     return 0

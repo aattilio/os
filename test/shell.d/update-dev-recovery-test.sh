@@ -157,6 +157,32 @@ git -C "$downstream_work" config user.name "Dev"
 printf 'published update\n' >"$downstream_work/widget.qml"
 git -C "$downstream_work" commit -qam "published update"
 git -C "$downstream_work" push -q origin local
+
+old_sha=$(git -C "$consumer" rev-parse HEAD)
+published_sha=$(git -C "$downstream_work" rev-parse HEAD)
+cat >"$stub_bin/curl" <<'STUB'
+#!/bin/bash
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$TEST_CI_SHA"
+STUB
+chmod +x "$stub_bin/curl"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-verify" "$old_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a superseded revision cannot pass preflight"
+fi
+OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err" ||
+  fail "a clean checkout behind the tested published revision passes preflight" "$(cat "$test_tmp/err")"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a published revision without matching CI cannot pass preflight"
+fi
+if OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$old_sha" run_update_dev "$consumer"; then
+  fail "a changed published revision cannot be fast-forwarded by a pinned update"
+fi
+[[ $(git -C "$consumer" rev-parse HEAD) == "$old_sha" ]] ||
+  fail "a rejected pinned update changed the source checkout"
+pass "pinned updates reject a changed published revision"
+
 run_update_dev "$consumer" || fail "the downstream fast-forward fails" "$(cat "$test_tmp/err")"
 [[ $(git -C "$consumer" rev-parse HEAD) == $(git -C "$consumer" rev-parse refs/remotes/aattilio/local) ]] ||
   fail "the consumer does not land on aattilio/local"
@@ -166,6 +192,24 @@ if git -C "$consumer" merge-base --is-ancestor upstream/main HEAD; then
   fail "the downstream consumer merged upstream instead of following published local"
 fi
 pass "the downstream consumer fast-forwards only the published local ref"
+
+mkdir -p "$consumer/bin"
+cp "$ROOT/bin/omarchy-local-source-remote" "$consumer/bin/"
+cp "$ROOT/bin/omarchy-local-ci-passed" "$consumer/bin/"
+printf '/bin/\n' >>"$consumer/.git/info/exclude"
+if OMARCHY_SOURCE_PATH="$consumer" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$old_sha" \
+  TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "the runtime installer cannot build a revision other than the pinned revision"
+fi
+grep -q "does not match the pinned" "$test_tmp/err" ||
+  fail "the runtime installer explains the pinned revision mismatch" "$(cat "$test_tmp/err")"
+if OMARCHY_SOURCE_PATH="$consumer" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$published_sha" \
+  TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "the runtime installer cannot build without a successful exact-revision CI run"
+fi
+pass "the runtime installer enforces the pinned revision and its CI result"
 
 # Removing the downstream remote must not fall through to an upstream merge.
 git -C "$consumer" remote remove aattilio

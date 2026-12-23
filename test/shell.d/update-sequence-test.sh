@@ -20,6 +20,7 @@ stub_bin="$SUDO_TEST_ROOT/bin"
 # so a recheck after the update would show up as an unexpected step.
 steps=(
   omarchy-update-lock
+  omarchy-local-update-verify
   omarchy-update-requires-free-space
   omarchy-update-confirm
   omarchy-update-pkg-prune
@@ -129,6 +130,15 @@ pass "an update where every step works runs all of them, in order"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
 pass "an unattended update approves orphan removal"
 
+if OMARCHY_UPDATE_EXPECTED_LOCAL_SHA=1111111111111111111111111111111111111111 \
+  FAILING_STEP=omarchy-local-update-verify run_update -y; then
+  fail "a rejected pinned revision must stop the update"
+fi
+diff <(printf '%s\n' omarchy-update-lock omarchy-local-update-verify) \
+  <(steps_run) >"$test_tmp/order" ||
+  fail "a rejected pinned revision must stop before package operations" "$(cat "$test_tmp/order")"
+pass "a rejected pinned revision stops before package operations"
+
 local_source="$test_tmp/local-source"
 mkdir -p "$local_source/bin"
 cat >"$local_source/bin/omarchy-update-dev-install" <<'INSTALLER'
@@ -136,6 +146,29 @@ cat >"$local_source/bin/omarchy-update-dev-install" <<'INSTALLER'
 printf 'omarchy-update-dev-install unattended=%s\n' "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
 INSTALLER
 chmod +x "$local_source/bin/omarchy-update-dev-install"
+git -C "$local_source" init -q
+git -C "$local_source" add bin/omarchy-update-dev-install
+git -C "$local_source" -c user.name="Update test" -c user.email="update-test@example.invalid" \
+  commit -qm "local runtime installer"
+if OMARCHY_TEST_SOURCE_PATH="$local_source" \
+  OMARCHY_UPDATE_EXPECTED_LOCAL_SHA=1111111111111111111111111111111111111111 run_update -y; then
+  fail "a source that did not reach the pinned revision cannot be installed"
+fi
+if grep -q '^omarchy-update-dev-install ' "$test_tmp/steps"; then
+  fail "a mismatched source was handed to the runtime installer"
+fi
+grep -q 'source did not reach the pinned local revision' "$test_tmp/err" ||
+  fail "a mismatched source is explained" "$(cat "$test_tmp/err")"
+pass "the update checks the source again before handing it to the installer"
+
+local_sha=$(git -C "$local_source" rev-parse HEAD)
+OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" run_update -y ||
+  fail "a matching pinned revision completes the update" "$(cat "$test_tmp/err")"
+diff <(printf '%s\n' omarchy-update-lock omarchy-local-update-verify; expected_steps "" omarchy-restart-shell local | sed '1d') \
+  <(steps_run) >"$test_tmp/order" ||
+  fail "a matching pinned revision runs the complete update" "$(cat "$test_tmp/order")"
+pass "a matching pinned revision runs the complete update"
+
 OMARCHY_TEST_SOURCE_PATH="$local_source" run_update -y || fail "an update reinstalls the package-backed local runtime"
 diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
   fail "an update reinstalls local after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
