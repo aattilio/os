@@ -10,6 +10,8 @@ y=${4:-}
 
 active=$(hyprctl activewindow -j) || exit 1
 pinned=$(jq -r ".pinned // false" <<<"$active")
+floating=$(jq -r '.floating // false' <<<"$active")
+monitor_id=$(jq -r '.monitor // empty' <<<"$active")
 addr=$(jq -r '.address // ""' <<<"$active")
 [[ $addr =~ ^0x[[:xdigit:]]+$ ]] || exit 0
 workspace=$(jq -r ".workspace.id // 0" <<<"$active")
@@ -69,8 +71,51 @@ monitor_rect() {
 pin_lua="hl.dsp.window.pin({ window = \"$window\" })"
 
 if [[ $pinned == "true" ]]; then
+  restored=""
+  if [[ -n $geometry_file && -f $geometry_file ]]; then
+    read -r saved_width saved_height offset_x offset_y <"$geometry_file" || true
+    rm -f "$geometry_file"
+
+    if [[ $saved_width =~ ^[0-9]+$ && $saved_height =~ ^[0-9]+$ && $offset_x =~ ^-?[0-9]+$ && $offset_y =~ ^-?[0-9]+$ ]] &&
+      { (( workspace <= 0 )) || [[ $mode == "floating" ]]; }; then
+      target_width=$saved_width
+      target_height=$saved_height
+      target_x=$offset_x
+      target_y=$offset_y
+
+      if current_rect=$(monitor_rect "$monitor_id") && [[ -n $current_rect ]]; then
+        read -r cur_x cur_y cur_w cur_h res_l res_t res_r res_b <<<"$current_rect"
+        target_x=$((cur_x + offset_x))
+        target_y=$((cur_y + offset_y))
+        area_x=$((cur_x + res_l))
+        area_y=$((cur_y + res_t))
+        area_w=$((cur_w - res_l - res_r))
+        area_h=$((cur_h - res_t - res_b))
+
+        if (( area_w > 0 )); then
+          (( target_width > area_w )) && target_width=$area_w
+          max_x=$((area_x + area_w - target_width))
+          (( target_x < area_x )) && target_x=$area_x
+          (( target_x > max_x )) && target_x=$max_x
+        fi
+        if (( area_h > 0 )); then
+          (( target_height > area_h )) && target_height=$area_h
+          max_y=$((area_y + area_h - target_height))
+          (( target_y < area_y )) && target_y=$area_y
+          (( target_y > max_y )) && target_y=$max_y
+        fi
+      fi
+
+      resize_lua="hl.dsp.window.resize({ window = \"$window\", x = $target_width, y = $target_height })"
+      move_lua="hl.dsp.window.move({ window = \"$window\", x = $target_x, y = $target_y })"
+      restored="true"
+    fi
+  fi
+
   actions=("hl.dsp.window.pin({ window = \"$window\", action = \"off\" })")
-  if [[ $mode != "floating" ]]; then
+  if [[ $restored == "true" ]]; then
+    actions+=("$resize_lua" "$move_lua")
+  elif [[ $mode != "floating" ]]; then
     actions+=("hl.dsp.window.float({ window = \"$window\", action = \"off\" })")
   fi
   actions+=("hl.dsp.window.tag({ window = \"$window\", tag = \"-pop\" })")
@@ -79,7 +124,10 @@ if [[ $pinned == "true" ]]; then
   hypr_batch "${actions[@]}" || status=$?
   if (( status == 1 )); then
     hypr_dispatch "hl.dsp.window.pin({ window = \"$window\", action = \"off\" })" pin "$window"
-    if [[ $mode != "floating" ]]; then
+    if [[ $restored == "true" ]]; then
+      hypr_dispatch "$resize_lua" resizewindowpixel "exact $target_width $target_height,$window"
+      hypr_dispatch "$move_lua" movewindowpixel "exact $target_x $target_y,$window"
+    elif [[ $mode != "floating" ]]; then
       hypr_dispatch "hl.dsp.window.float({ window = \"$window\", action = \"off\" })" settiled "$window"
     fi
     hypr_dispatch "hl.dsp.window.tag({ window = \"$window\", tag = \"-pop\" })" tagwindow -pop "$window"
@@ -91,6 +139,29 @@ else
     exit 0
   fi
 
+  if [[ $floating == "true" ]]; then
+    saved_width=$(jq -r '.size[0] // empty' <<<"$active")
+    saved_height=$(jq -r '.size[1] // empty' <<<"$active")
+    saved_x=$(jq -r '.at[0] // empty' <<<"$active")
+    saved_y=$(jq -r '.at[1] // empty' <<<"$active")
+    if [[ -n $geometry_file && $saved_width =~ ^[0-9]+$ && $saved_height =~ ^[0-9]+$ && $saved_x =~ ^-?[0-9]+$ && $saved_y =~ ^-?[0-9]+$ ]]; then
+      mon_x=0
+      mon_y=0
+      if origin_rect=$(monitor_rect "$monitor_id") && [[ -n $origin_rect ]]; then
+        read -r mon_x mon_y _ <<<"$origin_rect"
+      fi
+      if ! mkdir -p "${geometry_file%/*}" ||
+        ! printf '%s %s %s %s\n' "$saved_width" "$saved_height" "$((saved_x - mon_x))" "$((saved_y - mon_y))" >"$geometry_file"; then
+        echo "Could not save window geometry: $geometry_file" >&2
+        exit 1
+      fi
+    fi
+  elif [[ -n $geometry_file ]]; then
+    rm -f "$geometry_file"
+  fi
+
+  float_lua="hl.dsp.window.float({ window = \"$window\", action = \"on\" })"
+  resize_lua="hl.dsp.window.resize({ window = \"$window\", x = $width, y = $height })"
   if [[ -n $x && -n $y ]]; then
     move_lua="hl.dsp.window.move({ window = \"$window\", x = $x, y = $y })"
   else
@@ -107,16 +178,12 @@ else
   lua+=("$resize_lua" "$move_lua" "$pin_lua" "$raise_lua" "$tag_lua")
 
   status=0
-  hypr_batch \
-    "hl.dsp.window.float({ window = \"$window\", action = \"on\" })" \
-    "hl.dsp.window.resize({ window = \"$window\", x = $width, y = $height })" \
-    "$move_lua" \
-    "hl.dsp.window.pin({ window = \"$window\", action = \"on\" })" \
-    "hl.dsp.window.alter_zorder({ window = \"$window\", mode = \"top\" })" \
-    "hl.dsp.window.tag({ window = \"$window\", tag = \"+pop\" })" || status=$?
+  hypr_batch "${lua[@]}" || status=$?
   if (( status == 1 )); then
-    hypr_dispatch "hl.dsp.window.float({ window = \"$window\", action = \"on\" })" setfloating "$window"
-    hypr_dispatch "hl.dsp.window.resize({ window = \"$window\", x = $width, y = $height })" resizeactive exact "$width" "$height" "$window"
+    if [[ $floating != "true" ]]; then
+      hypr_dispatch "$float_lua" setfloating "$window"
+    fi
+    hypr_dispatch "$resize_lua" resizewindowpixel "exact $width $height,$window"
 
     if [[ -n $x && -n $y ]]; then
       hypr_dispatch "$move_lua" movewindowpixel "exact $x $y,$window"

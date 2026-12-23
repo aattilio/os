@@ -95,6 +95,12 @@ exit 1
 SH
 chmod +x "$test_tmp/bin/hyprctl"
 
+cat >"$test_tmp/bin/omarchy-hyprland-workspace-layout-current" <<'SH'
+#!/bin/bash
+echo scrolling
+SH
+chmod +x "$test_tmp/bin/omarchy-hyprland-workspace-layout-current"
+
 cat >"$test_tmp/monitors.json" <<'JSON'
 [
   { "id": 0, "x": 0, "y": 0, "width": 2560, "height": 1440, "scale": 1, "transform": 0, "reserved": [0, 30, 0, 0] },
@@ -116,6 +122,17 @@ run_pop() {
 
 geom_file="$test_tmp/run/omarchy/windows/test-sig/pop-0x111-geometry"
 
+# The local scrolling policy must still reject popping a regular tiled workspace.
+run_pop '{"address":"0x444","workspace":{"id":3},"pinned":false,"floating":false,"monitor":0,"size":[720,540],"at":[140,180]}'
+[[ ! -s $test_tmp/dispatch.log ]] || fail "a regular scrolling workspace does not pop out a window" "$(<"$test_tmp/dispatch.log")"
+mkdir -p "${geom_file%/*}"
+printf '720 540 140 180\n' >"${geom_file/0x111/0x444}"
+run_pop '{"address":"0x444","workspace":{"id":3},"pinned":true,"floating":true,"monitor":0,"size":[720,540],"at":[140,180]}'
+grep -Fq 'hl.dsp.window.float({ window = "address:0x444", action = "off" })' "$test_tmp/dispatch.log" ||
+  fail "a previously popped window is tiled on a scrolling workspace" "$(<"$test_tmp/dispatch.log")"
+[[ ! -e ${geom_file/0x111/0x444} ]] || fail "stale geometry is cleared when a scrolling workspace tiles a window"
+pass "a regular scrolling workspace keeps its window tiled"
+
 # 1. Floating window pop/unpop round trip on the same monitor restores size, position, and floating state.
 run_pop '{"address":"0x111","pinned":false,"floating":true,"monitor":0,"size":[720,540],"at":[140,180]}'
 [[ -f $geom_file ]] || fail "popping a floating window saves geometry in the session runtime dir"
@@ -129,7 +146,7 @@ grep -Fq 'hl.dsp.window.resize({ window = "address:0x111", x = 720, y = 540 })' 
   fail "unpopping restores original floating size" "$(<"$test_tmp/dispatch.log")"
 grep -Fq 'hl.dsp.window.move({ window = "address:0x111", x = 140, y = 180 })' "$test_tmp/dispatch.log" ||
   fail "unpopping restores original floating position on same monitor" "$(<"$test_tmp/dispatch.log")"
-if grep -Fq 'action = "off"' "$test_tmp/dispatch.log"; then
+if grep -Fq 'hl.dsp.window.float({ window = "address:0x111", action = "off" })' "$test_tmp/dispatch.log"; then
   fail "unpopping a previously floating window keeps it floating" "$(<"$test_tmp/dispatch.log")"
 fi
 pass "floating window pop/unpop round trip restores size, position, and floating state"
