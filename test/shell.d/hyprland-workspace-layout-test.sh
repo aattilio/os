@@ -172,7 +172,7 @@ cycle dwindle scrolling floating
 
 # Nothing saved yet, so the cycle starts from the layout Hyprland reports.
 : >"$notification_log"
-toggle OMARCHY_WORKSPACE_LAYOUTS=dwindle,floating
+toggle
 [[ -f $layout_file ]] || fail "workspace layout toggle saves the selected mode"
 [[ $(saved_mode) == "scrolling" ]] || fail "dwindle cycles to scrolling" "saved: $(cat "$layout_file")"
 applied scrolling || fail "scrolling is applied immediately" "$(cat "$log_file")"
@@ -267,8 +267,6 @@ applied scrolling || fail "the mode is still applied when it cannot be saved" "$
 grep -q "could not be saved" "$notification_log" ||
   fail "a mode that could not be saved says so" "$(cat "$notification_log")"
 pass "a mode that applied but could not be saved says so"
-rm -f "$blocked"
-mkdir -p "$blocked"
 
 # A named workspace reports a negative id, and Hyprland reads a leading "-" as a
 # selector relative to the current workspace: acting on one reconfigures
@@ -302,8 +300,6 @@ printf '%s\n' dwindle scrolling >"$state_home/omarchy/workspace-layout-cycle"
 toggle XDG_STATE_HOME="$state_home" HYPRCTL_TILED_LAYOUT=dwindle
 [[ -f $state_home/omarchy/workspace-layouts/3.lua ]] ||
   fail "workspace layout toggle honours XDG_STATE_HOME"
-printf 'o.workspace_mode({ workspace = "3", mode = "scrolling" })\n' >"$state_file"
-
 # A decoy of the same name under the home directory, saying something else. The
 # loader lists the custom state home but loads by module name, so without the
 # search path it finds this one and the mode restored is the wrong one.
@@ -498,7 +494,7 @@ assert(already.floating == true, "the already floating window changed")
 
 -- Give every member of a group its floating placement.
 assert(grouped.floating == true and partner.floating == true, "the group was not floated")
-assert(#placed == 8, "each of the four newly floating windows should be resized and moved in place")
+assert(#placed == 12, "each of the four newly floating windows should be resized, centered, and offset")
 
 -- One handler each: subscribing on every call would float a window as many
 -- times as the mode has ever been set.
