@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -euo pipefail
+
+case "${*: -1}" in
+  "git-upload-pack '/aattilio/os.git'")
+    exec git-upload-pack "$GIT_FIXTURE_REMOTE"
+    ;;
+  "git-receive-pack '/aattilio/os.git'")
+    exec git-receive-pack "$GIT_FIXTURE_REMOTE"
+    ;;
+  *)
+    echo "Unexpected Git SSH command: ${*: -1}" >&2
+    exit 1
+    ;;
+esac
