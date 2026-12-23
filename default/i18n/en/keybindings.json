@@ -1,6 +1,7 @@
 {
   "Activity": "Activity",
   "Agent": "Agent",
+  "Agent dialogue": "Agent dialogue",
   "Agents": "Agents",
   "Amap": "Amap",
   "Apps": "Apps",
@@ -111,7 +112,6 @@
   "Next workspace": "Next workspace",
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy menu",
-  "Omavoice": "Omavoice",
   "Omawrite": "Omawrite",
   "Open notification history": "Open notification history",
   "Passwords": "Passwords",
@@ -123,6 +123,7 @@
   "Previous track": "Previous track",
   "Previous window in group": "Previous window in group",
   "Previous workspace": "Previous workspace",
+  "Pseudo window": "Pseudo window",
   "Qwen": "Qwen",
   "Reset zoom": "Reset zoom",
   "Resize window": "Resize window",
@@ -199,6 +200,5 @@
   "X Post": "X Post",
   "YouTube": "YouTube",
   "Zoom in": "Zoom in",
-  "Zoom in (JIS + key)": "Zoom in (JIS + key)",
-  "Pseudo window": "Pseudo window"
+  "Zoom in (JIS + key)": "Zoom in (JIS + key)"
 }

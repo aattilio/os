@@ -466,7 +466,6 @@
   "tailscale.bridgeRestartBrowser": "Restart the browser for %1",
   "tailscale.bridgeRestartBrowserHint": "It picks up the bridge's websites when it starts",
   "tailscale.bridgeRestartBrowserAction": "Restart browser",
-  "tailscale.bridgeRestartBrowserForWebAction": "Restart browser for bridged web",
   "tailscale.fileCount": {
     "one": "%1 file",
     "other": "%1 files"
