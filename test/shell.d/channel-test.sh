@@ -198,7 +198,7 @@ rmdir "$checkout"
 run_channel dev
 assert_log_line $'gum\tconfirm\t--default=false\tSwitch to dev channel?' "dev asks for confirmation"
 assert_log_line $'refresh\tedge' "dev refreshes the edge pacman channel"
-assert_log_line $'sudo\tenv\tOMARCHY_UPDATE_PACMAN=1\tpacman\t-S\t--needed\t--noconfirm\t--ask\t4\tomarchy-dev\tomarchy-settings-dev' "dev installs development Omarchy packages"
+assert_log_line "$swap"$'\tomarchy-dev\tomarchy-settings-dev' "dev installs development Omarchy packages"
 assert_log_line $'git\tclone\t--filter=blob:none\t--origin\taattilio\t--branch\tlocal\thttps://github.com/aattilio/os.git\t'"$checkout" "dev clones the downstream local branch to ~/omarchy"
 assert_log_line $'git\t-C\t'"$checkout"$'\tremote\tadd\tupstream\thttps://github.com/omacom/omarchy.git' "dev anchors the checkout to upstream"
 assert_log_line $'link\t'"$checkout"$'\t--no-reboot' "dev links ~/omarchy without an early reboot prompt"
