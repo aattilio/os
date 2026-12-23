@@ -112,6 +112,6 @@ done
 # both replacements in one transaction; --ask 4 accepts only the expected
 # package-conflict prompts here, while --noconfirm alone answers no.
 cmd=(/usr/bin/pacman -U --noconfirm --ask 4 "${built_packages[@]}")
-omarchy-shell -q omarchy.polkit expect "${cmd[@]}" \
+omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
   "Omarchy needs to install the updated local runtime"
 pkexec "${cmd[@]}"

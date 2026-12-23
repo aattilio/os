@@ -482,6 +482,9 @@ touch "${PWD##*/}-fixture.pkg.tar.zst"
 STUB
 cat >"$dev_bin/omarchy-shell" <<'STUB'
 #!/bin/bash
+if [[ -n ${POLKIT_LOG:-} ]]; then
+  printf '%s\n' "$@" >"$POLKIT_LOG"
+fi
 exit 0
 STUB
 cat >"$dev_bin/pkexec" <<'STUB'
@@ -490,6 +493,7 @@ printf '%s\n' "$*" >>"$PKEXEC_LOG"
 STUB
 chmod +x "$dev_bin/"*
 PKEXEC_LOG="$pkexec_log" \
+  POLKIT_LOG="$dev_install/polkit.log" \
   MAKEPKG_LOG="$dev_install/makepkg.log" \
   GIT_CONFIG_GLOBAL="$dev_install/gitconfig" \
   HOME="$dev_home" \
@@ -504,6 +508,14 @@ IFS= read -r command <"$pkexec_log"
 [[ $command == *"omarchy-settings-dev-fixture.pkg.tar.zst"* &&
   $command == *"omarchy-dev-fixture.pkg.tar.zst"* ]] ||
   fail "the local runtime installer replaces settings and runtime in the same transaction" "$command"
+mapfile -t install_polkit_args <"$dev_install/polkit.log"
+[[ ${#install_polkit_args[@]} == 5 &&
+  ${install_polkit_args[0]} == "-q" &&
+  ${install_polkit_args[1]} == "omarchy.polkit" &&
+  ${install_polkit_args[2]} == "expect" &&
+  ${install_polkit_args[3]} == "$command" &&
+  ${install_polkit_args[4]} == "Omarchy needs to install the updated local runtime" ]] ||
+  fail "the runtime installer supplies a matching authorization reason"
 pass "first local runtime update atomically replaces both stable packages with dev packages"
 
 # The numeric commit count, not the lexicographic SHA, orders dev packages.
