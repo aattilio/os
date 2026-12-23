@@ -168,6 +168,23 @@ git -C "$sync_root/upstream-work" push -q origin quattro
 mkdir -p "$sync_root/bin"
 printf '#!/bin/bash\nexit 0\n' >"$sync_root/bin/curl"
 chmod +x "$sync_root/bin/curl"
+export TEST_GIT_BIN
+TEST_GIT_BIN=$(command -v git)
+cat >"$sync_root/bin/git" <<'SH'
+#!/bin/bash
+if [[ ${1:-} == "diff" && ${2:-} == "--name-only" && ${3:-} == "--diff-filter=U" && ${4:-} == "-z" ]]; then
+  paths=$(mktemp)
+  "$TEST_GIT_BIN" "$@" >"$paths" || exit $?
+  lock=$("$TEST_GIT_BIN" rev-parse --git-path index.lock)
+  : >"$lock"
+  cat "$paths"
+  sleep 1
+  rm -f -- "$lock" "$paths"
+else
+  exec "$TEST_GIT_BIN" "$@"
+fi
+SH
+chmod +x "$sync_root/bin/git"
 export GIT_CONFIG_GLOBAL="$sync_root/gitconfig"
 export GIT_CONFIG_SYSTEM=/dev/null
 

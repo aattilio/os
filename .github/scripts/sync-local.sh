@@ -9,13 +9,14 @@ trap 'rm -rf "$sync_state"' EXIT
 
 resolve_with_local_wins() {
   local path
+  git diff --name-only --diff-filter=U -z >"$sync_state/unmerged-paths"
   while IFS= read -r -d '' path; do
     if ! git checkout --ours -- "$path" 2>/dev/null; then
       git rm -f -- "$path"
     else
       git add -- "$path"
     fi
-  done < <(git diff --name-only --diff-filter=U -z)
+  done <"$sync_state/unmerged-paths"
 }
 
 merge_ref() {
