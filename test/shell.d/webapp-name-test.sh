@@ -214,11 +214,15 @@ HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
   "$ROOT/bin/omarchy-tui-install" "ExampleTui" "btop" tile icon >/dev/null
 HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$PATH" \
   "$ROOT/bin/omarchy-tui-install" "ExampleTui" "htop" float icon >/dev/null
-grep -Fxq 'Exec=xdg-terminal-exec --app-id=TUI.float -e htop' "$tui_desktop" &&
+grep -Fxq 'Exec=xdg-terminal-exec --app-id=org.omarchy.tui -e htop' "$tui_desktop" &&
   [[ -x $tui_desktop ]] ||
   fail "tui reinstall replaces the launcher with a complete executable entry" "$(cat "$tui_desktop")"
-rm -f "$tui_desktop"
-pass "tui reinstall replaces an existing launcher"
+printf '[Desktop Entry]\nExec=xdg-terminal-exec --app-id=TUI.tile -e btop\n' >"$apps_dir/LegacyTui.desktop"
+HOME="$tmp_dir/home" PATH="$tmp_dir/bin:$ROOT/bin:$PATH" \
+  "$ROOT/bin/omarchy-tui-remove-all" >/dev/null
+[[ ! -e $tui_desktop && ! -e $apps_dir/LegacyTui.desktop ]] ||
+  fail "bulk removal removes both current and legacy TUI launchers"
+pass "tui reinstall stays tiled and bulk removal handles current and legacy launchers"
 
 # RetroArch launcher escapes special characters in ROM paths and resolves relative paths.
 rom_dir="$tmp_dir/roms"
