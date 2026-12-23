@@ -731,8 +731,9 @@ amp)
   fi
   ;;
 vibe)
-  command=(vibe)
-  prompt_via_clipboard="Mistral Vibe"
+  # --yolo approves every tool call in the interactive session too.
+  command=(vibe --yolo)
+  [[ -n ${prompt:-} ]] && command+=(-- "$prompt")
   ;;
 *)
   echo "Unsupported default agent: $agent" >&2

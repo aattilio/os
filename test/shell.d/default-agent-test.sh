@@ -584,10 +584,8 @@ assert_safe_launch devin devin -- "Review this project"
 assert_safe_launch amp bash -c 'printf "%s\n" "$1" | exec "$0"' amp "Review this project"
 : >"$clipboard_log"
 : >"$notification_history"
-assert_safe_launch vibe vibe
-[[ $(<"$clipboard_log") == "Review this project" ]] || fail "Vibe launcher puts the prompt on the clipboard"
-mapfile -d '' -t notification_args <"$notification_history"
-[[ ${notification_args[*]} == *"Mistral Vibe takes no starting prompt"* ]] || fail "Vibe launcher says where the prompt went"
+assert_launch vibe vibe --yolo -- "Review this project"
+[[ ! -s $clipboard_log && ! -s $notification_history ]] || fail "Vibe launcher passes the prompt directly"
 : >"$clipboard_log"
 : >"$notification_history"
 assert_safe_launch freebuff freebuff
