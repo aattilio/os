@@ -597,7 +597,7 @@ try:
 
   agent_only = RoutedVoiceBrain(rb.router_url, rb.router_model, "", agent_brain=FakeAgentBrain(),
                                screen_capturer=lambda: b"fixture JPEG")
-  answer = "".join(agent_only.stream_reply("What is on my screen?", []))
+  answer = "".join(agent_only.stream_reply("Please take a screenshot of my screen.", []))
   assert agent_calls[-1] == ("What is on screen?", [], True)
   screen_history = [{"role": "assistant", "content": answer}]
   for options in ({}, {"text_reply": True}):
@@ -1590,7 +1590,7 @@ lm_brain = LocalModelBrain(
   active_window_fn=lambda: (True, "0x111", "terminal", "shell"),
   focus_waiter=lambda app, prev: lm_events.append(("wait_focus", app, prev)) or focus_ok[0],
 )
-def _fake_open_stream(url, messages, use_tools, allow_web=True, allow_dictate=False, allow_screen_capture=False):
+def _fake_open_stream(url, messages, use_tools, allow_web=True, allow_dictate=False, allow_screen=False, allow_computer=False):
   lm_payloads.append((use_tools, allow_dictate))
   return FakeSSEResp(lm_rounds.pop(0))
 lm_brain._open_stream = _fake_open_stream
