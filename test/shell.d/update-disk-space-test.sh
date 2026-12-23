@@ -28,6 +28,7 @@ run_update() {
   PATH="$stub_bin:$ROOT/bin:$PATH" \
   LC_ALL=C \
   OMARCHY_UPDATE_LOGGED=1 \
+  OMARCHY_SOURCE_PATH= \
   TEST_AVAILABLE_BYTES=${TEST_AVAILABLE_BYTES:-$((9 * 1024 * 1024 * 1024))} \
   TEST_DF_INVALID=${TEST_DF_INVALID:-0} \
   SNAPSHOT_MARKER="$snapshot_marker" \

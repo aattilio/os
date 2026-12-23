@@ -141,6 +141,14 @@ diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/o
   fail "an update reinstalls local after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
 pass "an update reinstalls local after system package updates and before migrations"
 
+OMARCHY_TEST_SOURCE_PATH="$local_source" run_update </dev/null ||
+  fail "a local update starts without a confirmation"
+diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
+  fail "a local update prompts or changes the update sequence" "$(cat "$test_tmp/order")"
+grep -q '^omarchy-update-system-pkgs unattended=$' "$test_tmp/steps" ||
+  fail "a local update without -y is treated as unattended"
+pass "a local update skips only the initial confirmation"
+
 # The order that un-sticks a machine whose checkout update kept failing on an
 # older, recovery-less updater: the packages — which ship the recovering
 # updater — land before the checkout merge, so one press of update heals the
