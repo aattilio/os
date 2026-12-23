@@ -10,7 +10,23 @@ dev_checkout=${OMARCHY_SOURCE_PATH:-$OMARCHY_PATH}
 
 if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
   dev_ref=""
-  if git -C "$dev_checkout" remote get-url upstream >/dev/null 2>&1; then
+  downstream_remote=$(git -C "$dev_checkout" remote -v 2>/dev/null |
+    awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }' || true)
+  if [[ -z $downstream_remote ]] && git -C "$dev_checkout" remote 2>/dev/null | grep -qx aattilio; then
+    downstream_remote=aattilio
+  fi
+
+  if [[ -n $downstream_remote ]]; then
+    dev_ref="$downstream_remote/local"
+    if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet "$downstream_remote" \
+      "+refs/heads/local:refs/remotes/$downstream_remote/local" 2>/dev/null; then
+      check_failed=1
+    fi
+    if ! git -C "$dev_checkout" rev-parse --verify --quiet "$dev_ref" >/dev/null; then
+      dev_ref=""
+      check_failed=1
+    fi
+  elif git -C "$dev_checkout" remote get-url upstream >/dev/null 2>&1; then
     if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$dev_checkout" fetch --quiet upstream 2>/dev/null; then
       check_failed=1
     fi

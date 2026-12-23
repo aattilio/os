@@ -135,6 +135,7 @@ touch "$test_tmp/home/.local/state/omarchy/done/first-update"
 
 run_checker() {
   OMARCHY_PATH="${TEST_OMARCHY_PATH:-/usr/share/omarchy}" \
+    OMARCHY_SOURCE_PATH= \
     HOME="${TEST_HOME:-$test_tmp/home}" \
     TEST_GIT_LOG="$git_log" \
     PATH="$stub_bin:$ROOT/bin:$PATH" \
@@ -318,3 +319,47 @@ fi
 grep -Fx 'omarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
   fail "update checker prints dev commits even when checkupdates fails" "$(cat "$stdout")"
 pass "update checker preserves dev checkout updates when checkupdates fails"
+
+# Exercise real Git refs: upstream changes alone cannot be installed by the
+# downstream updater, while a new published local commit can.
+real_bin="$test_tmp/real-bin"
+mkdir -p "$real_bin"
+ln -s "$stub_bin/pacman" "$real_bin/pacman"
+ln -s "$stub_bin/checkupdates" "$real_bin/checkupdates"
+git init --quiet --bare "$test_tmp/published.git"
+git init --quiet -b local "$test_tmp/source"
+git -C "$test_tmp/source" config user.name "Update test"
+git -C "$test_tmp/source" config user.email "update-test@example.invalid"
+git -C "$test_tmp/source" commit --quiet --allow-empty -m initial
+git -C "$test_tmp/source" remote add aattilio "$test_tmp/published.git"
+git -C "$test_tmp/source" push --quiet aattilio local
+git clone --quiet -b local "$test_tmp/published.git" "$test_tmp/consumer"
+git -C "$test_tmp/consumer" remote rename origin aattilio
+git -C "$test_tmp/source" checkout --quiet -b upstream
+git -C "$test_tmp/source" commit --quiet --allow-empty -m upstream-only
+git -C "$test_tmp/source" push --quiet aattilio upstream
+git -C "$test_tmp/consumer" remote add upstream "$test_tmp/published.git"
+git -C "$test_tmp/consumer" fetch --quiet upstream upstream
+git -C "$test_tmp/consumer" symbolic-ref refs/remotes/upstream/HEAD refs/remotes/upstream/upstream
+
+set +e
+HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  /bin/bash "$checker" >"$stdout" 2>"$stderr"
+status=$?
+set -e
+(( status == 1 )) || fail "upstream-only changes do not advertise a downstream update" "$(cat "$stdout" "$stderr")"
+
+git -C "$test_tmp/source" checkout --quiet local
+git -C "$test_tmp/source" commit --quiet --allow-empty -m published-local
+git -C "$test_tmp/source" push --quiet aattilio local
+set +e
+HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  /bin/bash "$checker" >"$stdout" 2>"$stderr"
+status=$?
+set -e
+(( status == 0 )) || fail "published local changes advertise an update" "$(cat "$stdout" "$stderr")"
+grep -Fx 'omarchy-dev-checkout 1 new commit on aattilio/local' "$stdout" >/dev/null ||
+  fail "update checker reports the published local ref" "$(cat "$stdout")"
+pass "downstream update availability follows published local, not upstream"
