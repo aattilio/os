@@ -419,7 +419,11 @@ git -C "$package_checkout" config user.name test
 git -C "$package_checkout" config user.email test@example.invalid
 git -C "$package_checkout" add .
 git -C "$package_checkout" commit -qm fixture
-git -C "$package_checkout" branch feat/omarchy-cpp-replacements
+git -C "$package_checkout" switch -q -c feat/omarchy-cpp-replacements
+git clone -q --bare "$package_checkout" "$dev_install/pkg-published.git"
+git config --file "$dev_install/gitconfig" \
+  "url.file://$dev_install/pkg-published.git.insteadOf" "https://github.com/aattilio/omarchy-pkgs.git"
+printf 'unpublished recipe\n' >"$package_checkout/pkgbuilds/omarchy-dev/PKGBUILD"
 
 cat >"$dev_bin/makepkg" <<'STUB'
 #!/bin/bash
@@ -437,6 +441,7 @@ STUB
 chmod +x "$dev_bin/"*
 PKEXEC_LOG="$pkexec_log" \
   MAKEPKG_LOG="$dev_install/makepkg.log" \
+  GIT_CONFIG_GLOBAL="$dev_install/gitconfig" \
   HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" \
   PATH="$dev_bin:$PATH" \
