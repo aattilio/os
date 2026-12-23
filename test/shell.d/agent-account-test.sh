@@ -1145,6 +1145,11 @@ pass "signing in does not install desktop apps"
   fi
   kill "$session"; wait "$session" 2>/dev/null || true
 
+  # A separate HOME uses a different primary login and must not block this one.
+  mkdir -p "$test_tmp/other-home"
+  HOME="$test_tmp/other-home" codex --hold >/dev/null 2>&1 &
+  other_session=$!
+
   # A registry that can't be saved leaves the next primary's login in its own
   # home as well, so trying again still finds it.
   STATE="$ROOT/bin/omarchy-agent-account-state" python3 - <<'PY' || fail "a failed save while promoting keeps the next primary's login"
@@ -1168,6 +1173,7 @@ assert side.is_file(), "the next primary's own home keeps its login"
 assert json.loads(side.read_text())["tokens"]["account_id"] == "c-side"
 PY
   omarchy-agent-account-remove codex main </dev/null >/dev/null
+  kill "$other_session"; wait "$other_session" 2>/dev/null || true
   [[ $(jq -r .tokens.account_id "$HOME/.codex/auth.json") == c-side && ! -e $accounts/codex/side ]] ||
     fail "removing the Codex primary moves the next account's login into ~/.codex"
   [[ $(omarchy-agent-account-exec codex) == "codex home=default args=" ]] || fail "Codex sessions start in ~/.codex as the new primary"
