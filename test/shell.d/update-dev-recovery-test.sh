@@ -172,6 +172,14 @@ fi
 OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
   bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err" ||
   fail "a clean checkout behind the tested published revision passes preflight" "$(cat "$test_tmp/err")"
+mkdir "$consumer/.git/rebase-merge"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a source with an unfinished Git operation cannot pass preflight"
+fi
+grep -q 'unfinished Git operation' "$test_tmp/err" ||
+  fail "the unfinished Git operation is explained" "$(cat "$test_tmp/err")"
+rmdir "$consumer/.git/rebase-merge"
 if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
   bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "a published revision without matching CI cannot pass preflight"

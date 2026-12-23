@@ -20,6 +20,16 @@ if [[ -z $remote ]] ||
   echo "Error: the source is not on the published downstream local branch." >&2
   exit 1
 fi
+for operation in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  if ! operation_path=$(git -C "$checkout" rev-parse --path-format=absolute --git-path "$operation"); then
+    echo "Error: cannot inspect the source checkout operation state." >&2
+    exit 1
+  fi
+  if [[ -e $operation_path ]]; then
+    echo "Error: the source checkout has an unfinished Git operation." >&2
+    exit 1
+  fi
+done
 if ! status=$(git -C "$checkout" status --porcelain); then
   echo "Error: cannot inspect the source checkout." >&2
   exit 1
