@@ -100,7 +100,9 @@ const submenus = items.filter(item => {
 if (submenus.length === 0) process.exit(1)
 for (const item of submenus) {
   const firstChild = items.find(child => child.parent === item.id && menu.isVisible(itemMap, itemOrder, whenResults, child))
-  console.log([item.id, item.title || item.label, firstChild ? (firstChild.label || firstChild.title) : '', item.provider || ''].join('\x1f'))
+  const childLabel = firstChild ? (firstChild.label || firstChild.title || '') : ''
+  const ocrLabel = childLabel.replace(/\p{Co}/gu, '').replace(/\(\s*\)/g, '').trim()
+  console.log([item.id, item.title || item.label, ocrLabel, item.provider || ''].join('\x1f'))
 }
 JS
 ) || fail "menu submenu routes can be parsed" "the menu definition did not yield any submenu routes"
