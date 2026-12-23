@@ -166,6 +166,9 @@ jobs:
           split -b 1900M -d -a 2 "$iso" "$assets/omarchy-local.iso.part-"
           find "$assets" -maxdepth 1 -type f -name 'omarchy-local.iso.part-*' -printf '%f\n' | sort >"$assets/omarchy-local.iso.parts"
           sha256sum "$iso" | awk '{ print $1 "  omarchy-local.iso" }' >"$assets/omarchy-local.iso.sha256"
+          for source in omarchy omarchy-iso omarchy-pkgs local-pkg-overlays/omadoc; do
+            printf '%s %s\n' "$source" "$(git -C "$GITHUB_WORKSPACE/src/$source" rev-parse --verify HEAD)"
+          done >"$assets/omarchy-local.sources"
           cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.sh" "$assets/"
           cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.ps1" "$assets/"
       # VM test-run captures remain on the runner and are discarded.
