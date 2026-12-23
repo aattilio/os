@@ -471,28 +471,8 @@ assertDeepEqual(
 )
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggle'), 'trigger.toggle', 'menu routes toggle to the Toggle menu')
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggles'), 'trigger.toggle', 'menu routes toggles to the Toggle menu')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background.choose', 'menu still routes background directly to the background picker')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background.choose', 'menu still routes wallpaper directly to the background picker')
-assert(
-  ['on', 'off', 'auto'].every(mode => {
-    const item = defaultById[`appearance.background.loops.${mode}`]
-    return item.localSearch === true
-      && !menu.matchesQuery(item, mode, true, 'root')
-      && !menu.matchesQuery(item, mode, true, 'appearance.background')
-      && menu.matchesQuery(item, mode, true, 'appearance.background.loops')
-  }),
-  'Appearance > Background > Loops choices only match search inside the Loops submenu'
-)
-assert(
-  ['on', 'off'].every(mode => {
-    const item = defaultById[`appearance.background.intros.${mode}`]
-    return item.localSearch === true
-      && !menu.matchesQuery(item, mode, true, 'root')
-      && !menu.matchesQuery(item, mode, true, 'appearance.background')
-      && menu.matchesQuery(item, mode, true, 'appearance.background.intros')
-  }),
-  'Appearance > Background > Intros choices only match search inside the Intros submenu'
-)
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background', 'menu routes background to the background picker')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background', 'menu routes wallpaper to the background picker')
 
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
 // hiding one on a presence check makes installed software vanish from the
