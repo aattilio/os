@@ -6,7 +6,7 @@ This plan keeps `aattilio/os:local` as the only published downstream line. Upstr
 
 **Outcome:** make `aattilio/os:local` a reliable, automated downstream product whose updates, desktop defaults, themes, first-party apps, and validation all follow one traceable source of truth.
 
-**Completion contract:** upstream `quattro` and approved Omacom pull requests flow through the local-wins sync into `local`; the declarative removal policy is reapplied and verified after every merge; `/omarchy` fast-forwards to the published `local` ref and builds the runtime from that exact revision; the shipped desktop has one supported window manager (Hyprland) and retains the current pure-scrolling default; existing user state is repaired idempotently by runtime enforcement or a forward migration where persistent state requires one; themes use `colors.toml` palette swatches and ship no preview artwork; each first-party C++ app remains independently buildable and packageable for its supported architectures; and the installed menu and theme picker pass visual acceptance in a disposable VM with screenshots tied to the tested revision.
+**Completion contract:** upstream `quattro` and approved Omacom pull requests flow through the local-wins sync into `local`; the declarative removal policy is reapplied and verified after every merge; `/omarchy` fast-forwards to the published `local` ref and builds the runtime from that exact revision; the shipped desktop has one supported window manager (Hyprland) and retains the current pure-scrolling default; existing user state is repaired idempotently by runtime enforcement or a forward migration where persistent state requires one; theme selection shows names without previews and ships no preview artwork; each first-party C++ app remains independently buildable and packageable for its supported architectures; and the installed menu and theme picker pass visual acceptance in a disposable VM against identified source revisions.
 
 **Delivery sequence:** Sprints 1–3 establish source, policy, runtime, and migration safety; Sprints 4–6 finish the image-free theme path, menu acceptance, and guardrail documentation; Sprints 7–9 complete first-party app packaging, the Omarchy icon language, and evidence-based CPU performance work; Sprint 10 is the installed-product release gate. Keep each sprint a separately reviewable, atomic change. Do not begin a dependent sprint until its prerequisite exit evidence is available.
 
@@ -29,7 +29,7 @@ This is the evidence-backed backlog for the milestone, not a claim that every po
 | LCE-11 | The existing `/tmp/omarchy-iso` test checkout is not a usable rebuild source: 458 tracked files are absent, its Git configuration has no remote, and its object database cannot provide at least one indexed blob. It also contains a pre-existing modified test harness and generated artifacts that must be preserved. | A separate complete checkout was used for the latest build; the incomplete checkout and its artifacts remain untouched. Sprint 5. |
 | LCE-12 | `omarchy-iso-test --sync-all` runs `test/all` before graphical acceptance but leaves the disposable guest's idle service enabled. The service locks after its configured 300-second timeout; the later `success-emoji-picker-search.png` shows the lock password field with the synthetic search text masked instead of the emoji picker, even though the test's layer-presence check passes. This makes later visual assertions unreliable. | The ISO-test compatibility patch now enables stay-awake for the VM test session and restores the prior state during cleanup; the emoji acceptance test also requires the visible `rocket` search text. The focused idle test passes; fresh-VM verification remains pending. Sprint 5 and Sprint 10. |
 
-**Current acceptance status:** A rehearsal ISO was built from Omarchy `859e9de8f` and package recipes `7c3d5d5f`, with Omadoc included. The disposable VM installed successfully; its package check found zero missing core packages, and the root menu visibly rendered `Install` in the captured VM image. The acceptance run still failed: `test/all` and the graphical suite reported failures, and the emoji-picker screenshot proves the session had locked over the UI. Since that run, published `local` advanced to `4fff3fc47`; the working branch has been fast-forwarded to that commit, so the rehearsal ISO is not exact-source evidence for the current HEAD. LCE-09 and LCE-10 were addressed in the rehearsal build, and LCE-11 was avoided by using a complete isolated checkout. LCE-12's test-harness mitigation is implemented; the focused package and idle tests pass, but fresh VM acceptance against current `local` remains required. The rerun could not start because the required `pkexec` authorization for Docker was not granted. All screenshots are synthetic VM artifacts; none were captured from the host desktop.
+**Current acceptance status:** `local-iso-60` passed installation, `test/all`, and graphical acceptance in a disposable VM against Omarchy `e244e348cd579634f9ac9ef070ae6850050e93bc`. Its release manifest records the ISO builder and both package-recipe revisions. CI keeps synthetic screenshots on the runner only and discards them, so they have not been independently reviewed; the release does not establish visual review or test later source commits.
 
 ## Invariants
 
@@ -67,11 +67,11 @@ This is the evidence-backed backlog for the milestone, not a claim that every po
 
 **Exit evidence:** package versions carry the published SHA, pending migrations are empty after the update, legacy user state is normalized without loss, and the menu works from the rebuilt runtime.
 
-## Sprint 4 — Image-free theme preview and palette
+## Sprint 4 — Name-only theme selection
 
-**Goal:** remove shipped theme preview artwork and redesign preview/palette selection from `colors.toml` without screenshot or PNG dependencies.
+**Goal:** remove theme previews and shipped preview artwork while keeping selection usable by name.
 
-**Applied:** the theme switcher uses native palette swatches and text-only rows, bundled `preview.png` assets, the fallback image, and the image preview generator are removed, and the policy keeps them out of future merges. The menu, background action, and legacy image-picker payloads use the native switcher/remover; the image carousel has no theme mode.
+**Applied:** the theme switcher uses text-only rows; bundled `preview.png` assets, the fallback image, and the image preview generator are removed, and the policy keeps them out of future merges. The menu, background action, and legacy image-picker payloads use the native switcher/remover; the image carousel has no theme mode.
 
 **Exit evidence:** focused theme, menu, staging, and policy tests pass; visual picker verification remains assigned to the dedicated VM.
 
@@ -123,8 +123,8 @@ The downstream invariants above are the foundation, not a reason to batch the re
 
 ## Sprint 10 — Installed-product menu acceptance
 
-**Goal:** verify the complete installed menu, its visible submenu routes, and the native theme palette in a disposable VM.
+**Goal:** verify the complete installed menu, its visible submenu routes, and name-only theme selection in a disposable VM.
 
 **Work:** run the acceptance suite against the installed product using the dedicated ISO/VM harness and an image built from the exact source and package revisions under review; capture synthetic menu states only inside the VM, keep screenshots and logs in that run's local artifact directory, and use the results to fix routing or missing-action defects at their source.
 
-**Exit evidence:** every visible menu submenu opens and shows a meaningful row, runtime providers return valid rows, the theme picker uses `colors.toml` swatches without image assets, the tested image corresponds to the current source revision, and the run's screenshots/logs identify that revision. Never capture the active desktop.
+**Exit evidence:** every visible menu submenu opens and shows a meaningful row, runtime providers return valid rows, the theme picker shows names without preview assets, and the tested image and its evidence identify the source revisions. Never capture the active desktop.
