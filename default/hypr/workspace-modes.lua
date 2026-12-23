@@ -153,6 +153,14 @@ local function tile_for_mode(window)
   set_floating(window, false)
 end
 
+function o.enforce_tiled_window(address)
+  local window = hl.get_window(address)
+  local id = window and window.workspace and tonumber(window.workspace.id)
+  if id and id >= 1 and not floating_workspace(id) and window.floating then
+    tile_for_mode(window)
+  end
+end
+
 -- The floating workspaces as ranges of ids, for window rules to match.
 local function floating_ranges()
   local ranges = {}

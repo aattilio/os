@@ -301,6 +301,8 @@ hl = {
     local target = action.window
     if action.kind == "place" then
       placed[target.address] = true
+    elseif action.kind == "pin" then
+      target.pinned = action.action == "on"
     elseif action.kind == "fullscreen" then
       if action.mode == "maximized" then
         target.fullscreen = action.action == "unset" and 0 or 1
@@ -714,95 +716,14 @@ assert(not moving.floating, "a window carried to a tiled workspace kept floating
 fi
 pass "the mode leaves windows on their way to a special workspace alone"
 
-# Titlebars: asked for only when installed, and themed once loaded.
+# The local desktop does not load compositor titlebars, even if installed.
 if ! run_lua '
 window("0x1", 1)
 require("default.hypr.workspace-layouts")
-assert(state().plugin_loads == 0, "titlebars were asked for without being installed")
-'; then
-  fail "a missing titlebar package leaves floating without titlebars"
-fi
-
-if ! run_lua '
-window("0x1", 1)
-require("default.hypr.workspace-layouts")
-local s = state()
-assert(s.plugin_loads == 1, "the titlebar plugin was not loaded with a workspace floating")
-local bar = s.titlebar_config
-assert(bar, "the titlebars were not configured once loaded")
-assert(bar.bar_color == "rgb(223344)", "titlebars do not stand out from the window background: " .. tostring(bar.bar_color))
-assert(bar.inactive_button_color == "rgb(223344)", "titlebar buttons do not match the titlebar")
-for _, button in ipairs(s.buttons) do
-  assert(button.bg_color == "rgb(223344)", "a titlebar button does not match the titlebar")
-end
-assert(bar.col.text == "rgb(ddeeff)", "titlebar text does not follow the theme foreground")
-' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1; then
-  fail "titlebars load when a workspace floats and follow the theme"
-fi
-pass "titlebars load when a workspace floats and follow the theme"
-
-# A workspace that starts floating after the config loaded, with Super + L,
-# gets titlebars at once rather than on the next reload, and only once however
-# many workspaces start floating after it.
-rm -f "$modes_dir"/*.lua
-if ! run_lua '
-window("0x1", 3)
-require("default.hypr.workspace-layouts")
-assert(state().plugin_loads == 0, "the titlebar plugin was loaded with nothing floating")
+assert(state().plugin_loads == 0 and not state().titlebar_config, "titlebars loaded for a saved workspace")
 o.workspace_mode({ workspace = "3", mode = "floating" })
-local s = state()
-assert(s.plugin_loads == 1, "a workspace that started floating did not load the titlebar plugin")
-assert(s.titlebar_config and s.titlebar_config.enabled, "a workspace that started floating did not turn titlebars on")
-local buttons = #s.buttons
-o.workspace_mode({ workspace = "4", mode = "floating" })
-assert(state().plugin_loads == 1 and #state().buttons == buttons, "titlebars were set up again for a second floating workspace")
+assert(state().plugin_loads == 0 and not state().titlebar_config, "titlebars loaded for a new workspace")
 ' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1; then
-  fail "a workspace that starts floating gets titlebars without a reload"
+  fail "local workspaces do not load compositor titlebars"
 fi
-pass "a workspace that starts floating gets titlebars without a reload"
-
-# Hyprland unloads a plugin the config stops asking for, and loading it again
-# costs a cascade of reloads, so a session that has loaded titlebars keeps them.
-if ! run_lua '
-window("0x1", 3)
-require("default.hypr.workspace-layouts")
-local s = state()
-assert(s.plugin_loads == 1, "the loaded titlebar plugin was not asked for with nothing floating")
-assert(not s.titlebar_config, "titlebars were turned on with nothing floating")
-' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1 HYPRBARS_RESIDENT=1; then
-  fail "a session that loaded titlebars keeps the plugin when nothing floats"
-fi
-pass "a session that loaded titlebars keeps the plugin when nothing floats"
-printf 'o.workspace_mode({ workspace = "1", mode = "floating" })\n' >"$modes_dir/1.lua"
-
-# A theme whose raised surface is its background would hide the titlebar again,
-# so it takes the selection color instead.
-theme="$state_home/omarchy/current/theme/colors.toml"
-cp "$theme" "$theme.saved"
-sed -i 's/^lighter_background = .*/lighter_background = "#112233"/' "$theme"
-if ! run_lua '
-window("0x1", 1)
-require("default.hypr.workspace-layouts")
-local bar = state().titlebar_config
-assert(bar and bar.bar_color == "rgb(334455)", "a flat theme does not fall back to its selection color: " .. tostring(bar and bar.bar_color))
-' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1; then
-  fail "titlebars stand out on a theme whose raised surface is its background"
-fi
-mv "$theme.saved" "$theme"
-pass "titlebars stand out on a theme whose raised surface is its background"
-
-# omarchy-theme-set writes the current theme under ~/.local/state even when
-# XDG_STATE_HOME points elsewhere, so that is where the titlebars find it.
-other_state="$tmpdir/other-state"
-mkdir -p "$other_state/omarchy/workspace-layouts"
-cp "$modes_dir/1.lua" "$other_state/omarchy/workspace-layouts/"
-cp "$state_home/omarchy/workspace-layout-cycle" "$other_state/omarchy/"
-if ! run_lua '
-window("0x1", 1)
-require("default.hypr.workspace-layouts")
-local bar = state().titlebar_config
-assert(bar and bar.bar_color == "rgb(223344)", "titlebars missed the theme with XDG_STATE_HOME elsewhere: " .. tostring(bar and bar.bar_color))
-' TITLEBARS_INSTALLED=1 TITLEBARS_LOADED=1 XDG_STATE_HOME="$other_state"; then
-  fail "titlebars follow the theme when XDG_STATE_HOME points elsewhere"
-fi
-pass "titlebars follow the theme when XDG_STATE_HOME points elsewhere"
+pass "local workspaces do not load compositor titlebars"
