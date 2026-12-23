@@ -35,6 +35,13 @@ chmod +x "$stub_bin/checkupdates"
 cat >"$stub_bin/pacman" <<'SH'
 #!/bin/bash
 case "$1" in
+  -Q)
+    if [[ -n ${TEST_RUNTIME_VERSION:-} && ( $2 == "omarchy-dev" || $2 == "omarchy-settings-dev" ) ]]; then
+      printf '%s %s\n' "$2" "$TEST_RUNTIME_VERSION"
+    else
+      exit 1
+    fi
+    ;;
   -Qq)
     case "${TEST_INSTALLED_PACKAGE:-omarchy}" in
       omarchy)
@@ -341,10 +348,13 @@ git -C "$test_tmp/source" push --quiet aattilio upstream
 git -C "$test_tmp/consumer" remote add upstream "$test_tmp/published.git"
 git -C "$test_tmp/consumer" fetch --quiet upstream upstream
 git -C "$test_tmp/consumer" symbolic-ref refs/remotes/upstream/HEAD refs/remotes/upstream/upstream
+count=$(git -C "$test_tmp/consumer" rev-list --count HEAD)
+sha=$(git -C "$test_tmp/consumer" rev-parse --short HEAD)
+installed_version="dev.local.$count.$sha-1"
 
 set +e
 HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
-  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=omarchy-dev TEST_RUNTIME_VERSION="$installed_version" PATH="$real_bin:$ROOT/bin:$PATH" \
   /bin/bash "$checker" >"$stdout" 2>"$stderr"
 status=$?
 set -e
@@ -355,7 +365,7 @@ git -C "$test_tmp/source" commit --quiet --allow-empty -m published-local
 git -C "$test_tmp/source" push --quiet aattilio local
 set +e
 HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
-  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=omarchy-dev TEST_RUNTIME_VERSION="$installed_version" PATH="$real_bin:$ROOT/bin:$PATH" \
   /bin/bash "$checker" >"$stdout" 2>"$stderr"
 status=$?
 set -e
@@ -363,3 +373,15 @@ set -e
 grep -Fx 'omarchy-dev-checkout 1 new commit on aattilio/local' "$stdout" >/dev/null ||
   fail "update checker reports the published local ref" "$(cat "$stdout")"
 pass "downstream update availability follows published local, not upstream"
+
+git -C "$test_tmp/consumer" merge --quiet --ff-only aattilio/local
+set +e
+HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=omarchy-dev TEST_RUNTIME_VERSION="$installed_version" PATH="$real_bin:$ROOT/bin:$PATH" \
+  /bin/bash "$checker" >"$stdout" 2>"$stderr"
+status=$?
+set -e
+(( status == 0 )) || fail "a failed runtime installation remains available for retry" "$(cat "$stdout" "$stderr")"
+grep -q '^omarchy-dev does not match local checkout ' "$stdout" ||
+  fail "a stale installed runtime is reported after checkout fast-forward" "$(cat "$stdout")"
+pass "downstream update remains available until the runtime is installed"

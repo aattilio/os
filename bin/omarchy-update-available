@@ -68,6 +68,24 @@ elif pacman -Qq omarchy >/dev/null 2>&1; then
   package=omarchy
 fi
 
+# A failed installation can leave the checkout at the published commit while
+# one or both installed packages still contain an older runtime.
+if [[ -n ${OMARCHY_SOURCE_PATH:-} && -n ${downstream_remote:-} ]]; then
+  if source_count=$(git -C "$dev_checkout" rev-list --count HEAD) &&
+    source_sha=$(git -C "$dev_checkout" rev-parse --short HEAD) &&
+    [[ $(git -C "$dev_checkout" branch --show-current) == "local" ]]; then
+    expected_version="dev.local.$source_count.$source_sha"
+    for runtime_package in omarchy-dev omarchy-settings-dev; do
+      installed_version=$(pacman -Q "$runtime_package" 2>/dev/null | awk '{print $2}') || installed_version=""
+      if [[ $installed_version != "$expected_version"-* ]]; then
+        updates+=("$runtime_package does not match local checkout $source_sha")
+      fi
+    done
+  else
+    check_failed=1
+  fi
+fi
+
 # Until the first omarchy update, any package counts: a machine installed from
 # older media needs one even when Omarchy's own package is current.
 first_update_done=1
