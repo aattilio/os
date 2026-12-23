@@ -22,10 +22,7 @@ fi
 
 # A configured downstream source must never fall back to merging another
 # remote, even during interrupted-update recovery.
-downstream_remote=$(git -C "$checkout" remote -v | awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
-if [[ -z $downstream_remote ]] && git -C "$checkout" remote | grep -qx aattilio; then
-  downstream_remote=aattilio
-fi
+downstream_remote=$(omarchy-local-source-remote "$checkout" || true)
 if [[ -n ${OMARCHY_SOURCE_PATH:-} && -z $downstream_remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote in $checkout." >&2
   exit 1

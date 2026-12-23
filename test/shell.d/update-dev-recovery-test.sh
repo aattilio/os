@@ -139,7 +139,8 @@ git init -q -b local "$consumer"
 git -C "$consumer" config user.email "consumer@example.com"
 git -C "$consumer" config user.name "Consumer"
 commit_file "$consumer" widget.qml "published widget" "published base"
-git -C "$consumer" remote add aattilio "$downstream"
+git -C "$consumer" config "url.file://$downstream.insteadOf" https://github.com/aattilio/os.git
+git -C "$consumer" remote add aattilio https://github.com/aattilio/os.git
 git -C "$consumer" push -q aattilio local
 git -C "$consumer" fetch -q aattilio '+refs/heads/local:refs/remotes/aattilio/local'
 git -C "$consumer" branch --set-upstream-to=aattilio/local local
@@ -174,9 +175,20 @@ fi
   fail "a configured source without its downstream remote was changed"
 grep -q "cannot find the downstream" "$test_tmp/err" ||
   fail "a missing downstream remote is explained" "$(cat "$test_tmp/err")"
-git -C "$consumer" remote add aattilio "$downstream"
+git -C "$consumer" remote add aattilio https://github.com/aattilio/os.git
 git -C "$consumer" fetch -q aattilio '+refs/heads/local:refs/remotes/aattilio/local'
 pass "a configured downstream source never falls back to upstream"
+
+git -C "$consumer" remote set-url aattilio "$downstream"
+if run_update_dev "$consumer"; then
+  fail "a remote named aattilio must not stand in for the published repository"
+fi
+grep -q "cannot find the downstream" "$test_tmp/err" ||
+  fail "an unrelated downstream remote is explained" "$(cat "$test_tmp/err")"
+[[ $(git -C "$consumer" rev-parse HEAD) == "$head_before" ]] ||
+  fail "an unrelated downstream remote changed the checkout"
+git -C "$consumer" remote set-url aattilio https://github.com/aattilio/os.git
+pass "a remote name alone does not establish the published downstream"
 
 # Unpublished local work is preserved and reported, never silently merged or
 # discarded by the runtime checkout.

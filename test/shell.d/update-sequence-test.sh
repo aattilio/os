@@ -422,12 +422,14 @@ git clone -q --bare "$package_checkout" "$dev_install/pkg-published.git"
 git config --file "$dev_install/gitconfig" \
   "url.file://$dev_install/pkg-published.git.insteadOf" "https://github.com/aattilio/omarchy-pkgs.git"
 printf 'unpublished recipe\n' >"$package_checkout/pkgbuilds/omarchy-dev/PKGBUILD"
-mkdir -p "$source_checkout/default/omarchy"
+mkdir -p "$source_checkout/bin" "$source_checkout/default/omarchy"
+cp "$ROOT/bin/omarchy-local-source-remote" "$source_checkout/bin/"
 printf '%s\n' "$package_ref" >"$source_checkout/default/omarchy/local-packaging.ref"
 git -C "$source_checkout" add .
 git -C "$source_checkout" commit -qm fixture
 git init -q --bare -b local "$dev_install/published.git"
-git -C "$source_checkout" remote add aattilio "$dev_install/published.git"
+git -C "$source_checkout" config "url.file://$dev_install/published.git.insteadOf" https://github.com/aattilio/os.git
+git -C "$source_checkout" remote add aattilio https://github.com/aattilio/os.git
 git -C "$source_checkout" push -q aattilio local
 
 cat >"$dev_bin/makepkg" <<'STUB'
@@ -497,10 +499,13 @@ git init -q --bare -b local "$guard_remote"
 git init -q -b local "$guard_source"
 git -C "$guard_source" config user.name test
 git -C "$guard_source" config user.email test@example.invalid
+mkdir -p "$guard_source/bin"
+cp "$ROOT/bin/omarchy-local-source-remote" "$guard_source/bin/"
 printf 'fixture\n' >"$guard_source/README"
-git -C "$guard_source" add README
+git -C "$guard_source" add README bin
 git -C "$guard_source" commit -qm fixture
-git -C "$guard_source" remote add aattilio "$guard_remote"
+git -C "$guard_source" config "url.file://$guard_remote.insteadOf" https://github.com/aattilio/os.git
+git -C "$guard_source" remote add aattilio https://github.com/aattilio/os.git
 git -C "$guard_source" push -q aattilio local
 git -C "$guard_source" fetch -q aattilio
 git -C "$guard_source" switch -q -c private
@@ -515,6 +520,13 @@ if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
   fail "the local runtime installer accepts a checkout without a downstream remote"
 fi
 git -C "$guard_source" remote add aattilio "$guard_remote"
+if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  fail "the local runtime installer accepts an unrelated remote named aattilio"
+fi
+grep -q "cannot find the downstream" "$dev_install/guard-out" ||
+  fail "the local runtime installer explains the unrelated remote" "$(cat "$dev_install/guard-out")"
+git -C "$guard_source" remote set-url aattilio https://github.com/aattilio/os.git
 printf 'private\n' >>"$guard_source/README"
 git -C "$guard_source" commit -qam private
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \

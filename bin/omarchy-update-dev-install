@@ -25,11 +25,7 @@ if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
   exit 1
 fi
 
-downstream_remote=$(git -C "$source_path" remote -v |
-  awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
-if [[ -z $downstream_remote ]] && git -C "$source_path" remote | grep -qx aattilio; then
-  downstream_remote=aattilio
-fi
+downstream_remote=$("$source_path/bin/omarchy-local-source-remote" "$source_path" || true)
 if [[ -z $downstream_remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote in $source_path." >&2
   exit 1

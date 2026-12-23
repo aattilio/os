@@ -338,10 +338,13 @@ git init --quiet -b local "$test_tmp/source"
 git -C "$test_tmp/source" config user.name "Update test"
 git -C "$test_tmp/source" config user.email "update-test@example.invalid"
 git -C "$test_tmp/source" commit --quiet --allow-empty -m initial
-git -C "$test_tmp/source" remote add aattilio "$test_tmp/published.git"
+git -C "$test_tmp/source" config "url.file://$test_tmp/published.git.insteadOf" https://github.com/aattilio/os.git
+git -C "$test_tmp/source" remote add aattilio https://github.com/aattilio/os.git
 git -C "$test_tmp/source" push --quiet aattilio local
 git clone --quiet -b local "$test_tmp/published.git" "$test_tmp/consumer"
 git -C "$test_tmp/consumer" remote rename origin aattilio
+git -C "$test_tmp/consumer" config "url.file://$test_tmp/published.git.insteadOf" https://github.com/aattilio/os.git
+git -C "$test_tmp/consumer" remote set-url aattilio https://github.com/aattilio/os.git
 git -C "$test_tmp/source" checkout --quiet -b upstream
 git -C "$test_tmp/source" commit --quiet --allow-empty -m upstream-only
 git -C "$test_tmp/source" push --quiet aattilio upstream
@@ -385,6 +388,16 @@ set -e
 grep -q '^omarchy-dev does not match local checkout ' "$stdout" ||
   fail "a stale installed runtime is reported after checkout fast-forward" "$(cat "$stdout")"
 pass "downstream update remains available until the runtime is installed"
+
+git -C "$test_tmp/consumer" remote set-url aattilio "$test_tmp/published.git"
+set +e
+HOME="$test_tmp/home" OMARCHY_PATH=/usr/share/omarchy OMARCHY_SOURCE_PATH="$test_tmp/consumer" \
+  TEST_CHECKUPDATES=none TEST_INSTALLED_PACKAGE=none PATH="$real_bin:$ROOT/bin:$PATH" \
+  /bin/bash "$checker" >"$stdout" 2>"$stderr"
+status=$?
+set -e
+(( status == 2 )) || fail "an unrelated aattilio remote cannot establish published update state" "$(cat "$stdout" "$stderr")"
+pass "downstream update checks reject an unrelated remote"
 
 git -C "$test_tmp/consumer" remote remove aattilio
 set +e

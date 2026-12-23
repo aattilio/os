@@ -10,11 +10,7 @@ dev_checkout=${OMARCHY_SOURCE_PATH:-$OMARCHY_PATH}
 
 if [[ $dev_checkout != "/usr/share/omarchy" ]]; then
   dev_ref=""
-  downstream_remote=$(git -C "$dev_checkout" remote -v 2>/dev/null |
-    awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }' || true)
-  if [[ -z $downstream_remote ]] && git -C "$dev_checkout" remote 2>/dev/null | grep -qx aattilio; then
-    downstream_remote=aattilio
-  fi
+  downstream_remote=$(omarchy-local-source-remote "$dev_checkout" 2>/dev/null || true)
 
   if [[ -n $downstream_remote ]]; then
     dev_ref="$downstream_remote/local"

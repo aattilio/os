@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# omarchy:summary=Find the published downstream source remote
+# omarchy:args=<checkout>
+# omarchy:hidden=true
+
+set -euo pipefail
+
+checkout=${1:?Missing source checkout}
+while IFS= read -r remote; do
+  mapfile -t urls < <(git -C "$checkout" config --get-all "remote.$remote.url" || true)
+  case "${urls[0]:-}" in
+    https://github.com/aattilio/os|https://github.com/aattilio/os.git|git@github.com:aattilio/os|git@github.com:aattilio/os.git|ssh://git@github.com/aattilio/os|ssh://git@github.com/aattilio/os.git)
+      printf '%s\n' "$remote"
+      exit 0
+      ;;
+  esac
+done < <(git -C "$checkout" remote)
+
+exit 1
