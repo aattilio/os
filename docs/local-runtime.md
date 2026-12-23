@@ -1,6 +1,6 @@
 # Local Omarchy runtime
 
-`local` is a personal downstream branch for this machine and the default branch of `aattilio/os`. The repository tracks Omacom's public `quattro` branch as `upstream/quattro`; `local` carries the personal desktop changes. The `local` channel names this branch while using Omarchy's edge package repository for updates. Other source branches continue to use the `dev` channel. A package-backed install can keep `OMARCHY_PATH` at `/usr/share/omarchy` and set `OMARCHY_SOURCE_PATH` to the persistent checkout on `local` to load those changes through the local runtime.
+`local` is the canonical downstream branch and the default branch of `aattilio/os`. The repository tracks Omacom's public `quattro` branch as `upstream/quattro`; `local` carries the personal desktop changes. A package-backed install keeps `OMARCHY_PATH` at `/usr/share/omarchy` and sets `OMARCHY_SOURCE_PATH` to the persistent `local` checkout.
 
 ## The one base branch
 
@@ -17,7 +17,7 @@ All upgrades and runtime builds are based exclusively on the `local` branch of `
 - The downstream menu does not offer a channel choice, and `omarchy-channel-set` refuses to switch away while `OMARCHY_SOURCE_PATH` is configured. The `dev` identity and edge package repositories remain internal compatibility details; the only downstream source is published `local`.
 - Upgrades always rebuild both packages from the latest commit of the branch. A system `pacman -Syu` outside `omarchy update` replaces `omarchy-settings-dev` with the repo build and desyncs `default/` (the menu) from `shell/` and `bin/`, which breaks menu entries: rows point at commands that no longer exist or at submenus with no actions.
 
-`OMARCHY_SOURCE_PATH=/omarchy` names the persistent Git checkout used for downstream updates. `omarchy-channel-current` reports `dev` for it. The `local` channel uses edge package mirrors while retaining the downstream identity in the runtime. Pull requests to Omacom use an upstream feature branch and target `quattro`; `local` is never a PR head sent upstream.
+`OMARCHY_SOURCE_PATH=/omarchy` names the persistent Git checkout used for downstream updates. `omarchy-channel-current` reports `dev` for compatibility; edge package mirrors do not change the canonical source branch. Pull requests to Omacom use an upstream feature branch and target `quattro`; `local` is never a PR head sent upstream.
 
 During `omarchy update`, `omarchy-update-dev` fetches the configured downstream remote and fast-forwards `/omarchy` to its published `local` ref. It does not merge `upstream/quattro` or create policy commits there. The six-hour GitHub Actions job updates `aattilio/os:local` from Omacom and merges the account's open pull requests against `omacom/omarchy`, keeping local conflicts and reapplying `.github/local-policy/` removals before pushing. The sync has no path for sending local commits upstream. For this downstream checkout, `omarchy-update-available` checks the published `local` ref rather than upstream mainline.
 
