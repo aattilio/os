@@ -166,7 +166,8 @@ assertDeepEqual(
     disabled: '',
     alt: '',
     ctrl: '',
-    important: false
+    important: false,
+    localSearch: false
   },
   'menu normalizes parsed items'
 )
@@ -254,6 +255,12 @@ assert(menu.matchesQuery(entry, 'colors', true), 'menu matches aliases')
 assert(!menu.matchesQuery(entry, 'missing', true), 'menu rejects missing terms')
 assert(!menu.matchesQuery(entry, 'theme', false), 'menu hides invisible matches')
 assert(menu.searchScore(merged.items, entry, 'theme') < menu.searchScore(merged.items, entry, 'appearance'), 'menu scores name matches above description matches')
+
+const localItem = menu.normalizeItem('appearance.background.loops.auto', { label: 'Auto', localSearch: true, action: 'omarchy-theme-bg-loops auto' })
+assert(!menu.matchesQuery(localItem, 'auto', true), 'localSearch entries do not match without an active submenu')
+assert(!menu.matchesQuery(localItem, 'auto', true, 'root'), 'localSearch entries stay out of root search')
+assert(!menu.matchesQuery(localItem, 'auto', true, 'appearance.background'), 'localSearch entries stay out of ancestor search')
+assert(menu.matchesQuery(localItem, 'auto', true, 'appearance.background.loops'), 'localSearch entries still match inside their own submenu')
 
 assertDeepEqual(
   menu.displayRow(merged.items, merged.itemOrder, {}, {}, entry, 'Style', 12, 'search'),
@@ -464,6 +471,28 @@ assertDeepEqual(
 )
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggle'), 'trigger.toggle', 'menu routes toggle to the Toggle menu')
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggles'), 'trigger.toggle', 'menu routes toggles to the Toggle menu')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background.choose', 'menu still routes background directly to the background picker')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background.choose', 'menu still routes wallpaper directly to the background picker')
+assert(
+  ['on', 'off', 'auto'].every(mode => {
+    const item = defaultById[`appearance.background.loops.${mode}`]
+    return item.localSearch === true
+      && !menu.matchesQuery(item, mode, true, 'root')
+      && !menu.matchesQuery(item, mode, true, 'appearance.background')
+      && menu.matchesQuery(item, mode, true, 'appearance.background.loops')
+  }),
+  'Appearance > Background > Loops choices only match search inside the Loops submenu'
+)
+assert(
+  ['on', 'off'].every(mode => {
+    const item = defaultById[`appearance.background.intros.${mode}`]
+    return item.localSearch === true
+      && !menu.matchesQuery(item, mode, true, 'root')
+      && !menu.matchesQuery(item, mode, true, 'appearance.background')
+      && menu.matchesQuery(item, mode, true, 'appearance.background.intros')
+  }),
+  'Appearance > Background > Intros choices only match search inside the Intros submenu'
+)
 
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
 // hiding one on a presence check makes installed software vanish from the

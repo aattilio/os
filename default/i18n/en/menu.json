@@ -736,6 +736,9 @@
   "install.editor": {
     "label": "Editor"
   },
+  "install.media": {
+    "label": "Media"
+  },
   "install.style": {
     "label": "Style"
   },
@@ -833,6 +836,10 @@
   },
   "remove.development": {
     "label": "Development",
+    "title": "Remove"
+  },
+  "remove.media": {
+    "label": "Media",
     "title": "Remove"
   },
   "remove.theme": {
@@ -1075,9 +1082,23 @@
   "remove.gaming.vibes": {
     "label": "Game Vibes Game"
   },
-  "remove.gaming.tools": {
-    "label": "Gaming Tools",
-    "description": "MangoHud, Gamescope, GameMode"
+  "remove.media.audacity": {
+    "label": "Audacity"
+  },
+  "remove.media.blender": {
+    "label": "Blender"
+  },
+  "remove.media.kdenlive": {
+    "label": "Kdenlive"
+  },
+  "remove.media.obs": {
+    "label": "OBS Studio"
+  },
+  "remove.media.pinta": {
+    "label": "Pinta"
+  },
+  "remove.media.rawmakase": {
+    "label": "RAWmakase"
   },
   "remove.development.rails": {
     "label": "Ruby on Rails"
