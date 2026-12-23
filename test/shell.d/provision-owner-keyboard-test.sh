@@ -969,8 +969,19 @@ pass "console font rejects non-VT paths"
 
 kms=$tmp/kmscon
 mkdir -p "$kms/bin"
+cat >"$kms/kbd-model-map" <<'MAP'
+us us pc105+inet - terminate:ctrl_alt_bksp
+de-latin1-nodeadkeys de pc105 nodeadkeys terminate:ctrl_alt_bksp
+ru ru pc105 - terminate:ctrl_alt_bksp,grp:shifts_toggle,grp_led:scroll
+ge ge pc105 - terminate:ctrl_alt_bksp
+il il pc105 - terminate:ctrl_alt_bksp
+sr-latin rs pc105 latin terminate:ctrl_alt_bksp
+sr-cy rs pc105 - terminate:ctrl_alt_bksp
+MAP
+sed "s|/usr/share/systemd/kbd-model-map|$kms/kbd-model-map|g" \
+  "$ROOT/install/provisioning/kmscon.sh" >"$kms/kmscon.sh"
 source "$ROOT/install/provisioning/setup-form.sh"
-source "$ROOT/install/provisioning/kmscon.sh"
+source "$kms/kmscon.sh"
 
 [[ $(omarchy_keymap_xkb us) == "us pc105+inet - terminate:ctrl_alt_bksp" ]] || fail "a US keymap types US in kmscon" "$(omarchy_keymap_xkb us)"
 [[ $(omarchy_keymap_xkb de-latin1-nodeadkeys) == "de pc105 nodeadkeys terminate:ctrl_alt_bksp" ]] ||
@@ -1040,7 +1051,7 @@ sed -n '/^keyboard_form() {/,/^}/p' "$ROOT/bin/omarchy-provision-owner" >"$kms/k
 cat >"$kms/form.sh" <<SH
 set -euo pipefail
 source "$ROOT/install/provisioning/setup-form.sh"
-source "$ROOT/install/provisioning/kmscon.sh"
+source "$kms/kmscon.sh"
 source "$kms/keyboard.sh"
 KMSCON_RESUME=$kms/resume
 KMSCON_RELAUNCH=75
