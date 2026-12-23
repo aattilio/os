@@ -401,12 +401,15 @@ package_checkout="$dev_home/Projects/omarchy-pkgs"
 source_checkout="$dev_install/source"
 pkexec_log="$dev_install/pkexec.log"
 mkdir -p "$package_checkout" "$dev_bin" "$source_checkout"
-git -C "$source_checkout" init -q --initial-branch=main
+git -C "$source_checkout" init -q --initial-branch=local
 printf 'fixture\n' >"$source_checkout/README"
 git -C "$source_checkout" config user.name test
 git -C "$source_checkout" config user.email test@example.invalid
 git -C "$source_checkout" add .
 git -C "$source_checkout" commit -qm fixture
+git init -q --bare -b local "$dev_install/published.git"
+git -C "$source_checkout" remote add aattilio "$dev_install/published.git"
+git -C "$source_checkout" push -q aattilio local
 git -C "$package_checkout" init -q --initial-branch=main
 mkdir -p "$package_checkout/pkgbuilds/omarchy-settings-dev" "$package_checkout/pkgbuilds/omarchy-dev"
 for pkg in omarchy-settings-dev omarchy-dev; do
@@ -456,9 +459,9 @@ mapfile -t dev_versions < <(cut -d= -f2- "$dev_install/makepkg.log")
   fail "settings and runtime use the same dev source version" "${dev_versions[*]}"
 expected_count=$(git -C "$source_checkout" rev-list --count HEAD)
 expected_sha=$(git -C "$source_checkout" rev-parse --short HEAD)
-[[ ${dev_versions[0]} == "dev.main.$expected_count.$expected_sha" ]] ||
+[[ ${dev_versions[0]} == "dev.local.$expected_count.$expected_sha" ]] ||
   fail "dev pkgver carries the numeric commit count and source SHA" "${dev_versions[0]}"
-[[ $(vercmp dev.main.zzzz "${dev_versions[0]}") == "-1" ]] ||
+[[ $(vercmp dev.local.zzzz "${dev_versions[0]}") == "-1" ]] ||
   fail "a newer numeric dev version is not treated as a downgrade" "${dev_versions[0]}"
 pass "dev package versions follow commit order instead of SHA lexical order"
 
@@ -473,10 +476,21 @@ git -C "$guard_source" config user.email test@example.invalid
 printf 'fixture\n' >"$guard_source/README"
 git -C "$guard_source" add README
 git -C "$guard_source" commit -qm fixture
-git -C "$guard_source" remote add origin "$guard_remote"
-git -C "$guard_source" push -q origin local
-git -C "$guard_source" fetch -q origin
-git -C "$guard_source" branch --set-upstream-to=origin/local local
+git -C "$guard_source" remote add aattilio "$guard_remote"
+git -C "$guard_source" push -q aattilio local
+git -C "$guard_source" fetch -q aattilio
+git -C "$guard_source" switch -q -c private
+if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  fail "the local runtime installer accepts a different branch"
+fi
+git -C "$guard_source" switch -q local
+git -C "$guard_source" remote remove aattilio
+if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  fail "the local runtime installer accepts a checkout without a downstream remote"
+fi
+git -C "$guard_source" remote add aattilio "$guard_remote"
 printf 'private\n' >>"$guard_source/README"
 git -C "$guard_source" commit -qam private
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
@@ -485,7 +499,7 @@ if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
 fi
 grep -q "not at its published" "$dev_install/guard-out" ||
   fail "the local runtime installer explains the published-ref mismatch" "$(cat "$dev_install/guard-out")"
-git -C "$guard_source" reset -q --hard origin/local
+git -C "$guard_source" reset -q --hard aattilio/local
 printf 'dirty\n' >>"$guard_source/README"
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
   "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
@@ -493,5 +507,5 @@ if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
 fi
 grep -q "dirty checkout" "$dev_install/guard-out" ||
   fail "the local runtime installer explains the dirty checkout" "$(cat "$dev_install/guard-out")"
-pass "the local runtime installer refuses ahead and dirty downstream checkouts"
+pass "the local runtime installer refuses wrong-branch, missing-remote, ahead and dirty checkouts"
 

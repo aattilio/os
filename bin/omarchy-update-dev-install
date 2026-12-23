@@ -15,6 +15,36 @@ if ! git -C "$source_path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
+source_branch=$(git -C "$source_path" branch --show-current)
+if [[ $source_branch != "local" ]]; then
+  echo "Error: $source_path must be on the published downstream local branch." >&2
+  exit 1
+fi
+if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
+  echo "Error: refusing to build the local runtime from a dirty checkout: $source_path" >&2
+  exit 1
+fi
+
+downstream_remote=$(git -C "$source_path" remote -v |
+  awk '/fetch/ && $2 ~ /github\.com\/aattilio\/os\.git/ { print $1; exit }')
+if [[ -z $downstream_remote ]] && git -C "$source_path" remote | grep -qx aattilio; then
+  downstream_remote=aattilio
+fi
+if [[ -z $downstream_remote ]]; then
+  echo "Error: cannot find the downstream aattilio/os remote in $source_path." >&2
+  exit 1
+fi
+published_ref="refs/remotes/$downstream_remote/local"
+if ! GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$source_path" fetch --quiet "$downstream_remote" \
+  "+refs/heads/local:$published_ref"; then
+  echo "Error: cannot fetch the published downstream local branch." >&2
+  exit 1
+fi
+if [[ $(git -C "$source_path" rev-parse HEAD) != $(git -C "$source_path" rev-parse "$published_ref") ]]; then
+  echo "Error: $source_path is not at its published $downstream_remote/local; run omarchy update first." >&2
+  exit 1
+fi
+
 build_dir=$(mktemp -d -t omarchy-local-runtime.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
 
@@ -38,30 +68,11 @@ fi
 # (dev.local.<commit-count>.<sha> on the downstream local branch). The numeric
 # commit count makes pacman ordering follow fast-forward history; an SHA alone
 # is lexicographic and can make a newer commit look like a downgrade. pkgver
-# cannot hold '/', so branch slashes become dots. A dirty checkout is marked as
-# before.
-source_branch=$(git -C "$source_path" branch --show-current)
+# cannot hold '/', so branch slashes become dots.
 branch=${source_branch//\//.}
-
-if [[ $source_branch == "local" ]]; then
-  tracking_ref=$(git -C "$source_path" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-  if [[ $tracking_ref == */local ]]; then
-    if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
-      echo "Error: refusing to build the local runtime from a dirty checkout: $source_path" >&2
-      exit 1
-    fi
-    if [[ $(git -C "$source_path" rev-parse HEAD) != $(git -C "$source_path" rev-parse "$tracking_ref") ]]; then
-      echo "Error: $source_path is not at its published $tracking_ref; run omarchy update first." >&2
-      exit 1
-    fi
-  fi
-fi
 
 short_sha=$(git -C "$source_path" rev-parse --short HEAD)
 commit_count=$(git -C "$source_path" rev-list --count HEAD)
-if [[ -n $(git -C "$source_path" status --porcelain) ]]; then
-  short_sha+='.dirty'
-fi
 pkgver="dev.$branch.$commit_count.$short_sha"
 
 # omarchy-settings-dev owns /usr/share/omarchy/config and /etc/skel, so it must
