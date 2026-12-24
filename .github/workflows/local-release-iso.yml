@@ -8,6 +8,7 @@ on:
       - local
     paths:
       - .github/workflows/local-release-iso.yml
+      - .github/scripts/local-iso-patch-overlays.py
   schedule:
     - cron: "0 0 * * *"
       timezone: "Europe/Rome"
