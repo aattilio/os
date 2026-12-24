@@ -12,6 +12,8 @@ update_stay_awake_stopped=0
 sudo_keepalive_pid=""
 sudo_keepalive_dir=""
 local_runtime_update_installer=""
+local_update_record=""
+record_tmp=""
 wkd_sync_timer=archlinux-keyring-wkd-sync.timer
 wkd_sync_service=archlinux-keyring-wkd-sync.service
 wkd_sync_timer_paused=0
@@ -161,6 +163,7 @@ cleanup_update() {
     omarchy-update-stay-awake stop || status=1
   fi
   [[ -z $local_runtime_update_installer ]] || rm -f "$local_runtime_update_installer"
+  [[ -z $record_tmp ]] || rm -f -- "$record_tmp"
   exit "$status"
 }
 
@@ -203,6 +206,10 @@ omarchy-update-requires-free-space
 [[ ${1:-} != "-y" ]] || export OMARCHY_UPDATE_UNATTENDED=${OMARCHY_UPDATE_UNATTENDED:-1}
 
 if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm; then
+  if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
+    local_update_record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed"
+    rm -f -- "$local_update_record"
+  fi
   authorize_update
 
   # Before the snapshot: the cache is on the snapshotted subvolume, so pruning
@@ -337,6 +344,23 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
   fi
 
   if (( boot_verified )); then
+    if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]] && (( mise_updated && aur_updated && ! wkd_sync_timer_paused )); then
+      if ! completed_sha=$(git -C "$OMARCHY_SOURCE_PATH" rev-parse --verify HEAD) ||
+        ! completed_status=$(git -C "$OMARCHY_SOURCE_PATH" status --porcelain) ||
+        [[ $completed_sha != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" || -n $completed_status ]]; then
+        echo "Error: the source changed before the pinned update completed." >&2
+        exit 1
+      fi
+      mkdir -p -- "${local_update_record%/*}"
+      record_tmp=$(mktemp "${local_update_record}.XXXXXX")
+      if ! printf '%s\n' "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" >"$record_tmp" ||
+        ! mv -f -- "$record_tmp" "$local_update_record"; then
+        rm -f -- "$record_tmp"
+        echo "Error: cannot record the completed local update." >&2
+        exit 1
+      fi
+      record_tmp=""
+    fi
     "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only
   else
     echo -e "\e[31m\n$(omarchy-i18n update.bootUnverified "omarchy update")\e[0m" >&2

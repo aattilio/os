@@ -78,6 +78,7 @@ run_update() {
   : >"$test_tmp/steps"
   STEP_LOG="$test_tmp/steps" \
     FAILING_STEP="${FAILING_STEP:-}" \
+    XDG_STATE_HOME="$test_tmp/state" \
     OMARCHY_UPDATE_LOGGED=1 \
     OMARCHY_SOURCE_PATH="${OMARCHY_TEST_SOURCE_PATH:-}" \
     PATH="$stub_bin:$PATH" \
@@ -168,6 +169,26 @@ diff <(printf '%s\n' omarchy-update-lock omarchy-local-update-verify; expected_s
   <(steps_run) >"$test_tmp/order" ||
   fail "a matching pinned revision runs the complete update" "$(cat "$test_tmp/order")"
 pass "a matching pinned revision runs the complete update"
+
+record="$test_tmp/state/omarchy/local-update-completed"
+[[ $(cat "$record") == "$local_sha" ]] ||
+  fail "a completed pinned update records its revision"
+if OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" \
+  FAILING_STEP=omarchy-migrate run_update -y; then
+  fail "a failed migration cannot complete a pinned update"
+fi
+[[ ! -e $record ]] || fail "a failed pinned update retained an earlier completion record"
+OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" \
+  FAILING_STEP=omarchy-update-mise run_update -y ||
+  fail "the optional mise failure should retain existing update behavior"
+[[ ! -e $record ]] || fail "a pinned update with failed optional work recorded completion"
+OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" run_update -y ||
+  fail "a completed pinned update restores its record"
+if OMARCHY_TEST_SOURCE_PATH="$local_source" FAILING_STEP=omarchy-migrate run_update -y; then
+  fail "a failed ordinary local update reports success"
+fi
+[[ ! -e $record ]] || fail "an ordinary local update retained a stale completion record"
+pass "only a complete pinned update records its revision"
 
 OMARCHY_TEST_SOURCE_PATH="$local_source" run_update -y || fail "an update reinstalls the package-backed local runtime"
 diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
