@@ -350,7 +350,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
   if (( boot_verified )); then
     if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]] && (( mise_updated && aur_updated && ! wkd_sync_timer_paused )); then
       if ! completed_sha=$(git -C "$OMARCHY_SOURCE_PATH" rev-parse --verify HEAD) ||
-        ! completed_status=$(git -C "$OMARCHY_SOURCE_PATH" status --porcelain) ||
+        ! completed_status=$(git -C "$OMARCHY_SOURCE_PATH" status --porcelain --untracked-files=all --ignore-submodules=none) ||
         [[ $completed_sha != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" || -n $completed_status ]]; then
         echo "Error: the source changed before the pinned update completed." >&2
         exit 1

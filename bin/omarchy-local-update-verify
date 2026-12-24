@@ -30,7 +30,7 @@ for operation in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-app
     exit 1
   fi
 done
-if ! status=$(git -C "$checkout" status --porcelain); then
+if ! status=$(git -C "$checkout" status --porcelain --untracked-files=all --ignore-submodules=none); then
   echo "Error: cannot inspect the source checkout." >&2
   exit 1
 fi

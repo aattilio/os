@@ -168,14 +168,18 @@ enforce_local_policy() {
 sync_downstream_checkout() {
   local remote=$1
   local ref="refs/remotes/$remote/local"
-  local branch head published
+  local branch head published status
 
   branch=$(git -C "$checkout" branch --show-current)
   if [[ $branch != "local" ]]; then
     echo "Error: $checkout must be on the local branch, not $branch." >&2
     exit 1
   fi
-  if [[ -n $(git -C "$checkout" status --porcelain) ]]; then
+  if ! status=$(git -C "$checkout" status --porcelain --untracked-files=all --ignore-submodules=none); then
+    echo "Error: cannot inspect the source checkout: $checkout" >&2
+    exit 1
+  fi
+  if [[ -n $status ]]; then
     echo "Error: $checkout has uncommitted changes; commit or stash them before updating." >&2
     exit 1
   fi

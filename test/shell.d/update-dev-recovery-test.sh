@@ -196,6 +196,28 @@ if OMARCHY_SOURCE_PATH="$consumer" GIT_FIXTURE_REMOTE="$test_tmp/offline.git" \
 fi
 [[ ! -s $test_tmp/out ]] || fail "an offline update candidate prints no SHA"
 pass "update candidates require an accessible published tip and its successful CI"
+git -C "$consumer" config status.showUntrackedFiles no
+printf 'untracked input\n' >"$consumer/untracked-input"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a configured hidden untracked file cannot pass pinned preflight"
+fi
+grep -q 'uncommitted changes' "$test_tmp/err" ||
+  fail "hidden untracked files are reported as uncommitted changes" "$(cat "$test_tmp/err")"
+if run_update_dev "$consumer"; then
+  fail "a configured hidden untracked file cannot pass the downstream sync"
+fi
+grep -q 'uncommitted changes' "$test_tmp/err" ||
+  fail "the downstream sync reports hidden untracked files" "$(cat "$test_tmp/err")"
+if OMARCHY_SOURCE_PATH="$consumer" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a configured hidden untracked file cannot pass the runtime installer"
+fi
+grep -q 'dirty checkout' "$test_tmp/err" ||
+  fail "the runtime installer reports hidden untracked files" "$(cat "$test_tmp/err")"
+rm "$consumer/untracked-input"
+git -C "$consumer" config --unset status.showUntrackedFiles
+pass "downstream update guards reject untracked files despite Git status configuration"
 mkdir "$consumer/.git/rebase-merge"
 if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
   bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then
