@@ -40,12 +40,13 @@ if ! GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$source_path" fetch --quiet "$down
   echo "Error: cannot fetch the published downstream local branch." >&2
   exit 1
 fi
-if [[ $(git -C "$source_path" rev-parse HEAD) != $(git -C "$source_path" rev-parse "$published_ref") ]]; then
+source_sha=$(git -C "$source_path" rev-parse HEAD)
+if [[ $source_sha != $(git -C "$source_path" rev-parse "$published_ref") ]]; then
   echo "Error: $source_path is not at its published $downstream_remote/local; run omarchy update first." >&2
   exit 1
 fi
 if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
-  if [[ $(git -C "$source_path" rev-parse HEAD) != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" ]]; then
+  if [[ $source_sha != "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" ]]; then
     echo "Error: the source does not match the pinned update revision." >&2
     exit 1
   fi
@@ -55,9 +56,32 @@ fi
 build_dir=$(mktemp -d -t omarchy-local-runtime.XXXXXX)
 trap 'rm -rf "$build_dir"' EXIT
 
+# Archive from the pinned commit, not the mutable worktree. Use an isolated
+# Git directory so local and global attributes cannot change the archive.
+source_objects=$(git -C "$source_path" rev-parse --path-format=absolute --git-path objects)
+snapshot_git="$build_dir/snapshot.git"
+snapshot_dir="$build_dir/source"
+mkdir -p "$snapshot_dir"
+GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+  git init --quiet --bare --template= "$snapshot_git"
+export GIT_NO_REPLACE_OBJECTS=1
+GIT_ALTERNATE_OBJECT_DIRECTORIES="$source_objects" \
+  git --git-dir="$snapshot_git" ls-tree -r -z "$source_sha" >"$build_dir/source-tree"
+while IFS= read -r -d '' entry; do
+  mode=${entry%% *}
+  path=${entry#*$'\t'}
+  if [[ $mode == "160000" || ${path##*/} == ".gitattributes" ]]; then
+    echo "Error: runtime source snapshots do not support submodules or .gitattributes: $path" >&2
+    exit 1
+  fi
+done <"$build_dir/source-tree"
+GIT_ALTERNATE_OBJECT_DIRECTORIES="$source_objects" GIT_CONFIG_GLOBAL=/dev/null \
+  GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 \
+  git --git-dir="$snapshot_git" archive "$source_sha" | tar -xf - -C "$snapshot_dir"
+
 # Keep the recipe revision in the published source so rebuilding the same
 # runtime commit cannot silently pick up a different packaging branch tip.
-package_ref_file="$source_path/default/omarchy/local-packaging.ref"
+package_ref_file="$snapshot_dir/default/omarchy/local-packaging.ref"
 if ! read -r package_ref <"$package_ref_file" || [[ ! $package_ref =~ ^[0-9a-f]{40}$ ]]; then
   echo "Error: invalid local packaging revision in $package_ref_file" >&2
   exit 1
@@ -79,8 +103,8 @@ git -C "$package_dir" checkout --quiet --detach "$package_ref"
 # cannot hold '/', so branch slashes become dots.
 branch=${source_branch//\//.}
 
-short_sha=$(git -C "$source_path" rev-parse --short HEAD)
-commit_count=$(git -C "$source_path" rev-list --count HEAD)
+short_sha=$(git -C "$source_path" rev-parse --short "$source_sha")
+commit_count=$(git -C "$source_path" rev-list --count "$source_sha")
 pkgver="dev.$branch.$commit_count.$short_sha"
 
 # omarchy-settings-dev owns /usr/share/omarchy/config and /etc/skel, so it must
@@ -97,7 +121,7 @@ for pkg in omarchy-settings-dev omarchy-dev; do
 
   (
     cd "$recipe_dir"
-    OMARCHY_SRC="$source_path" makepkg --nodeps --noconfirm --cleanbuild
+    OMARCHY_SRC="$snapshot_dir" makepkg --nodeps --noconfirm --cleanbuild
   )
 
   built_package=$(find "$recipe_dir" -maxdepth 1 -type f \
@@ -109,6 +133,28 @@ for pkg in omarchy-settings-dev omarchy-dev; do
 
   built_packages+=("$built_package")
 done
+
+if ! GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$source_path" fetch --quiet "$downstream_remote" \
+  "+refs/heads/local:$published_ref"; then
+  echo "Error: cannot recheck the published downstream local branch." >&2
+  exit 1
+fi
+if [[ $(git -C "$source_path" rev-parse "$published_ref") != "$source_sha" ]]; then
+  echo "Error: published local advanced during the runtime build; retry the update." >&2
+  exit 1
+fi
+if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
+  "$source_path/bin/omarchy-local-ci-passed" "$source_sha"
+fi
+if ! source_status=$(git -C "$source_path" status --porcelain --untracked-files=all --ignore-submodules=none); then
+  echo "Error: cannot inspect the local source checkout: $source_path" >&2
+  exit 1
+fi
+if [[ -n $source_status || $(git -C "$source_path" branch --show-current) != "local" ||
+  $(git -C "$source_path" rev-parse HEAD) != "$source_sha" ]]; then
+  echo "Error: local source changed during the runtime build; refusing installation." >&2
+  exit 1
+fi
 
 # The release packages depend on each other at an exact version, and each
 # -dev package conflicts with its release counterpart. Replacing them one at

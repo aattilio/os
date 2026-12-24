@@ -473,6 +473,7 @@ pkexec_log="$dev_install/pkexec.log"
 mkdir -p "$package_checkout" "$dev_bin" "$source_checkout"
 git -C "$source_checkout" init -q --initial-branch=local
 printf 'fixture\n' >"$source_checkout/README"
+printf 'ignored-local\n' >"$source_checkout/.gitignore"
 git -C "$source_checkout" config user.name test
 git -C "$source_checkout" config user.email test@example.invalid
 git -C "$package_checkout" init -q --initial-branch=main
@@ -503,9 +504,21 @@ git -C "$source_checkout" push -q aattilio local
 git -C "$source_checkout" remote set-url aattilio ssh://git@github.com/aattilio/os.git
 git -C "$source_checkout" config core.sshCommand "$ROOT/test/shell.d/fixtures/git-canonical-ssh"
 export GIT_SSH_VARIANT=simple GIT_FIXTURE_REMOTE="$dev_install/published.git"
+printf 'not part of the published revision\n' >"$source_checkout/ignored-local"
+printf 'README export-ignore\n' >"$source_checkout/.git/info/attributes"
 
 cat >"$dev_bin/makepkg" <<'STUB'
 #!/bin/bash
+if [[ ! -f $OMARCHY_SRC/README || -e $OMARCHY_SRC/ignored-local ]]; then
+  echo "The package source is not an isolated published snapshot." >&2
+  exit 1
+fi
+if [[ -n ${MAKEPKG_MUTATE_SOURCE:-} ]]; then
+  printf 'concurrent modification\n' >>"$MAKEPKG_MUTATE_SOURCE/README"
+fi
+if [[ -n ${MAKEPKG_PUBLISH_TIP:-} ]]; then
+  git -C "$MAKEPKG_PUBLISH_TIP" push -q "$GIT_FIXTURE_REMOTE" HEAD:refs/heads/local
+fi
 grep '^pkgver=' "$PWD/PKGBUILD" >>"$MAKEPKG_LOG"
 touch "${PWD##*/}-fixture.pkg.tar.zst"
 STUB
@@ -529,7 +542,7 @@ PKEXEC_LOG="$pkexec_log" \
   OMARCHY_SOURCE_PATH="$source_checkout" \
   PATH="$dev_bin:$PATH" \
   "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
-  fail "the local runtime installer builds both dev packages"
+  fail "the local runtime installer builds both dev packages" "$(cat "$dev_install/out")"
 [[ $(wc -l <"$pkexec_log") == 1 ]] || fail "the local runtime installer uses one transaction for both dev packages"
 IFS= read -r command <"$pkexec_log"
 [[ $command == "/usr/bin/pacman -U --noconfirm --ask 4 "* ]] ||
@@ -560,6 +573,39 @@ expected_sha=$(git -C "$source_checkout" rev-parse --short HEAD)
 [[ $(vercmp dev.local.zzzz "${dev_versions[0]}") == "-1" ]] ||
   fail "a newer numeric dev version is not treated as a downgrade" "${dev_versions[0]}"
 pass "dev package versions follow commit order instead of SHA lexical order"
+
+if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
+  MAKEPKG_MUTATE_SOURCE="$source_checkout" \
+  GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/concurrent-out" 2>&1; then
+  fail "a source change during the build must stop installation"
+fi
+grep -q "local source changed during the runtime build" "$dev_install/concurrent-out" ||
+  fail "the installer explains a concurrent source change" "$(cat "$dev_install/concurrent-out")"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "a source change never reaches pkexec"
+printf 'fixture\n' >"$source_checkout/README"
+pass "a concurrent source change prevents installation"
+
+tip_checkout="$dev_install/new-tip"
+git clone -q "$dev_install/published.git" "$tip_checkout"
+git -C "$tip_checkout" config user.name test
+git -C "$tip_checkout" config user.email test@example.invalid
+printf 'new tip\n' >"$tip_checkout/new-tip"
+git -C "$tip_checkout" add new-tip
+git -C "$tip_checkout" commit -qm "advance published tip"
+if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
+  MAKEPKG_PUBLISH_TIP="$tip_checkout" \
+  GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/new-tip-out" 2>&1; then
+  fail "a published tip change during the build must stop installation"
+fi
+grep -q "published local advanced during the runtime build" "$dev_install/new-tip-out" ||
+  fail "the installer explains a changed published tip" "$(cat "$dev_install/new-tip-out")"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "a changed published tip never reaches pkexec"
+git -C "$source_checkout" merge -q --ff-only aattilio/local
+pass "a changed published tip prevents installation"
 
 for invalid_ref in "not-a-commit" "0000000000000000000000000000000000000000"; do
   printf '%s\n' "$invalid_ref" >"$source_checkout/default/omarchy/local-packaging.ref"
