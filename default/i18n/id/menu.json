@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Berkaca"
   },
-  "appearance.dock.background.auto": {
-    "label": "Otomatis"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Bening"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Berkaca"
-  },
-  "appearance.dock.position.top": {
-    "label": "Atas"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Bawah"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kiri"
-  },
-  "appearance.dock.position.right": {
-    "label": "Kanan"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Tampilkan"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Sembunyikan di Aplikasi"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Sembunyikan"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Nonaktifkan"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

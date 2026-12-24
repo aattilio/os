@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Sticlos"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automat"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Transparent"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Sticlos"
-  },
-  "appearance.dock.position.top": {
-    "label": "Sus"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Jos"
-  },
-  "appearance.dock.position.left": {
-    "label": "Stânga"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dreapta"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Afișează"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ascunde la aplicație"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ascunde"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Dezactivează"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disc"
   },

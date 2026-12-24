@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stiklinis"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automatinis"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Skaidrus"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Stiklinis"
-  },
-  "appearance.dock.position.top": {
-    "label": "Viršus"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Apačia"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kairė"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dešinė"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Rodyti"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Slėpti programoje"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Slėpti"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Išjungti"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Diskas"
   },

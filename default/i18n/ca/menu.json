@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Vitri"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automàtic"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Sense fons"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Vitri"
-  },
-  "appearance.dock.position.top": {
-    "label": "Superior"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Inferior"
-  },
-  "appearance.dock.position.left": {
-    "label": "Esquerra"
-  },
-  "appearance.dock.position.right": {
-    "label": "Dreta"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Mostra"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Amaga amb l'app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Amaga"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Desactiva"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disc"
   },

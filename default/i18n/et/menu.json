@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Klaasjas"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automaatne"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Läbipaistev"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Klaasjas"
-  },
-  "appearance.dock.position.top": {
-    "label": "Üleval"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "All"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vasakul"
-  },
-  "appearance.dock.position.right": {
-    "label": "Paremal"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Näita"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Peida rakenduse korral"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Peida"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Keela"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Ketas"
   },

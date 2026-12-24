@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "זכוכיתי"
   },
-  "appearance.dock.background.auto": {
-    "label": "אוטומטי"
-  },
-  "appearance.dock.background.clear": {
-    "label": "שקוף"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "זכוכיתי"
-  },
-  "appearance.dock.position.top": {
-    "label": "למעלה"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "למטה"
-  },
-  "appearance.dock.position.left": {
-    "label": "שמאל"
-  },
-  "appearance.dock.position.right": {
-    "label": "ימין"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "הצג"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "הסתר באפליקציה"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "הסתר"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "השבת"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "דיסק"
   },

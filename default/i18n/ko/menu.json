@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "유리 질감"
   },
-  "appearance.dock.background.auto": {
-    "label": "자동"
-  },
-  "appearance.dock.background.clear": {
-    "label": "투명"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "유리 질감"
-  },
-  "appearance.dock.position.top": {
-    "label": "상단"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "하단"
-  },
-  "appearance.dock.position.left": {
-    "label": "왼쪽"
-  },
-  "appearance.dock.position.right": {
-    "label": "오른쪽"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "표시"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "앱에서 숨기기"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "숨기기"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "비활성화"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "디스크"
   },

@@ -1600,39 +1600,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "কাচের মতো"
   },
-  "appearance.dock.background.auto": {
-    "label": "স্বয়ংক্রিয়"
-  },
-  "appearance.dock.background.clear": {
-    "label": "স্বচ্ছ"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "কাচের মতো"
-  },
-  "appearance.dock.position.top": {
-    "label": "উপরে"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "নিচে"
-  },
-  "appearance.dock.position.left": {
-    "label": "বামে"
-  },
-  "appearance.dock.position.right": {
-    "label": "ডানে"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "দেখান"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "অ্যাপে লুকান"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "লুকান"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "বন্ধ করুন"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "ডিস্ক"
   },

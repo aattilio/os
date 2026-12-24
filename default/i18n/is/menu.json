@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glerkennt"
   },
-  "appearance.dock.background.auto": {
-    "label": "Sjálfvirkt"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Gegnsætt"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glerkennt"
-  },
-  "appearance.dock.position.top": {
-    "label": "Efst"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Neðst"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vinstri"
-  },
-  "appearance.dock.position.right": {
-    "label": "Hægri"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Sýna"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Fela í forriti"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Fela"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Óvirkja"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Diskur"
   },

@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Γυάλινο"
   },
-  "appearance.dock.background.auto": {
-    "label": "Αυτόματο"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Διαφανές"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Γυάλινο"
-  },
-  "appearance.dock.position.top": {
-    "label": "Επάνω"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Κάτω"
-  },
-  "appearance.dock.position.left": {
-    "label": "Αριστερά"
-  },
-  "appearance.dock.position.right": {
-    "label": "Δεξιά"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Εμφάνιση"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Απόκρυψη σε εφαρμογή"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Απόκρυψη"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Απενεργοποίηση"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Δίσκος"
   },

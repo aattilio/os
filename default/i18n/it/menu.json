@@ -1591,39 +1591,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Vetro"
   },
-  "appearance.dock.background.auto": {
-    "label": "Auto"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Trasparente"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Vetro"
-  },
-  "appearance.dock.position.top": {
-    "label": "In alto"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "In basso"
-  },
-  "appearance.dock.position.left": {
-    "label": "A sinistra"
-  },
-  "appearance.dock.position.right": {
-    "label": "A destra"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Mostra"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Nascondi con app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Nascondi"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Disattiva"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disco"
   },

@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "கண்ணாடி"
   },
-  "appearance.dock.background.auto": {
-    "label": "தானியங்கு"
-  },
-  "appearance.dock.background.clear": {
-    "label": "தெளிவான"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "கண்ணாடி"
-  },
-  "appearance.dock.position.top": {
-    "label": "மேல்"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "கீழ்"
-  },
-  "appearance.dock.position.left": {
-    "label": "இடது"
-  },
-  "appearance.dock.position.right": {
-    "label": "வலது"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "காட்டு"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "பயன்பாட்டில் மறை"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "மறை"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "முடக்கு"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "வட்டு"
   },

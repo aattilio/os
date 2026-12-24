@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Ya kioo"
   },
-  "appearance.dock.background.auto": {
-    "label": "Otomatiki"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Uwazi kabisa"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Ya kioo"
-  },
-  "appearance.dock.position.top": {
-    "label": "Juu"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Chini"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kushoto"
-  },
-  "appearance.dock.position.right": {
-    "label": "Kulia"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Onyesha"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ficha kwenye programu"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ficha"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Zima"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Diski"
   },

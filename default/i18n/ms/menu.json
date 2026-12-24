@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Berkaca"
   },
-  "appearance.dock.background.auto": {
-    "label": "Auto"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Jernih"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Berkaca"
-  },
-  "appearance.dock.position.top": {
-    "label": "Atas"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Bawah"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kiri"
-  },
-  "appearance.dock.position.right": {
-    "label": "Kanan"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Papar"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Sembunyi pada Apl"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Sembunyi"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Nyahdayakan"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Cakera"
   },

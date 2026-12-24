@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Kính mờ"
   },
-  "appearance.dock.background.auto": {
-    "label": "Tự động"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Trong suốt"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Kính mờ"
-  },
-  "appearance.dock.position.top": {
-    "label": "Trên"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dưới"
-  },
-  "appearance.dock.position.left": {
-    "label": "Trái"
-  },
-  "appearance.dock.position.right": {
-    "label": "Phải"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Hiện"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ẩn khi có ứng dụng"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ẩn"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Tắt"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Ổ đĩa"
   },

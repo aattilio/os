@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Sklené"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automatické"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Priehľadné"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Sklené"
-  },
-  "appearance.dock.position.top": {
-    "label": "Hore"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Dole"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vľavo"
-  },
-  "appearance.dock.position.right": {
-    "label": "Vpravo"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Zobraziť"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Skryť pri aplikácii"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Skryť"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Vypnúť"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

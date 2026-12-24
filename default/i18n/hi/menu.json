@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "काँच जैसा"
   },
-  "appearance.dock.background.auto": {
-    "label": "स्वतः"
-  },
-  "appearance.dock.background.clear": {
-    "label": "साफ़"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "काँच जैसा"
-  },
-  "appearance.dock.position.top": {
-    "label": "ऊपर"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "नीचे"
-  },
-  "appearance.dock.position.left": {
-    "label": "बाएँ"
-  },
-  "appearance.dock.position.right": {
-    "label": "दाएँ"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "दिखाएँ"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "ऐप पर छिपाएँ"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "छिपाएँ"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "अक्षम करें"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "डिस्क"
   },

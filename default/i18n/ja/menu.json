@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "ガラス風"
   },
-  "appearance.dock.background.auto": {
-    "label": "自動"
-  },
-  "appearance.dock.background.clear": {
-    "label": "クリア"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "ガラス風"
-  },
-  "appearance.dock.position.top": {
-    "label": "上"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "下"
-  },
-  "appearance.dock.position.left": {
-    "label": "左"
-  },
-  "appearance.dock.position.right": {
-    "label": "右"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "表示"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "アプリで非表示"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "非表示"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "無効化"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "ディスク"
   },

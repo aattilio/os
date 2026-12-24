@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "شیشه‌ای"
   },
-  "appearance.dock.background.auto": {
-    "label": "خودکار"
-  },
-  "appearance.dock.background.clear": {
-    "label": "شفاف"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "شیشه‌ای"
-  },
-  "appearance.dock.position.top": {
-    "label": "بالا"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "پایین"
-  },
-  "appearance.dock.position.left": {
-    "label": "چپ"
-  },
-  "appearance.dock.position.right": {
-    "label": "راست"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "نمایش"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "پنهان با برنامه"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "پنهان"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "غیرفعال"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "دیسک"
   },

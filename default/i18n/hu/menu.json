@@ -1600,39 +1600,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Üveges"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automatikus"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Átlátszó"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Üveges"
-  },
-  "appearance.dock.position.top": {
-    "label": "Fent"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Lent"
-  },
-  "appearance.dock.position.left": {
-    "label": "Bal"
-  },
-  "appearance.dock.position.right": {
-    "label": "Jobb"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Megjelenítés"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Elrejtés alkalmazásnál"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Elrejtés"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Letiltás"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Lemez"
   },

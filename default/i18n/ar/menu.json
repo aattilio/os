@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "زجاجي"
   },
-  "appearance.dock.background.auto": {
-    "label": "تلقائي"
-  },
-  "appearance.dock.background.clear": {
-    "label": "شفاف"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "زجاجي"
-  },
-  "appearance.dock.position.top": {
-    "label": "أعلى"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "أسفل"
-  },
-  "appearance.dock.position.left": {
-    "label": "يسار"
-  },
-  "appearance.dock.position.right": {
-    "label": "يمين"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "إظهار"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "إخفاء عند التطبيق"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "إخفاء"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "تعطيل"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "القرص"
   },

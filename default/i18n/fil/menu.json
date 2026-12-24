@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Mala-salamin"
   },
-  "appearance.dock.background.auto": {
-    "label": "Awtomatiko"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Malinaw"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Mala-salamin"
-  },
-  "appearance.dock.position.top": {
-    "label": "Itaas"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Ibaba"
-  },
-  "appearance.dock.position.left": {
-    "label": "Kaliwa"
-  },
-  "appearance.dock.position.right": {
-    "label": "Kanan"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Ipakita"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Itago sa App"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Itago"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Huwag Paganahin"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

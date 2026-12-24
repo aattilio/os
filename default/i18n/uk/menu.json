@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Скляний"
   },
-  "appearance.dock.background.auto": {
-    "label": "Авто"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Прозорий"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Скляний"
-  },
-  "appearance.dock.position.top": {
-    "label": "Зверху"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Знизу"
-  },
-  "appearance.dock.position.left": {
-    "label": "Ліворуч"
-  },
-  "appearance.dock.position.right": {
-    "label": "Праворуч"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Показувати"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ховати в додатку"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Ховати"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Вимкнути"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Диск"
   },

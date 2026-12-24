@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Gloineach"
   },
-  "appearance.dock.background.auto": {
-    "label": "Uathoibríoch"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Glan"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Gloineach"
-  },
-  "appearance.dock.position.top": {
-    "label": "Barr"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Bun"
-  },
-  "appearance.dock.position.left": {
-    "label": "Clé"
-  },
-  "appearance.dock.position.right": {
-    "label": "Deas"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Taispeáin"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Folaigh ar Aip"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Folaigh"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Díchumasaigh"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Diosca"
   },

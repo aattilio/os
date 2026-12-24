@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stiklains"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automātiski"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Caurspīdīgs"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Stiklains"
-  },
-  "appearance.dock.position.top": {
-    "label": "Augša"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Apakša"
-  },
-  "appearance.dock.position.left": {
-    "label": "Pa kreisi"
-  },
-  "appearance.dock.position.right": {
-    "label": "Pa labi"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Rādīt"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Slēpt lietotnē"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Slēpt"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Atspējot"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disks"
   },

@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glazig"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automatisch"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Doorzichtig"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glazig"
-  },
-  "appearance.dock.position.top": {
-    "label": "Boven"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Onder"
-  },
-  "appearance.dock.position.left": {
-    "label": "Links"
-  },
-  "appearance.dock.position.right": {
-    "label": "Rechts"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Tonen"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Verbergen bij app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Verbergen"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Uitschakelen"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Schijf"
   },

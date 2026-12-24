@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Stekleno"
   },
-  "appearance.dock.background.auto": {
-    "label": "Samodejno"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Prozorno"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Stekleno"
-  },
-  "appearance.dock.position.top": {
-    "label": "Zgoraj"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Spodaj"
-  },
-  "appearance.dock.position.left": {
-    "label": "Levo"
-  },
-  "appearance.dock.position.right": {
-    "label": "Desno"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Pokaži"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Skrij ob aplikaciji"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Skrij"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Onemogoči"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Cam Gibi"
   },
-  "appearance.dock.background.auto": {
-    "label": "Otomatik"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Saydam"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Cam Gibi"
-  },
-  "appearance.dock.position.top": {
-    "label": "Üst"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Alt"
-  },
-  "appearance.dock.position.left": {
-    "label": "Sol"
-  },
-  "appearance.dock.position.right": {
-    "label": "Sağ"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Göster"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Uygulamada Gizle"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Gizle"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Devre Dışı"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "毛玻璃"
   },
-  "appearance.dock.background.auto": {
-    "label": "自動"
-  },
-  "appearance.dock.background.clear": {
-    "label": "透明"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "毛玻璃"
-  },
-  "appearance.dock.position.top": {
-    "label": "上方"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "下方"
-  },
-  "appearance.dock.position.left": {
-    "label": "左側"
-  },
-  "appearance.dock.position.right": {
-    "label": "右側"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "顯示"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "App 開啟時隱藏"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "隱藏"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "停用"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "磁碟"
   },

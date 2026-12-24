@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "แบบกระจก"
   },
-  "appearance.dock.background.auto": {
-    "label": "อัตโนมัติ"
-  },
-  "appearance.dock.background.clear": {
-    "label": "ใส"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "แบบกระจก"
-  },
-  "appearance.dock.position.top": {
-    "label": "บน"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "ล่าง"
-  },
-  "appearance.dock.position.left": {
-    "label": "ซ้าย"
-  },
-  "appearance.dock.position.right": {
-    "label": "ขวา"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "แสดง"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "ซ่อนเมื่อใช้แอป"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "ซ่อน"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "ปิดใช้งาน"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "ดิสก์"
   },

@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "වීදුරුමය"
   },
-  "appearance.dock.background.auto": {
-    "label": "ස්වයංක්‍රීය"
-  },
-  "appearance.dock.background.clear": {
-    "label": "පැහැදිලි"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "වීදුරුමය"
-  },
-  "appearance.dock.position.top": {
-    "label": "ඉහළ"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "පහළ"
-  },
-  "appearance.dock.position.left": {
-    "label": "වම"
-  },
-  "appearance.dock.position.right": {
-    "label": "දකුණ"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "පෙන්වන්න"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "යෙදුමේදී සඟවන්න"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "සඟවන්න"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "අක්‍රිය කරන්න"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "තැටිය"
   },

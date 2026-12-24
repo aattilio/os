@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Shishasimon"
   },
-  "appearance.dock.background.auto": {
-    "label": "Avto"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Tiniq"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Shishasimon"
-  },
-  "appearance.dock.position.top": {
-    "label": "Yuqori"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Pastki"
-  },
-  "appearance.dock.position.left": {
-    "label": "Chap"
-  },
-  "appearance.dock.position.right": {
-    "label": "Oʻng"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Koʻrsat"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Ilovada yashir"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Yashir"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Oʻchir"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

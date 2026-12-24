@@ -1588,39 +1588,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Glasig"
   },
-  "appearance.dock.background.auto": {
-    "label": "Auto"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Genomskinlig"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Glasig"
-  },
-  "appearance.dock.position.top": {
-    "label": "Överst"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Nederst"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vänster"
-  },
-  "appearance.dock.position.right": {
-    "label": "Höger"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Visa"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Dölj vid app"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Dölj"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Inaktivera"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },

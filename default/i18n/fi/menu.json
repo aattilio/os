@@ -1546,39 +1546,6 @@
   "appearance.windows.transparency.glassy": {
     "label": "Lasimainen"
   },
-  "appearance.dock.background.auto": {
-    "label": "Automaattinen"
-  },
-  "appearance.dock.background.clear": {
-    "label": "Läpinäkyvä"
-  },
-  "appearance.dock.background.glassy": {
-    "label": "Lasimainen"
-  },
-  "appearance.dock.position.top": {
-    "label": "Yläreuna"
-  },
-  "appearance.dock.position.bottom": {
-    "label": "Alareuna"
-  },
-  "appearance.dock.position.left": {
-    "label": "Vasen"
-  },
-  "appearance.dock.position.right": {
-    "label": "Oikea"
-  },
-  "appearance.dock.visibility.always": {
-    "label": "Näytä"
-  },
-  "appearance.dock.visibility.first-app": {
-    "label": "Piilota sovelluksessa"
-  },
-  "appearance.dock.visibility.hidden": {
-    "label": "Piilota"
-  },
-  "appearance.dock.visibility.off": {
-    "label": "Poista käytöstä"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Levy"
   },
