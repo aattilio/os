@@ -172,6 +172,30 @@ fi
 OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
   bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err" ||
   fail "a clean checkout behind the tested published revision passes preflight" "$(cat "$test_tmp/err")"
+OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-candidate" >"$test_tmp/out" 2>"$test_tmp/err" ||
+  fail "a tested published tip is an update candidate" "$(cat "$test_tmp/err")"
+[[ $(cat "$test_tmp/out") == "$published_sha" ]] ||
+  fail "the update candidate is the published full SHA" "$(cat "$test_tmp/out")"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-candidate" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "an untested published tip cannot be an update candidate"
+fi
+[[ ! -s $test_tmp/out ]] || fail "a rejected update candidate prints no SHA"
+printf 'uncommitted edit\n' >"$consumer/widget.qml"
+if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-candidate" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "a dirty checkout cannot produce an update candidate"
+fi
+[[ ! -s $test_tmp/out ]] || fail "a dirty checkout prints no candidate SHA"
+printf 'published widget\n' >"$consumer/widget.qml"
+if OMARCHY_SOURCE_PATH="$consumer" GIT_FIXTURE_REMOTE="$test_tmp/offline.git" \
+  TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$ROOT/bin/omarchy-local-update-candidate" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  fail "an offline remote cannot produce an update candidate"
+fi
+[[ ! -s $test_tmp/out ]] || fail "an offline update candidate prints no SHA"
+pass "update candidates require an accessible published tip and its successful CI"
 mkdir "$consumer/.git/rebase-merge"
 if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$published_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
   bash "$ROOT/bin/omarchy-local-update-verify" "$published_sha" >"$test_tmp/out" 2>"$test_tmp/err"; then

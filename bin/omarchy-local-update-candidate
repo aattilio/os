@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omarchy:summary=Find the current tested downstream update revision
+# omarchy:hidden=true
+
+set -euo pipefail
+
+if (( $# != 0 )) || [[ -z ${OMARCHY_SOURCE_PATH:-} ]]; then
+  echo "Usage: omarchy-local-update-candidate (requires OMARCHY_SOURCE_PATH)" >&2
+  exit 2
+fi
+
+remote=$(omarchy-local-source-remote "$OMARCHY_SOURCE_PATH" || true)
+if [[ -z $remote ]]; then
+  echo "Error: cannot find the downstream aattilio/os remote." >&2
+  exit 1
+fi
+if ! result=$(GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$OMARCHY_SOURCE_PATH" \
+  ls-remote --exit-code --heads "$remote" refs/heads/local); then
+  echo "Error: cannot read the published local branch." >&2
+  exit 1
+fi
+IFS=$'\t' read -r sha ref extra <<<"$result"
+if [[ $result == *$'\n'* || ! $sha =~ ^[0-9a-f]{40}$ || $ref != "refs/heads/local" || -n ${extra:-} ]]; then
+  echo "Error: invalid published local branch response." >&2
+  exit 1
+fi
+
+omarchy-local-update-verify "$sha"
+printf '%s\n' "$sha"
