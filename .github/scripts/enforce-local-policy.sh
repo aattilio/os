@@ -26,6 +26,7 @@ from pathlib import Path, PurePosixPath
 import glob
 import json
 import re
+import runpy
 import shutil
 import sys
 
@@ -102,6 +103,15 @@ for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
         catalog.write_text(
             json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+
+# A local-wins menu merge and an upstream catalog merge can select different
+# labels. Refresh the English source from the merged menu before publishing.
+english_menu = root / "default/i18n/en/menu.json"
+if menu.exists() and english_menu.exists():
+    i18n = runpy.run_path(str(root / "scripts/i18n-sync.py"))
+    expected, current = i18n["menu_catalog_stale"](root)
+    if expected != current:
+        i18n["write_json"](english_menu, expected, sort_keys=False)
 
 # 2. Keep every locally removed package out of every platform package list.
 blocked = set(entries("removed-packages"))

@@ -11,7 +11,9 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/default/hypr/toggles" "$repo/default/uwsm/env.d" "$repo/install" \
   "$repo/default/nautilus-python/extensions" "$repo/default/themed" \
   "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
-  "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/.github/local-policy"
+  "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/default/i18n/en" \
+  "$repo/scripts" "$repo/.github/local-policy"
+cp "$ROOT/scripts/i18n-sync.py" "$repo/scripts/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
@@ -40,6 +42,7 @@ printf 'export OMARCHY_WORKSPACE_LAYOUTS="${OMARCHY_WORKSPACE_LAYOUTS:-dwindle,s
 printf 'git\ngnome-keyring\npapers\nomasecrets\nomarchy-hyprland-titlebars\nqtengine\nnew-upstream-app\n' >"$repo/install/omarchy-base.packages"
 printf 'qtengine\nnew-upstream-arm-app\n' >"$repo/install/omarchy-aarch64.packages"
 printf '{\n  "update.channel": {"label":"Channel"},\n  "update.channel.stable": {"label":"Stable","when":"true"}\n}\n' >"$repo/default/omarchy/omarchy-menu.jsonc"
+printf '{"root":{"label":"Go"},"update.channel":{"label":"Old label"}}\n' >"$repo/default/i18n/en/menu.json"
 
 extra_policy="$scratch/extra-policy"
 mkdir -p "$extra_policy"
@@ -54,6 +57,8 @@ node - "$repo/default/omarchy/omarchy-menu.jsonc" <<'JS' || fail "sync hides ups
 const menu = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"))
 if (menu["update.channel"].when !== "false" || menu["update.channel.stable"].when !== "false") process.exit(1)
 JS
+jq -e '."update.channel".label == "Channel" and ."update.channel.stable".label == "Stable"' "$repo/default/i18n/en/menu.json" >/dev/null ||
+  fail "sync regenerates English labels from the merged menu"
 [[ ! -e $repo/shell/plugins/dock ]] || fail "dock plugin should be removed"
 [[ ! -e $repo/bin/omarchy-dock ]] || fail "omarchy-dock should be removed"
 [[ ! -e $repo/bin/omarchy-refresh-dock ]] || fail "omarchy-refresh-dock should be removed"
