@@ -283,6 +283,68 @@ for package in omarchy omarchy-dev; do
 done
 pass "the local ISO package overlay accepts already-adapted package recipes"
 
+# The local ISO overlay must install the target architecture's versioned
+# build dependencies from the same repository configuration as the ISO.
+overlay="$work/iso-overlay"
+mkdir -p "$overlay/builder"
+cat >"$overlay/builder/build-iso.sh" <<'ISO'
+offline_mirror_dir=/offline
+online_pacman_conf=/channel.conf
+local_package_name=omarchy
+case "$local_package_name" in
+    omarchy) : ;;
+    *) echo "ERROR: OMARCHY_LOCAL_PACKAGES names $local_package_name, which this build does not install" >&2; exit 1 ;;
+esac
+bash /builder/build-omarchy-packages.sh "$offline_mirror_dir"
+ISO
+cat >"$overlay/builder/build-omarchy-packages.sh" <<'ISO'
+offline_mirror_dir="$1"
+if [[ -z $offline_mirror_dir ]]; then
+  echo "Usage: build-omarchy-packages.sh <offline-mirror-dir>" >&2
+  exit 1
+fi
+
+if [[ ! -d /omarchy-source ]]; then
+  exit 1
+fi
+pacman -Sy --noconfirm
+for pkg in example; do
+  cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"
+  chown -R builder:builder "$pkg_work"
+done
+ISO
+python3 "$ROOT/.github/scripts/local-iso-patch-overlays.py" "$overlay"
+python3 "$ROOT/.github/scripts/local-iso-patch-overlays.py" "$overlay"
+bash -n "$overlay/builder/build-iso.sh"
+bash -n "$overlay/builder/build-omarchy-packages.sh"
+(
+  bash() { printf '%s\n' "$@" >"$work/iso-builder-args"; }
+  source "$overlay/builder/build-iso.sh"
+)
+[[ $(cat "$work/iso-builder-args") == $'/builder/build-omarchy-packages.sh\n/offline\n/channel.conf' ]] ||
+  fail "the ISO forwards its selected repository configuration"
+eval "$(sed -n '/^install_build_dependencies() {$/,/^}$/p' "$overlay/builder/build-omarchy-packages.sh")"
+su() {
+  if [[ ${SRCINFO_FAIL:-0} == 1 ]]; then return 1; fi
+  printf '%s\n' 'depends = common>=2' 'makedepends_x86_64 = native<5' \
+    'depends_aarch64 = arm>=3' 'checkdepends = check'
+}
+pacman() { printf '%s\n' "$@" >"$work/pacman-args"; }
+online_pacman_conf=/channel.conf
+OMARCHY_ARCH=aarch64 install_build_dependencies /pkg
+[[ $(cat "$work/pacman-args") == $'--config\n/channel.conf\n-S\n--needed\n--noconfirm\narm>=3\ncheck\ncommon>=2' ]] ||
+  fail "ISO dependencies preserve version constraints and target architecture"
+OMARCHY_ARCH=x86_64 install_build_dependencies /pkg
+[[ $(cat "$work/pacman-args") == $'--config\n/channel.conf\n-S\n--needed\n--noconfirm\ncheck\ncommon>=2\nnative<5' ]] ||
+  fail "ISO dependencies select x86_64 rather than aarch64"
+rm "$work/pacman-args"
+if SRCINFO_FAIL=1 install_build_dependencies /pkg 2>"$work/srcinfo-error"; then
+  fail "the ISO rejects unreadable package metadata"
+fi
+[[ ! -e $work/pacman-args ]] || fail "the ISO does not install dependencies after metadata failure"
+unset -f su pacman
+pass "the ISO overlay uses the selected repositories and versioned architecture dependencies"
+
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.
 reinstall_on() {
