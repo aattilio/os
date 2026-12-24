@@ -133,6 +133,7 @@ for (const key of collectKeys(path.join(root, 'default'), ['.py'], cliKeyPattern
 const voicePhrasePattern = /\bvoice_phrase\([^,\n]+,\s*"(voice\.[a-zA-Z0-9]+)"/g
 for (const key of collectKeys(path.join(root, 'default', 'voice'), ['.py'], voicePhrasePattern)) cliKeys.add(key)
 for (const key of collectKeys(path.join(root, 'etc'), ['.jsonc'], cliKeyPattern)) cliKeys.add(key)
+for (const key of collectKeys(path.join(root, 'bin'), ['omarchy-install-progress'], /\btr\("(install\.[a-zA-Z]+)"/g)) cliKeys.add(key)
 const formKeyPattern = /omarchy_form_text ([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+)/g
 for (const key of collectKeys(path.join(root, 'install/provisioning'), ['setup-form.sh', 'oem.sh'], formKeyPattern)) cliKeys.add(key)
 for (const key of collectKeys(path.join(root, 'bin'), ['omarchy-provision-owner'], formKeyPattern)) cliKeys.add(key)
@@ -170,6 +171,14 @@ const daMerged = MenuModel.mergeMenuSources(MenuModel.applyTranslations(menuItem
 for (const route of ['reboot', 'shutdown', 'logout', 'hibernate', 'lock', 'clock', 'danish', 'setup', 'settings', 'power-menu', 'language'])
   assertEqual(MenuModel.resolveRoute(daMerged.items, daMerged.itemOrder, route), MenuModel.resolveRoute(enMerged.items, enMerged.itemOrder, route), `route "${route}" resolves the same in Danish as in English`)
 assert(MenuModel.nameSearchText(daMerged.items.setup).includes('setup'), 'English labels remain searchable in Danish')
+const titled = { id: 'dock.position', kind: 'menu', parent: 'dock', label: 'Position', title: 'Dockside' }
+const titledItems = { dock: { id: 'dock', kind: 'menu', parent: 'root', label: 'Dock' }, 'dock.position': titled }
+const titledTop = { id: 'dock.position.top', kind: 'action', parent: 'dock.position', label: 'Top' }
+assert(!MenuModel.matchesQuery(titledItems, titled, 'dock', true), 'a parent name alone does not match a compound title')
+assert(MenuModel.matchesQuery(titledItems, titled, titled.title, true), 'a submenu is found by its title')
+assert(MenuModel.matchesQuery(titledItems, titledTop, titled.title + ' top', true), 'a row is found by the title of the submenu it is in')
+assert(!MenuModel.matchesQuery({ remove: { id: 'remove', parent: 'root', label: 'Remove' } }, { id: 'remove.ai', parent: 'remove', label: 'AI', title: 'Remove' }, 'remove', true), 'a title repeating a parent does not match')
+assert(!MenuModel.matchesQuery(titledItems, { ...titled, title: 'Dock Position' }, 'dock', true), 'a parent named in a title does not match its submenu')
 
 // JS models translate through the optional tr argument and stay English
 // without one (the audio/monitor/clipboard tests assert the same English).

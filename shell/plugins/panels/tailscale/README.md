@@ -23,6 +23,7 @@ Inside the panel:
 - `n`: copy selected peer name
 - `d`: copy selected peer DNS name
 - `s`: send files to selected peer
+- `o`: open SSH terminal to selected peer
 - `/`: search machines (the header's search button toggles the field too)
 - `a`: add a Tailscale account
 - `b`: bridge or stop bridging the selected connection

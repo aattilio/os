@@ -239,7 +239,15 @@ screenshot "success-menu-04-menu-bar-submenu"
 wtype "Position Bar"
 sleep 1
 wtype -k Return
-wait_until "position submenu is visible" 15 screen_contains "Left Bar"
+wait_until "menu bar submenu is visible" 15 screen_contains "Position"
+screenshot "success-menu-04-menu-bar-submenu"
+
+# Select Position by label rather than row count: Hide and Show
+# share the top slot while async menu guards settle.
+wtype "Position"
+sleep 1
+wtype -k Return
+wait_until "position submenu is visible" 15 screen_contains "Left"
 screenshot "success-menu-05-position-submenu"
 
 wtype -k Down -k Down -k Return

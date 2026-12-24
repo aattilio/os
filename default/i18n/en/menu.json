@@ -109,6 +109,10 @@
   "appearance.font": {
     "label": "Font"
   },
+  "appearance.font.install": {
+    "label": "Install",
+    "title": "Install Font"
+  },
   "appearance.cursors": {
     "label": "Cursors"
   },
@@ -135,10 +139,10 @@
     "label": "Menu Bar"
   },
   "appearance.top-bar.hide": {
-    "label": "Hide Bar"
+    "label": "Hide"
   },
   "appearance.top-bar.show": {
-    "label": "Show Bar"
+    "label": "Show"
   },
   "appearance.top-bar.autohide": {
     "label": "Auto-hide Bar"
@@ -147,19 +151,22 @@
     "label": "Always-on Bar"
   },
   "appearance.top-bar.position": {
-    "label": "Position Bar"
+    "label": "Position",
+    "title": "Position Bar"
   },
   "appearance.top-bar.background": {
-    "label": "Bar Background"
+    "label": "Background",
+    "title": "Bar Background"
   },
   "appearance.top-bar.background.opaque": {
-    "label": "Opaque Bar"
+    "label": "Opaque"
   },
   "appearance.top-bar.background.clear": {
-    "label": "Clear Bar"
+    "label": "Clear"
   },
   "appearance.top-bar.indicators": {
-    "label": "Bar Indicators"
+    "label": "Indicators",
+    "title": "Bar Indicators"
   },
   "appearance.top-bar.indicators.battery-percentage-on": {
     "label": "Show Battery %"
@@ -213,37 +220,38 @@
     "label": "14 30"
   },
   "appearance.top-bar.position.top": {
-    "label": "Top Bar"
+    "label": "Top"
   },
   "appearance.top-bar.position.bottom": {
-    "label": "Bottom Bar"
+    "label": "Bottom"
   },
   "appearance.top-bar.position.left": {
-    "label": "Left Bar"
+    "label": "Left"
   },
   "appearance.top-bar.position.right": {
-    "label": "Right Bar"
+    "label": "Right"
   },
   "appearance.windows": {
     "label": "Windows"
   },
   "appearance.windows.gaps-on": {
-    "label": "Window Gaps On"
+    "label": "Gaps On"
   },
   "appearance.windows.gaps-off": {
-    "label": "Window Gaps Off"
+    "label": "Gaps Off"
   },
   "appearance.windows.corners": {
-    "label": "Window Corners"
+    "label": "Corners",
+    "title": "Window Corners"
   },
   "appearance.windows.corners.theme": {
-    "label": "Theme Corners"
+    "label": "Theme"
   },
   "appearance.windows.corners.sharp": {
-    "label": "Sharp Corners"
+    "label": "Sharp"
   },
   "appearance.windows.corners.rounded": {
-    "label": "Rounded Corners"
+    "label": "Rounded"
   },
   "appearance.windows.one-window-ratio-on": {
     "label": "1-Window Ratio On"
@@ -446,10 +454,10 @@
     "label": "Receive"
   },
   "trigger.tests.network-speedtest": {
-    "label": "Network Speed Test"
+    "label": "Network"
   },
   "trigger.tests.disk-speedtest": {
-    "label": "Disk Speed Test"
+    "label": "Disk"
   },
   "setup.default": {
     "label": "Defaults"
@@ -512,7 +520,7 @@
     "label": "Man"
   },
   "setup.default.voice.install": {
-    "label": "Install Omavoice"
+    "label": "Install"
   },
   "setup.default.terminal": {
     "label": "Terminal",
@@ -565,19 +573,19 @@
     "label": "Plugins"
   },
   "setup.plugin.enable": {
-    "label": "Enable Plugin"
+    "label": "Enable"
   },
   "setup.plugin.disable": {
-    "label": "Disable Plugin"
+    "label": "Disable"
   },
   "setup.plugin.add": {
-    "label": "Add Plugin"
+    "label": "Add"
   },
   "setup.plugin.clone": {
-    "label": "Clone Plugin"
+    "label": "Clone"
   },
   "setup.plugin.remove": {
-    "label": "Remove Plugin"
+    "label": "Remove"
   },
   "setup.security": {
     "label": "Security"
@@ -592,31 +600,31 @@
     "label": "SSH"
   },
   "setup.security.ssh.publish": {
-    "label": "Publish SSH Key to GitHub",
+    "label": "Publish Key to GitHub",
     "description": "Create this computer's SSH key and add it to GitHub"
   },
   "setup.security.ssh.revoke": {
-    "label": "Revoke SSH Key on GitHub",
+    "label": "Revoke Key on GitHub",
     "description": "Delete this or a lost computer's SSH key from GitHub"
   },
   "setup.security.ssh.sync": {
-    "label": "Sync SSH Keys from GitHub",
+    "label": "Sync Keys from GitHub",
     "description": "Let the SSH keys on GitHub log in here, and drop the ones removed there"
   },
   "setup.security.ssh.sshd": {
-    "label": "Allow SSH Logins",
+    "label": "Allow Logins",
     "description": "Let other computers log in to this one over SSH with an authorized key"
   },
   "setup.security.ssh.stop-logins": {
-    "label": "Stop SSH Logins",
+    "label": "Stop Logins",
     "description": "Turn off the SSH server and close its port"
   },
   "setup.security.ssh.switch": {
-    "label": "Switch SSH to TPM",
+    "label": "Switch to TPM",
     "description": "Replace gcr's SSH agent with the TPM agent that holds this computer's key"
   },
   "setup.security.ssh.gcr-off": {
-    "label": "Turn Off gcr SSH Agent",
+    "label": "Turn Off gcr Agent",
     "description": "Stop gcr's SSH agent, so SSH uses one you set up yourself"
   },
   "setup.security.fingerprint": {
@@ -760,23 +768,26 @@
   "install.style.font.cascadia": {
     "label": "Cascadia Mono"
   },
-  "install.style.font.meslo": {
+  "appearance.font.install.meslo": {
     "label": "Meslo LG Mono"
   },
-  "install.style.font.fira": {
+  "appearance.font.install.fira": {
     "label": "Fira Code"
   },
-  "install.style.font.victor": {
+  "appearance.font.install.victor": {
     "label": "Victor Code"
   },
-  "install.style.font.bitstream": {
+  "appearance.font.install.bitstream": {
     "label": "Bitstream Vera Mono"
   },
-  "install.style.font.iosevka": {
+  "appearance.font.install.iosevka": {
     "label": "Iosevka"
   },
-  "install.style.font.maple": {
+  "appearance.font.install.maple": {
     "label": "Maple Mono CN"
+  },
+  "install.media": {
+    "label": "Media"
   },
   "install.gaming": {
     "label": "Gaming"
@@ -801,9 +812,6 @@
   },
   "install.windows": {
     "label": "Windows"
-  },
-  "install.phone": {
-    "label": "Phone"
   },
   "install.aur": {
     "label": "AUR"
@@ -834,7 +842,7 @@
     "label": "Dictation"
   },
   "remove.service": {
-    "label": "Services",
+    "label": "Service",
     "title": "Remove"
   },
   "remove.development": {
@@ -867,9 +875,6 @@
   },
   "remove.windows": {
     "label": "Windows"
-  },
-  "remove.phone": {
-    "label": "Phone"
   },
   "remove.preinstalls": {
     "label": "Preinstalls"
@@ -981,7 +986,7 @@
     "label": "Crush"
   },
   "remove.ai.cli.cursor": {
-    "label": "Cursor CLI"
+    "label": "Cursor"
   },
   "remove.ai.cli.deepseek": {
     "label": "DeepSeek Harness"
@@ -1068,7 +1073,7 @@
     "label": "Xbox Cloud Gaming"
   },
   "remove.gaming.xbox-controllers": {
-    "label": "Xbox Controllers (󰂯)"
+    "label": "Xbox Controllers"
   },
   "remove.gaming.moonlight": {
     "label": "Moonlight"
@@ -1083,7 +1088,7 @@
     "label": "Heroic Launcher"
   },
   "remove.gaming.vibes": {
-    "label": "Game Vibes Game"
+    "label": "Game Vibes"
   },
   "remove.media.audacity": {
     "label": "Audacity"
@@ -1181,12 +1186,6 @@
   "update.config": {
     "label": "Config",
     "title": "Reset to default"
-  },
-  "update.themes": {
-    "label": "Extra Themes"
-  },
-  "update.icons": {
-    "label": "Extra Icons"
   },
   "update.games": {
     "label": "Game Vibes Games"

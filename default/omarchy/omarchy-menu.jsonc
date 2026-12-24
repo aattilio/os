@@ -14,6 +14,7 @@
   //   iconFont       font family used for the icon glyph, when it differs from the menu font
   //   important      true ranks this entry above others matching a search equally well
   //   localSearch    true omits this entry from search unless its parent submenu is open
+  //   belowList      true puts this entry after the rows its submenu's provider lists
   //   title          header text shown when the submenu is open; defaults to label
   //   when           shell condition; hide row when it fails
   //   checked        shell condition; append ✓ when it succeeds
@@ -28,9 +29,9 @@
   "trigger": {"icon":"󱓞","label":"Trigger"},
   "setup": {"icon":"","label":"Setup","aliases":["settings"]},
   "install": {"icon":"󰉉","label":"Install"},
-  "remove": {"icon":"󰭌","label":"Remove","aliases":["uninstall"]},
-  "update": {"icon":"","label":"Update","aliases":["restart","refresh"]},
-  "learn": {"icon":"󰧑","label":"Learn"},
+  "remove": {"icon":"󰭌","label":"Remove","aliases":["uninstall"],"searchTerms":["delete"]},
+  "update": {"icon":"","label":"Update","aliases":["restart","refresh"],"searchTerms":["upgrade"]},
+  "learn": {"icon":"󰧑","label":"Learn","searchTerms":["help"]},
   "system": {"icon":"","label":"System","aliases":["power-menu"]},
 
   // Agent
@@ -38,8 +39,8 @@
   // System
   "system.about": {"icon":"","label":"About","aliases":["about"],"action":"omarchy-launch-about"},
   "system.screensaver": {"icon":"󱄄","label":"Screensaver","action":"omarchy-launch-screensaver force"},
-  "system.lock": {"icon":"","label":"Lock","action":"omarchy-system-lock"},
-  "system.suspend": {"icon":"󰒲","label":"Suspend","when":"! omarchy-toggle-enabled suspend-off && ! omarchy-sleep-disabled","action":"omarchy-system suspend"},
+  "system.lock": {"icon":"","label":"Lock","searchTerms":["screen"],"action":"omarchy-system-lock"},
+  "system.suspend": {"icon":"󰒲","label":"Suspend","searchTerms":["sleep"],"when":"! omarchy-toggle-enabled suspend-off && ! omarchy-sleep-disabled","action":"omarchy-system suspend"},
   "system.hibernate": {"icon":"󰤁","label":"Hibernate","when":"omarchy-hibernation-available && ! omarchy-sleep-disabled","action":"omarchy-system hibernate"},
   "system.logout": {"icon":"󰍃","label":"Logout","action":"omarchy-system logout"},
   "system.snapshots": {"icon":"󰁯","label":"Snapshots","when":"[[ $(omarchy-boot-backend) == systemd-boot ]] && [[ -n $(omarchy-snapshot list) ]]","provider":"snapshots"},
@@ -48,11 +49,11 @@
   // Stand in for Reboot while Alt or Ctrl is held.
   "system.firmware": {"icon":"󰘚","label":"Reboot to BIOS","description":"Restart into the UEFI firmware setup","when":"[[ -d /sys/firmware/efi ]]","action":"omarchy-system firmware"},
   "system.tiny": {"icon":"󰍛","label":"Reboot into Tiny","description":"Hyprland alone, for little memory or as a way back in. Nothing locks on sleep. Until omarchy system tiny off","action":"omarchy-system-tiny on"},
-  "system.shutdown": {"icon":"󰐥","label":"Shutdown","action":"omarchy-system shutdown"},
+  "system.shutdown": {"icon":"󰐥","label":"Shutdown","searchTerms":["power-off"],"action":"omarchy-system shutdown"},
 
   // Learn
-  "learn.keybindings": {"icon":"","label":"Keybindings","action":"omarchy-shell shell summon omarchy.menu '{\"mode\":\"keybindings\"}'"},
-  "learn.omarchy": {"icon":"","label":"Omarchy","action":"omarchy-launch-manual"},
+  "learn.keybindings": {"icon":"","label":"Keybindings","searchTerms":["shortcuts","hotkeys"],"action":"omarchy-shell shell summon omarchy.menu '{\"mode\":\"keybindings\"}'"},
+  "learn.omarchy": {"icon":"","label":"Omarchy","searchTerms":["manual","docs","help"],"action":"omarchy-launch-manual"},
   "learn.hyprland": {"icon":"","label":"Hyprland","action":"omarchy-launch-webapp 'https://wiki.hypr.land/'"},
   "learn.herdr-keybindings": {"icon":"","label":"Herdr","action":"omarchy-menu-herdr-keybindings"},
   "learn.community": {"icon":"󰙯","label":"Community","when":"omarchy-region-global","action":"omarchy-launch-discord-community"},
@@ -131,10 +132,10 @@
 
   // Trigger
   "trigger.toggle": {"icon":"󰔎","label":"Toggle","aliases":["toggle","toggles"]},
-  "trigger.toggle.idle-lock-on": {"icon":"","label":"Stay Awake","when":"[[ ! -f ~/.local/state/omarchy/indicators/stay-awake ]]","action":"omarchy-toggle-idle"},
+  "trigger.toggle.idle-lock-on": {"icon":"","label":"Stay Awake","searchTerms":["caffeine"],"when":"[[ ! -f ~/.local/state/omarchy/indicators/stay-awake ]]","action":"omarchy-toggle-idle"},
   "trigger.toggle.idle-lock-off": {"icon":"","label":"Allow Sleep","when":"[[ -f ~/.local/state/omarchy/indicators/stay-awake ]]","action":"omarchy-toggle-idle"},
   "trigger.toggle.notifications-on": {"icon":"󰂛","label":"Notifications On","when":"[[ $(omarchy-shell notifications isDnd) == on ]]","action":"omarchy-toggle-notification-silencing"},
-  "trigger.toggle.notifications-off": {"icon":"󰂛","label":"Silence Notifications","when":"[[ $(omarchy-shell notifications isDnd) != on ]]","action":"omarchy-toggle-notification-silencing"},
+  "trigger.toggle.notifications-off": {"icon":"󰂛","label":"Silence Notifications","searchTerms":["dnd","do-not-disturb"],"when":"[[ $(omarchy-shell notifications isDnd) != on ]]","action":"omarchy-toggle-notification-silencing"},
   "trigger.toggle.nightlight-on": {"icon":"󰔎","label":"Nightlight On","when":"[[ $(omarchy-toggle-nightlight --status) != *'\"enabled\":true'* ]]","action":"omarchy-toggle-nightlight"},
   "trigger.toggle.nightlight-off": {"icon":"󰔎","label":"Nightlight Off","when":"[[ $(omarchy-toggle-nightlight --status) == *'\"enabled\":true'* ]]","action":"omarchy-toggle-nightlight"},
   "trigger.toggle.screensaver-on": {"icon":"󱄄","label":"Screensaver On","when":"omarchy-toggle-enabled screensaver-off","action":"omarchy-toggle-screensaver"},
@@ -143,14 +144,14 @@
   "trigger.toggle.crash-capture-off": {"icon":"󱚡","label":"Crash Capture Off","when":"! omarchy-toggle-enabled crash-capture-off","action":"omarchy-toggle-crash-capture"},
   "trigger.emoji": {"icon":"","label":"Emoji","aliases":["emoji","emojis"],"action":"omarchy-menu-emoji"},
   "trigger.clipboard-history": {"icon":"󰅇","label":"Clipboard History","action":"omarchy-shell shell summon omarchy.clipboard"},
-  "trigger.reminder": {"icon":"󰢌","label":"Reminder","aliases":["reminder"]},
+  "trigger.reminder": {"icon":"󰢌","label":"Reminder","aliases":["reminder"],"searchTerms":["timer","alarm"]},
   "trigger.capture": {"icon":"","label":"Capture","aliases":["capture","screenshot","screenrecord","screen-record","screenrecording"]},
   "trigger.capture.screenshot": {"icon":"","label":"Screenshot","action":"omarchy-capture-screenshot"},
   "trigger.capture.screenrecord.stop": {"icon":"","label":"Stop Screenrecording","when":"omarchy-capture-screenrecording --status","action":"omarchy-capture-screenrecording --stop-recording"},
-  "trigger.capture.screenrecord": {"icon":"","label":"Screenrecord"},
-  "trigger.capture.text": {"icon":"󰴑","label":"Text","action":"omarchy-capture-text"},
+  "trigger.capture.screenrecord": {"icon":"","label":"Screenrecord","searchTerms":["record","recording"]},
+  "trigger.capture.text": {"icon":"󰴑","label":"Text","searchTerms":["ocr"],"action":"omarchy-capture-text"},
   "trigger.capture.qr": {"icon":"󰐲","label":"QR Code","action":"omarchy-capture-qr"},
-  "trigger.capture.color": {"icon":"󰃉","label":"Color","action":"omarchy-capture-color"},
+  "trigger.capture.color": {"icon":"󰃉","label":"Color","searchTerms":["picker","colour"],"action":"omarchy-capture-color"},
   "trigger.capture.screenrecord.no-audio": {"icon":"","label":"With no audio","action":"omarchy-capture-screenrecording"},
   "trigger.capture.screenrecord.desktop-audio": {"icon":"","label":"With desktop audio","action":"omarchy-capture-screenrecording --with-desktop-audio"},
   "trigger.capture.screenrecord.microphone": {"icon":"","label":"With desktop + microphone audio","action":"omarchy-capture-screenrecording --with-desktop-audio --with-microphone-audio"},
@@ -180,8 +181,8 @@
   "trigger.share.file": {"icon":"","label":"File","action":"omarchy-menu-share file"},
   "trigger.share.folder": {"icon":"","label":"Folder","action":"omarchy-menu-share folder"},
   "trigger.share.receive": {"icon":"󰥦","label":"Receive","action":"omarchy-launch-app -- localsend"},
-  "trigger.tests.network-speedtest": {"icon":"󰓅","label":"Network Speed Test","action":"omarchy-shell shell summon omarchy.speedtest"},
-  "trigger.tests.disk-speedtest": {"icon":"󰋊","label":"Disk Speed Test","action":"omarchy-shell shell summon omarchy.disk-speedtest"},
+  "trigger.tests.network-speedtest": {"icon":"󰓅","label":"Network","searchTerms":["internet"],"action":"omarchy-shell shell summon omarchy.speedtest"},
+  "trigger.tests.disk-speedtest": {"icon":"󰋊","label":"Disk","action":"omarchy-shell shell summon omarchy.disk-speedtest"},
 
   // Setup
   "setup.default": {"icon":"","label":"Defaults","aliases":["default","defaults"]},
@@ -203,7 +204,7 @@
   "setup.default.voice-brain": {"icon":"󰍬","label":"Omavoice Brain","action":"omarchy-voice brain --menu"},
   "setup.default.voice.woman": {"icon":"󰍬","label":"Woman","checked":"[[ \"$(omarchy-voice voice --current)\" == \"woman\" ]]","action":"omarchy-voice voice woman"},
   "setup.default.voice.man": {"icon":"󰍬","label":"Man","checked":"[[ \"$(omarchy-voice voice --current)\" == \"man\" ]]","action":"omarchy-voice voice man"},
-  "setup.default.voice.install": {"icon":"󰍬","label":"Install Omavoice","action":"omarchy-voice language --install"},
+  "setup.default.voice.install": {"icon":"󰍬","label":"Install","action":"omarchy-voice language --install"},
   "setup.default.terminal": {"icon":"","label":"Terminal","title":"Default Terminal"},
   "setup.default.terminal.alacritty": {"icon":"","label":"Alacritty","checked":"[[ \"$(omarchy-default-terminal)\" == \"alacritty\" ]]","action":"omarchy-default-terminal alacritty"},
   "setup.default.terminal.foot": {"icon":"","label":"Foot","checked":"[[ \"$(omarchy-default-terminal)\" == \"foot\" ]]","action":"omarchy-default-terminal foot"},
@@ -249,10 +250,15 @@
   "setup.config.hyprsunset": {"icon":"","label":"Hyprsunset","action":"omarchy-launch-editor ~/.config/hypr/hyprsunset.conf && omarchy-restart-hyprsunset"},
   "setup.config.xcompose": {"icon":"󰞅","label":"XCompose","action":"omarchy-launch-editor ~/.XCompose && omarchy-restart-xcompose"},
   "setup.keyboard": {"icon":"","label":"Keyboard"},
-  "setup.keyboard.keybindings": {"icon":"","label":"Keybindings","when":"[[ -f ~/.config/hypr/bindings.lua ]]","action":"omarchy-launch-editor \"$HOME/.config/hypr/bindings.lua\""},
-  "setup.keyboard.inputs": {"icon":"","label":"Keyboard Inputs","action":"omarchy-setup-keyboard"},
+  "setup.keyboard.keybindings": {"icon":"","label":"Keybindings","searchTerms":["shortcuts","hotkeys"],"when":"[[ -f ~/.config/hypr/bindings.lua ]]","action":"omarchy-launch-editor \"$HOME/.config/hypr/bindings.lua\""},
+  "setup.keyboard.inputs": {"icon":"","label":"Layouts","action":"omarchy-setup-keyboard"},
   "setup.keyboard.input-methods": {"icon":"","label":"Input Methods","action":"omarchy-setup-input"},
-  "setup.input": {"icon":"","label":"Input","when":"[[ -f ~/.config/hypr/input.lua ]]","action":"omarchy-launch-editor \"$HOME/.config/hypr/input.lua\""},
+  "setup.hardware": {"icon":"","label":"Hardware"},
+  "setup.hardware.bluetooth": {"icon":"󰂯","label":"Bluetooth","searchTerms":["pair","headphone"],"when":"[[ \" $(omarchy-shell shell listOpenablePanels) \" == *\" omarchy.bluetooth \"* ]]","action":"omarchy-shell shell summon omarchy.bluetooth"},
+  "setup.hardware.audio": {"icon":"","label":"Audio","searchTerms":["sound","volume","speaker","microphone"],"when":"[[ \" $(omarchy-shell shell listOpenablePanels) \" == *\" omarchy.audio \"* ]]","action":"omarchy-shell shell summon omarchy.audio"},
+  "setup.hardware.display": {"icon":"󰍹","label":"Display","important":true,"searchTerms":["monitor","screen","brightness","resolution","scale","refresh-rate","text-size"],"when":"[[ \" $(omarchy-shell shell listOpenablePanels) \" == *\" omarchy.monitor \"* ]]","action":"omarchy-shell shell summon omarchy.monitor"},
+  "setup.hardware.power": {"icon":"󰁹","label":"Power","searchTerms":["battery","power-profile","charge-limit"],"when":"[[ \" $(omarchy-shell shell listOpenablePanels) \" == *\" omarchy.power \"* ]]","action":"omarchy-shell shell summon omarchy.power"},
+  "setup.hardware.input": {"icon":"","label":"Input","searchTerms":["mouse","touchpad","trackpad","natural-scroll"],"when":"[[ -f ~/.config/hypr/input.lua ]]","action":"omarchy-launch-editor \"$HOME/.config/hypr/input.lua\""},
   "setup.region": {"icon":"󰇧","label":"Region"},
   "setup.region.language": {"icon":"","label":"Language","provider":"languages"},
   "setup.region.formats": {"icon":"󰃰","label":"Formats","description":"How dates, times, numbers and units are written","action":"omarchy-menu-region-formats"},
@@ -303,13 +309,13 @@
   "install.preinstalls": {"icon":"󰏓","label":"Preinstalls","disabled":"[[ ! -f $HOME/.local/state/omarchy/preinstalls-removed ]]","action":"omarchy-launch-presentation-terminal omarchy-install-preinstalls"},
 
   // Remove
-  "remove.package": {"icon":"󰣇","label":"Package","action":"xdg-terminal-exec --app-id=org.omarchy.terminal omarchy-pkg-remove"},
+  "remove.package": {"icon":"󰣇","label":"Package","searchTerms":["app","software"],"action":"xdg-terminal-exec --app-id=org.omarchy.terminal omarchy-pkg-remove"},
   "remove.ai": {"icon":"󱚤","label":"AI","title":"Remove"},
   "remove.cli": {"icon":"","label":"CLI","title":"Remove"},
   "remove.ai.desktop": {"icon":"󰍹","label":"Desktop","title":"Remove"},
   "remove.ai.cli": {"icon":"","label":"CLI","title":"Remove"},
   "remove.dictation": {"icon":"","label":"Dictation","when":"omarchy-pkg-present voxtype-bin || omarchy-pkg-present superwhisper-bin || omarchy-pkg-present hex-bin"},
-  "remove.service": {"icon":"","label":"Services","title":"Remove"},
+  "remove.service": {"icon":"","label":"Service","title":"Remove"},
   "remove.development": {"icon":"󰵮","label":"Development","title":"Remove"},
   "remove.media": {"icon":"󰎁","label":"Media","title":"Remove"},
   "remove.theme": {"icon":"󰸌","label":"Theme","action":"omarchy-theme-remove"},

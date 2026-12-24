@@ -91,10 +91,6 @@ while (($#)); do
       prompt=${2:?--prompt needs a value}
       shift 2
       ;;
-    --gui-prompt)
-      gui_prompt=${2:?--gui-prompt needs a value}
-      shift 2
-      ;;
     --dir)
       launch_dir=${2:?--dir needs a value}
       launch_dir_arg_indices+=($(( ${#launch_args[@]} - $# + 1 )))
@@ -376,8 +372,8 @@ launch_desktop_app() {
   esac
 
   local prompt_url=""
-  if [[ -n $effective_gui_prompt ]]; then
-    prompt_url=$(desktop_prompt_url "$agent" "$effective_gui_prompt") || return 1
+  if [[ -n ${prompt:-} ]]; then
+    prompt_url=$(desktop_prompt_url "$agent" "$prompt") || return 1
   fi
 
   load_desktop_account_info
@@ -519,7 +515,6 @@ launch_mode_key() {
 # prompt handoff for the agent, and fall back to a terminal otherwise.
 # CLI-only flags (--inline, --session, --continue, --local-model, --provider,
 # --cli, or --prompt without --pick) always open in a terminal.
-effective_gui_prompt=${gui_prompt:-${prompt:-}}
 can_use_gui=false
 if [[ $force_gui == "true" ]]; then
   can_use_gui=true
@@ -538,8 +533,6 @@ fi
 if [[ $can_use_gui == "true" ]]; then
   launch_desktop_app || true
 fi
-
-[[ -z ${prompt:-} && -n $gui_prompt ]] && prompt=$gui_prompt
 
 agent_location=$(type -aP "$agent" | grep -vFm1 /omarchy/agent-accounts/bin/ || true)
 if [[ -z $agent_location || $agent_location == "/usr/bin/$agent" || $agent_location == "/bin/$agent" ]]; then
