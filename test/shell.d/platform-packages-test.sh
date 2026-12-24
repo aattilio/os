@@ -378,6 +378,63 @@ if pacman --config "$online_pacman_conf" --dbpath "$overlay/db" --root "$overlay
 fi
 pass "the ISO overlay resolves versioned dependencies from selected and locally built repositories"
 
+# A release denied after workflows change must queue a fresh build of local,
+# never publish the tested ISO under a different source revision.
+release_test="$work/release"
+mkdir -p "$release_test/origin" "$release_test/source/.github/workflows" "$release_test/assets" "$release_test/bin"
+git init -q --bare -b local "$release_test/origin"
+git init -q -b local "$release_test/source"
+git -C "$release_test/source" config user.name "ISO test"
+git -C "$release_test/source" config user.email "iso-test@example.invalid"
+printf 'original\n' >"$release_test/source/.github/workflows/example.yml"
+git -C "$release_test/source" add .
+git -C "$release_test/source" commit -qm initial
+git -C "$release_test/source" remote add origin "$release_test/origin"
+git -C "$release_test/source" push -q origin local
+tested_sha=$(git -C "$release_test/source" rev-parse HEAD)
+touch "$release_test/assets/iso.part"
+cat >"$release_test/bin/gh" <<'SH'
+#!/bin/bash
+printf '%s\n' "$*" >>"$RELEASE_TEST_LOG"
+[[ $1 != "release" || ${RELEASE_TEST_FAIL:-0} == "0" ]]
+SH
+chmod +x "$release_test/bin/gh"
+export RELEASE_TEST_LOG="$release_test/log"
+release_publish() {
+  GITHUB_REPOSITORY=aattilio/os GITHUB_RUN_NUMBER=123 PATH="$release_test/bin:$PATH" \
+    bash "$ROOT/.github/scripts/local-iso-publish-release.sh" "$release_test/source" "$release_test/assets" \
+    >"$release_test/out" 2>"$release_test/err"
+}
+: >"$RELEASE_TEST_LOG"
+release_publish || fail "a successful ISO release is accepted" "$(cat "$release_test/err")"
+grep -Fq -- "--target $tested_sha" "$RELEASE_TEST_LOG" ||
+  fail "the ISO release targets the tested commit" "$(cat "$RELEASE_TEST_LOG")"
+[[ $(wc -l <"$RELEASE_TEST_LOG") == "1" ]] || fail "a successful release does not request another build"
+: >"$RELEASE_TEST_LOG"
+if RELEASE_TEST_FAIL=1 release_publish; then
+  fail "a failed ISO release cannot report success"
+fi
+[[ $(wc -l <"$RELEASE_TEST_LOG") == "1" ]] || fail "an unrelated release failure does not trigger a retry"
+git clone -q "$release_test/origin" "$release_test/advanced"
+git -C "$release_test/advanced" config user.name "ISO test"
+git -C "$release_test/advanced" config user.email "iso-test@example.invalid"
+printf 'changed\n' >"$release_test/advanced/.github/workflows/example.yml"
+git -C "$release_test/advanced" commit -qam "change workflow"
+git -C "$release_test/advanced" push -q origin local
+: >"$RELEASE_TEST_LOG"
+if RELEASE_TEST_FAIL=1 release_publish; then
+  fail "a superseded tested release cannot report success"
+fi
+grep -Fxq 'workflow run local-release-iso.yml --repo aattilio/os --ref local' "$RELEASE_TEST_LOG" ||
+  fail "a workflow change queues a fresh ISO build" "$(cat "$RELEASE_TEST_LOG")"
+git -C "$release_test/source" remote set-url origin "$release_test/missing"
+: >"$RELEASE_TEST_LOG"
+if RELEASE_TEST_FAIL=1 release_publish; then
+  fail "a failed release cannot pass when its source remote is unavailable"
+fi
+[[ $(wc -l <"$RELEASE_TEST_LOG") == "1" ]] || fail "an unavailable source cannot queue an unverified retry"
+pass "failed ISO publication retries only when the local workflows changed"
+
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.
 reinstall_on() {

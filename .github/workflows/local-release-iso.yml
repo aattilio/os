@@ -9,12 +9,14 @@ on:
     paths:
       - .github/workflows/local-release-iso.yml
       - .github/scripts/local-iso-patch-overlays.py
+      - .github/scripts/local-iso-publish-release.sh
   schedule:
     - cron: "0 0 * * *"
       timezone: "Europe/Rome"
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -141,12 +143,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          tag="local-iso-${GITHUB_RUN_NUMBER}"
-          tested_commit=$(git -C "$GITHUB_WORKSPACE/src/omarchy" rev-parse --verify HEAD)
-          gh release create "$tag" release-assets/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$tested_commit" \
-            --title "Omarchy local ISO ${GITHUB_RUN_NUMBER}" \
-            --notes "Tested local ISO from source commit $tested_commit. Download and assemble it with the Bash or PowerShell script included in this release." \
-            --latest
+          bash "$GITHUB_WORKSPACE/src/omarchy/.github/scripts/local-iso-publish-release.sh" \
+            "$GITHUB_WORKSPACE/src/omarchy" "$GITHUB_WORKSPACE/release-assets"

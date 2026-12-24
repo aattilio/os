@@ -33,6 +33,8 @@ A local update clears its previous completion record before changing packages. A
 
 The downstream `local-release-iso.yml` workflow builds and tests the local ISO in GitHub Actions. Its daily schedule runs at midnight in Europe/Rome. Do not build the release ISO locally. A successful run publishes the tested ISO as numbered `.part-00`, `.part-01`, … files in a GitHub Release, alongside the part list, SHA-256 checksum, source-revision manifest, and assembly scripts. Each part is kept below GitHub's per-asset size limit. The scripts fetch the latest release, assemble `omarchy-local.iso` in the current directory, and verify its checksum before keeping the file; they do not write to a USB drive.
 
+If publication fails after `.github/workflows/` changed on `local` during the build, GitHub's workflow-permission restriction can prevent the tested older revision from being tagged. The failed run requests one new ISO build of the current `local` branch instead of attaching the tested image to a different commit. Other publication failures remain failures and do not trigger this retry.
+
 On Linux, run:
 
 ```bash
