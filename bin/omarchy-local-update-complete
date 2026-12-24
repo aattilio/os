@@ -1,0 +1,56 @@
+#!/bin/bash
+
+# omarchy:summary=Check whether a pinned local update is still installed
+# omarchy:args=<commit-sha>
+# omarchy:hidden=true
+
+set -euo pipefail
+
+if (( $# != 1 )) || [[ ! $1 =~ ^[0-9a-f]{40}$ || -z ${OMARCHY_SOURCE_PATH:-} ]]; then
+  echo "Error: a full local commit SHA and source checkout are required." >&2
+  exit 2
+fi
+
+sha=$1
+checkout=$OMARCHY_SOURCE_PATH
+record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed"
+if [[ ! -e $record ]]; then
+  exit 1
+fi
+if ! completed=$(cat "$record"); then
+  echo "Error: cannot read the local update completion record." >&2
+  exit 2
+fi
+[[ $completed == "$sha" ]] || exit 1
+
+if ! branch=$(git -C "$checkout" branch --show-current) ||
+  ! head=$(git -C "$checkout" rev-parse --verify HEAD) ||
+  ! status=$(git -C "$checkout" status --porcelain --untracked-files=all --ignore-submodules=none); then
+  echo "Error: cannot inspect the local source checkout." >&2
+  exit 2
+fi
+[[ $branch == "local" && $head == "$sha" && -z $status ]] || exit 1
+if ! count=$(GIT_NO_REPLACE_OBJECTS=1 git -C "$checkout" rev-list --count "$sha"); then
+  echo "Error: cannot determine the local source revision." >&2
+  exit 2
+fi
+if ! packages=$(LC_ALL=C pacman -Q); then
+  echo "Error: cannot inspect installed packages." >&2
+  exit 2
+fi
+
+settings=0
+runtime=0
+while read -r name version extra; do
+  [[ $name == "omarchy-settings-dev" || $name == "omarchy-dev" ]] || continue
+  if [[ -n ${extra:-} || ! $version =~ ^dev\.local\.([0-9]+)\.([0-9a-f]{7,40})-[0-9]+(\.[0-9]+)*$ ]]; then
+    exit 1
+  fi
+  [[ ${BASH_REMATCH[1]} == "$count" && $sha == "${BASH_REMATCH[2]}"* ]] || exit 1
+  if [[ $name == "omarchy-settings-dev" ]]; then
+    settings=1
+  else
+    runtime=1
+  fi
+done <<<"$packages"
+(( settings && runtime ))

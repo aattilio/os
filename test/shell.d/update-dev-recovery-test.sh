@@ -149,6 +149,53 @@ git -C "$consumer" branch --set-upstream-to=aattilio/local local
 git -C "$consumer" remote add upstream "$upstream"
 git -C "$consumer" fetch -q upstream
 
+completion_state="$test_tmp/completion-state"
+mkdir -p "$completion_state/omarchy"
+completion_sha=$(git -C "$consumer" rev-parse HEAD)
+completion_count=$(git -C "$consumer" rev-list --count HEAD)
+completion_version="dev.local.$completion_count.${completion_sha:0:10}-2"
+printf '%s\n' "$completion_sha" >"$completion_state/omarchy/local-update-completed"
+cat >"$stub_bin/pacman" <<'STUB'
+#!/bin/bash
+[[ ${PACMAN_FAIL:-} != 1 ]] || exit 1
+printf 'omarchy-settings-dev %s\n' "$SETTINGS_VERSION"
+[[ ${RUNTIME_VERSION:-} == "missing" ]] || printf 'omarchy-dev %s\n' "$RUNTIME_VERSION"
+STUB
+chmod +x "$stub_bin/pacman"
+check_completion() {
+  XDG_STATE_HOME="$completion_state" OMARCHY_SOURCE_PATH="$consumer" \
+    SETTINGS_VERSION="$completion_version" RUNTIME_VERSION="${RUNTIME_VERSION:-$completion_version}" \
+    PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-local-update-complete" "$completion_sha"
+}
+check_completion || fail "matching completion record, source and packages are recognized"
+printf 'stale\n' >"$completion_state/omarchy/local-update-completed"
+if check_completion; then
+  fail "a stale completion record must not count as a completed update"
+fi
+rm "$completion_state/omarchy/local-update-completed"
+if check_completion; then
+  fail "a missing completion record must not count as a completed update"
+fi
+printf '%s\n' "$completion_sha" >"$completion_state/omarchy/local-update-completed"
+if RUNTIME_VERSION=missing check_completion; then
+  fail "a missing runtime package must not count as a completed update"
+fi
+if RUNTIME_VERSION=dev.local.1.0000000000-2 check_completion; then
+  fail "a different installed source revision must not count as a completed update"
+fi
+printf 'untracked\n' >"$consumer/untracked"
+if check_completion; then
+  fail "a dirty source checkout must not count as a completed update"
+fi
+rm "$consumer/untracked"
+if PACMAN_FAIL=1 check_completion 2>/dev/null; then
+  fail "a package database failure must not count as a completed update"
+else
+  [[ $? == 2 ]] || fail "a package database failure is reported as indeterminate"
+fi
+rm "$stub_bin/pacman"
+pass "completion requires the recorded source and both matching installed packages"
+
 # A published fast-forward lands on aattilio/local and does not merge upstream.
 git clone -q "$downstream" "$test_tmp/downstream-work"
 downstream_work="$test_tmp/downstream-work"

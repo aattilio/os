@@ -29,6 +29,8 @@ For an update pinned to a verified revision, `OMARCHY_UPDATE_EXPECTED_LOCAL_SHA`
 
 A local update clears its previous completion record before changing packages. A pinned update writes its SHA atomically to `${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed` only after the full update, optional mise and AUR work, and boot verification succeed. A missing record means that completion is unknown, not that the source checkout or installed packages are necessarily unchanged. The record alone does not establish that the currently installed runtime still matches it.
 
+`omarchy-local-update-complete <sha>` checks that record against the clean `local` checkout and the recorded source versions of both installed runtime packages. It returns 0 for a match, 1 for an incomplete or mismatched state, and 2 when it cannot inspect the state. It does not check the current published tip, CI, or installed file integrity and does not start an update.
+
 `OMARCHY_UPDATE_PRESERVE_ORPHANS=1` skips the update's usual automatic orphan-package removal; this can be used by a future background updater so an unattended run does not remove unrelated installed packages. The ordinary `-y` behavior is unchanged.
 
 `OMARCHY_UPDATE_PACMAN_PKEXEC=1` makes `omarchy-update-pacman` request authorization through `pkexec` while preserving the package transaction's working directory and update environment. This only changes that helper: other update stages still use `sudo`, so the flag is not an unattended-update mode or a complete `pkexec` adapter.
