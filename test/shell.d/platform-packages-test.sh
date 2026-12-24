@@ -396,12 +396,16 @@ touch "$release_test/assets/iso.part"
 cat >"$release_test/bin/gh" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"$RELEASE_TEST_LOG"
+if [[ $1 == "run" && $2 == "list" ]]; then
+  printf '%s\n' "${RELEASE_TEST_RUNS:-[]}"
+  exit
+fi
 [[ $1 != "release" || ${RELEASE_TEST_FAIL:-0} == "0" ]]
 SH
 chmod +x "$release_test/bin/gh"
 export RELEASE_TEST_LOG="$release_test/log"
 release_publish() {
-  GITHUB_REPOSITORY=aattilio/os GITHUB_RUN_NUMBER=123 PATH="$release_test/bin:$PATH" \
+  GITHUB_REPOSITORY=aattilio/os GITHUB_RUN_NUMBER=123 GITHUB_RUN_ID=456 PATH="$release_test/bin:$PATH" \
     bash "$ROOT/.github/scripts/local-iso-publish-release.sh" "$release_test/source" "$release_test/assets" \
     >"$release_test/out" 2>"$release_test/err"
 }
@@ -427,6 +431,16 @@ if RELEASE_TEST_FAIL=1 release_publish; then
 fi
 grep -Fxq 'workflow run local-release-iso.yml --repo aattilio/os --ref local' "$RELEASE_TEST_LOG" ||
   fail "a workflow change queues a fresh ISO build" "$(cat "$RELEASE_TEST_LOG")"
+: >"$RELEASE_TEST_LOG"
+if RELEASE_TEST_FAIL=1 RELEASE_TEST_RUNS='[{"databaseId":789,"status":"pending"}]' release_publish; then
+  fail "a superseded release cannot pass when a replacement is already queued"
+fi
+! grep -q '^workflow run ' "$RELEASE_TEST_LOG" || fail "an existing queued ISO build is not duplicated"
+: >"$RELEASE_TEST_LOG"
+if RELEASE_TEST_FAIL=1 RELEASE_TEST_RUNS='{}' release_publish; then
+  fail "a failed release cannot pass with an invalid workflow run response"
+fi
+! grep -q '^workflow run ' "$RELEASE_TEST_LOG" || fail "an invalid workflow response cannot queue a retry"
 git -C "$release_test/source" remote set-url origin "$release_test/missing"
 : >"$RELEASE_TEST_LOG"
 if RELEASE_TEST_FAIL=1 release_publish; then

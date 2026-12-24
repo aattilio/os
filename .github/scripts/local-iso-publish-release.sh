@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-if (( $# != 2 )) || [[ -z ${GITHUB_REPOSITORY:-} || ! ${GITHUB_RUN_NUMBER:-} =~ ^[0-9]+$ ]]; then
+if (( $# != 2 )) || [[ -z ${GITHUB_REPOSITORY:-} || ! ${GITHUB_RUN_NUMBER:-} =~ ^[0-9]+$ || ! ${GITHUB_RUN_ID:-} =~ ^[0-9]+$ ]]; then
   echo "Usage: local-iso-publish-release.sh <source-checkout> <assets-directory>" >&2
   exit 2
 fi
@@ -30,9 +30,25 @@ fi
 diff_status=0
 git -C "$source_dir" diff --quiet "$tested_commit" FETCH_HEAD -- .github/workflows || diff_status=$?
 if (( diff_status == 1 )); then
-  echo "Local workflows changed during the build; requesting a fresh ISO build." >&2
-  if ! gh workflow run local-release-iso.yml --repo "$GITHUB_REPOSITORY" --ref local; then
-    echo "Error: cannot request the replacement ISO build." >&2
+  if ! runs=$(gh run list --workflow local-release-iso.yml --repo "$GITHUB_REPOSITORY" \
+    --branch local --limit 100 --json databaseId,status) ||
+    ! queued=$(jq -r --argjson current "$GITHUB_RUN_ID" \
+      'if type != "array" then error("invalid workflow runs") else
+        any(.[]; .databaseId != $current and
+          (.status == "queued" or .status == "pending" or .status == "waiting" or .status == "requested"))
+       end' <<<"$runs"); then
+    echo "Error: cannot check for a queued replacement ISO build." >&2
+    exit 1
+  fi
+  if [[ $queued == "true" ]]; then
+    echo "Local workflows changed during the build; a replacement ISO build is already queued." >&2
+  elif [[ $queued == "false" ]]; then
+    echo "Local workflows changed during the build; requesting a fresh ISO build." >&2
+    if ! gh workflow run local-release-iso.yml --repo "$GITHUB_REPOSITORY" --ref local; then
+      echo "Error: cannot request the replacement ISO build." >&2
+    fi
+  else
+    echo "Error: invalid queued ISO build response." >&2
   fi
 elif (( diff_status != 0 )); then
   echo "Error: cannot compare local workflows with the tested revision." >&2
