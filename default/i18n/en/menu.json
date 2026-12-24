@@ -109,6 +109,9 @@
   "appearance.font": {
     "label": "Font"
   },
+  "appearance.cursors": {
+    "label": "Cursors"
+  },
   "appearance.icons": {
     "label": "Icons"
   },
@@ -748,6 +751,9 @@
   "install.style.background": {
     "label": "Background"
   },
+  "install.style.cursors": {
+    "label": "Cursors"
+  },
   "install.style.icons": {
     "label": "Icons"
   },
@@ -845,6 +851,9 @@
   "remove.theme": {
     "label": "Theme"
   },
+  "remove.cursors": {
+    "label": "Cursors"
+  },
   "remove.icons": {
     "label": "Icons"
   },
@@ -888,7 +897,7 @@
     "label": "Sudoless Docker"
   },
   "remove.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
+    "label": "Hermes"
   },
   "remove.browser.chromium": {
     "label": "Chromium"
@@ -930,16 +939,16 @@
     "label": "SSH Agent"
   },
   "remove.ai.desktop.amp": {
-    "label": "Amp Desktop"
+    "label": "Amp"
   },
   "remove.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
+    "label": "Antigravity"
   },
   "remove.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
+    "label": "ChatGPT"
   },
   "remove.ai.desktop.claude": {
-    "label": "Claude Desktop"
+    "label": "Claude"
   },
   "remove.dictation.hex": {
     "label": "Hex"
@@ -1038,7 +1047,7 @@
     "label": "OpenClaw"
   },
   "remove.ai.desktop.opencode": {
-    "label": "OpenCode Desktop"
+    "label": "OpenCode"
   },
   "remove.ai.desktop.perplexity": {
     "label": "Perplexity"
