@@ -131,6 +131,14 @@ pass "an update where every step works runs all of them, in order"
 [[ $(cat "$test_tmp/steps.orphan-args") == "-y" ]] || fail "an unattended update approves orphan removal"
 pass "an unattended update approves orphan removal"
 
+OMARCHY_UPDATE_PRESERVE_ORPHANS=1 run_update -y ||
+  fail "an update preserving orphan packages reports a failure"
+! grep -q '^omarchy-update-orphan-pkgs ' "$test_tmp/steps" ||
+  fail "an update preserving orphan packages does not remove them"
+grep -Fq -- "$(jq -r '."update.keepingOrphans"' "$ROOT/default/i18n/en/cli.json")" "$test_tmp/out" ||
+  fail "an update explains that orphan packages were kept" "$(cat "$test_tmp/out")"
+pass "an update can explicitly preserve orphaned packages"
+
 if OMARCHY_UPDATE_EXPECTED_LOCAL_SHA=1111111111111111111111111111111111111111 \
   FAILING_STEP=omarchy-local-update-verify run_update -y; then
   fail "a rejected pinned revision must stop the update"

@@ -280,7 +280,11 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
     omarchy-local-enforce
   fi
   ensure_update_authorization
-  omarchy-update-orphan-pkgs -y
+  if [[ ${OMARCHY_UPDATE_PRESERVE_ORPHANS:-0} == "1" ]]; then
+    echo "$(omarchy-i18n update.keepingOrphans)"
+  else
+    omarchy-update-orphan-pkgs -y
+  fi
 
   omarchy-update-analyze-logs "$update_log_start"
 
