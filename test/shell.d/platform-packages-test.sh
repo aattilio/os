@@ -311,6 +311,9 @@ pacman -Sy --noconfirm
 for pkg in example; do
   cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"
   chown -R builder:builder "$pkg_work"
+  su builder -c "
+    makepkg --noconfirm --skippgpcheck --skipchecksums --nodeps -f
+  "
 done
 ISO
 python3 "$ROOT/.github/scripts/local-iso-patch-overlays.py" "$overlay"
@@ -343,7 +346,37 @@ if SRCINFO_FAIL=1 install_build_dependencies /pkg 2>"$work/srcinfo-error"; then
 fi
 [[ ! -e $work/pacman-args ]] || fail "the ISO does not install dependencies after metadata failure"
 unset -f su pacman
-pass "the ISO overlay uses the selected repositories and versioned architecture dependencies"
+eval "$(sed -n '/^register_local_builds() {$/,/^}$/p' "$overlay/builder/build-omarchy-packages.sh")"
+work_dir="$overlay/repository"
+mkdir -p "$work_dir" "$overlay/pkg" "$overlay/db/sync" "$overlay/root"
+cat >"$overlay/pkg/.PKGINFO" <<'PKGINFO'
+pkgname = omarchy-settings
+pkgbase = omarchy-settings
+pkgver = 9999.1-1
+pkgdesc = rehearsal fixture
+url = https://example.invalid
+builddate = 1
+packager = test
+size = 0
+arch = any
+PKGINFO
+bsdtar -czf "$work_dir/omarchy-settings-9999.1-1-any.pkg.tar.gz" -C "$overlay/pkg" .PKGINFO
+online_pacman_conf="$overlay/channel.conf"
+local_pacman_conf="$work_dir/local-pacman.conf"
+printf '[options]\nArchitecture = auto\nSigLevel = Never\n' >"$online_pacman_conf"
+eval "$(sed -n '/^local_pacman_conf="\$work_dir\/local-pacman.conf"$/,/^} >"\$local_pacman_conf"$/p' "$overlay/builder/build-omarchy-packages.sh")"
+pacman() { [[ $* == "--config $local_pacman_conf -Sy --noconfirm" ]]; }
+register_local_builds >/dev/null
+unset -f pacman
+cp -L "$work_dir/omarchy-local-build.db" "$overlay/db/sync/omarchy-local-build.db"
+resolved=$(pacman --config "$online_pacman_conf" --dbpath "$overlay/db" --root "$overlay/root" -Sp 'omarchy-settings=9999.1') ||
+  fail "a locally built unpublished package satisfies its versioned dependency"
+[[ $resolved == *"/omarchy-settings-9999.1-1-any.pkg.tar.gz" ]] ||
+  fail "the ISO selects the matching locally built package" "$resolved"
+if pacman --config "$online_pacman_conf" --dbpath "$overlay/db" --root "$overlay/root" -Sp 'omarchy-settings=9999.2' >/dev/null 2>&1; then
+  fail "a different local version does not satisfy the dependency"
+fi
+pass "the ISO overlay resolves versioned dependencies from selected and locally built repositories"
 
 # Reinstall requests the platform's default channel explicitly; a failed refresh
 # stops the reinstall.

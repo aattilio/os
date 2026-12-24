@@ -88,6 +88,41 @@ if helper not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Package builder preflight changed; update the local overlay")
     source = source.replace(anchor, helper + "\n" + anchor, 1)
+repository_helper = """register_local_builds() {
+  local package_file
+  local -a archives=()
+  shopt -s nullglob
+  for package_file in "$work_dir"/*.pkg.tar.*; do
+    [[ $package_file == *.sig ]] || archives+=("$package_file")
+  done
+  shopt -u nullglob
+  if (( ${#archives[@]} == 0 )); then
+    echo "ERROR: makepkg produced no package archives in $work_dir" >&2
+    return 1
+  fi
+  repo-add "$work_dir/omarchy-local-build.db.tar.gz" "${archives[@]}"
+  pacman --config "$local_pacman_conf" -Sy --noconfirm
+  online_pacman_conf="$local_pacman_conf"
+}
+"""
+if repository_helper not in source:
+    if "register_local_builds() {" in source:
+        raise SystemExit("Local build repository changed; update the local overlay")
+    anchor = 'if [[ ! -d /omarchy-source ]]; then\n'
+    if source.count(anchor) != 1:
+        raise SystemExit("Package builder preflight changed; update the local overlay")
+    source = source.replace(anchor, repository_helper + "\n" + anchor, 1)
+source = replace_once(
+    source,
+    'pacman --config "$online_pacman_conf" -Sy --noconfirm\n',
+    'pacman --config "$online_pacman_conf" -Sy --noconfirm\n'
+    'local_pacman_conf="$work_dir/local-pacman.conf"\n'
+    '{\n'
+    "  printf '[omarchy-local-build]\\nSigLevel = Optional DatabaseOptional\\nServer = file://%s\\n\\n' \"$work_dir\"\n"
+    '  cat "$online_pacman_conf"\n'
+    '} >"$local_pacman_conf"\n',
+    "local build repository configuration",
+)
 source = replace_once(
     source,
     '  cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"\n'
@@ -96,6 +131,13 @@ source = replace_once(
     '  chown -R builder:builder "$pkg_work"\n\n'
     '  install_build_dependencies "$pkg_work"\n',
     "package dependency installation",
+)
+source = replace_once(
+    source,
+    '    makepkg --noconfirm --skippgpcheck --skipchecksums --nodeps -f\n  "\n',
+    '    makepkg --noconfirm --skippgpcheck --skipchecksums --nodeps -f\n  "\n'
+    '  register_local_builds\n',
+    "local build repository registration",
 )
 builder.write_text(iso_source)
 package_builder.write_text(source)
