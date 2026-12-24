@@ -607,6 +607,44 @@ grep -q "published local advanced during the runtime build" "$dev_install/new-ti
 git -C "$source_checkout" merge -q --ff-only aattilio/local
 pass "a changed published tip prevents installation"
 
+printf 'README export-ignore\n' >"$source_checkout/.gitattributes"
+git -C "$source_checkout" add .gitattributes
+git -C "$source_checkout" commit -qm "add export attributes"
+git -C "$source_checkout" push -q aattilio local
+if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
+  GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/attributes-out" 2>&1; then
+  fail "a source with unsupported export attributes must not be built"
+fi
+grep -q "do not support submodules or .gitattributes" "$dev_install/attributes-out" ||
+  fail "the installer explains unsupported source attributes" "$(cat "$dev_install/attributes-out")"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "unsupported source attributes never reach pkexec"
+git -C "$source_checkout" rm -q .gitattributes
+git -C "$source_checkout" commit -qm "remove export attributes"
+git -C "$source_checkout" push -q aattilio local
+pass "tracked export attributes stop the runtime build"
+
+submodule_commit=$(git -C "$source_checkout" rev-parse HEAD)
+git -C "$source_checkout" update-index --add --cacheinfo "160000,$submodule_commit,submodule"
+mkdir "$source_checkout/submodule"
+git -C "$source_checkout" commit -qm "add submodule fixture"
+git -C "$source_checkout" push -q aattilio local
+if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
+  GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
+  OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/submodule-out" 2>&1; then
+  fail "a source with an unsupported submodule must not be built"
+fi
+grep -q "do not support submodules or .gitattributes" "$dev_install/submodule-out" ||
+  fail "the installer explains unsupported submodules" "$(cat "$dev_install/submodule-out")"
+[[ $(wc -l <"$pkexec_log") == 1 ]] || fail "unsupported submodules never reach pkexec"
+git -C "$source_checkout" rm -q --cached submodule
+rmdir "$source_checkout/submodule"
+git -C "$source_checkout" commit -qm "remove submodule fixture"
+git -C "$source_checkout" push -q aattilio local
+pass "tracked submodules stop the runtime build"
+
 for invalid_ref in "not-a-commit" "0000000000000000000000000000000000000000"; do
   printf '%s\n' "$invalid_ref" >"$source_checkout/default/omarchy/local-packaging.ref"
   git -C "$source_checkout" commit -qam "invalid recipe pin"
