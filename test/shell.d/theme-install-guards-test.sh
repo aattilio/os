@@ -346,3 +346,13 @@ filtered_theme=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$sele
 grep -Fq 'Walk Handmade Theme' "$test_tmp/filtered-menu-calls" || fail "the allowed theme is offered"
 ! grep -Fq 'Colors Only' "$test_tmp/filtered-menu-calls" || fail "themes outside the caller rows are not offered"
 pass "the theme selector restricts legacy requests to the caller's themes"
+
+mkdir -p "$switcher_home/.local/state/omarchy/current"
+printf 'colors-only\n' >"$switcher_home/.local/state/omarchy/current/theme.name"
+HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$select_only_bin:$ROOT/bin:$PATH" \
+  OMARCHY_TEST_MENU_CALLS="$test_tmp/preselected-menu-calls" OMARCHY_TEST_THEME_SET_CALLS="$test_tmp/preselected-theme-calls" \
+  bash "$ROOT/bin/omarchy-theme-switcher" --select-only --selected 'Walk Handmade Theme' >/dev/null ||
+  fail "a legacy caller can preselect a different theme"
+grep -Fq -- '--selected Walk Handmade Theme' "$test_tmp/preselected-menu-calls" ||
+  fail "the caller's selected theme takes precedence over the active theme"
+pass "the theme selector honors an explicit legacy selection"
