@@ -323,6 +323,7 @@ select_only_bin="$test_tmp/select-only-bin"
 mkdir -p "$select_only_bin"
 cat >"$select_only_bin/omarchy-menu-select" <<'SH'
 #!/bin/bash
+printf '%s\n' "$*" >>"$OMARCHY_TEST_MENU_CALLS"
 printf 'Walk Handmade Theme\n'
 SH
 cat >"$select_only_bin/omarchy-theme-set" <<'SH'
@@ -331,8 +332,17 @@ printf '%s\n' "$1" >"$OMARCHY_TEST_THEME_SET_CALLS"
 SH
 chmod +x "$select_only_bin/omarchy-menu-select" "$select_only_bin/omarchy-theme-set"
 select_only_theme=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$select_only_bin:$ROOT/bin:$PATH" \
-  OMARCHY_TEST_THEME_SET_CALLS="$test_tmp/select-only-theme-set-calls" \
+  OMARCHY_TEST_MENU_CALLS="$test_tmp/select-only-menu-calls" OMARCHY_TEST_THEME_SET_CALLS="$test_tmp/select-only-theme-set-calls" \
   bash "$ROOT/bin/omarchy-theme-switcher" --select-only) || fail "the theme selector returns the selected key for legacy callers"
 [[ $select_only_theme == "Walk Handmade Theme" ]] || fail "legacy selection returns the exact theme folder key" "$select_only_theme"
 [[ ! -e $test_tmp/select-only-theme-set-calls ]] || fail "legacy selection-only mode does not apply the theme"
 pass "the theme selector returns a folder key without applying the theme"
+
+filtered_theme=$(HOME="$switcher_home" OMARCHY_PATH="$switcher_root" PATH="$select_only_bin:$ROOT/bin:$PATH" \
+  OMARCHY_TEST_MENU_CALLS="$test_tmp/filtered-menu-calls" OMARCHY_TEST_THEME_SET_CALLS="$test_tmp/filtered-theme-calls" \
+  bash "$ROOT/bin/omarchy-theme-switcher" --select-only --only 'Walk Handmade Theme') ||
+  fail "a restricted theme selector returns an allowed theme"
+[[ $filtered_theme == "Walk Handmade Theme" ]] || fail "the restricted selector preserves the exact key"
+grep -Fq 'Walk Handmade Theme' "$test_tmp/filtered-menu-calls" || fail "the allowed theme is offered"
+! grep -Fq 'Colors Only' "$test_tmp/filtered-menu-calls" || fail "themes outside the caller rows are not offered"
+pass "the theme selector restricts legacy requests to the caller's themes"
