@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# omarchy:summary=Watch the downstream local branch and install updates when GitHub Actions merges
+
+set -euo pipefail
+
+checkout=${OMARCHY_SOURCE_PATH:-/omarchy}
+interval=${OMARCHY_LOCAL_WATCH_INTERVAL:-300}
+
+while true; do
+  if git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    if git -C "$checkout" fetch --quiet aattilio local 2>/dev/null; then
+      local_head=$(git -C "$checkout" rev-parse local 2>/dev/null || true)
+      remote_head=$(git -C "$checkout" rev-parse aattilio/local 2>/dev/null || true)
+      if [[ -n $local_head && -n $remote_head && $local_head != "$remote_head" ]]; then
+        omarchy-update-dev || true
+      fi
+    fi
+  fi
+  sleep "$interval"
+done

@@ -1,0 +1,12 @@
+[Unit]
+Description=Watch downstream local branch and install updates
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/share/omarchy/bin/omarchy-update-local-watch
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
