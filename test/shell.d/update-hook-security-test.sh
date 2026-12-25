@@ -26,6 +26,15 @@ printf 'step:pacman %s\n' "$*" >>"$SUDO_TEST_LOG"
 [[ ${SUDO_TEST_FAIL_STEP:-} != "pacman" ]] || exit 17
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/pacman"
+
+cat >"$SUDO_TEST_ROOT/bin/curl" <<'STUB'
+#!/bin/bash
+printf 'curl %s\n' "$*" >>"$SUDO_TEST_LOG"
+printf '{"resultcount":1,"results":[{}]}'
+exit 0
+STUB
+chmod +x "$SUDO_TEST_ROOT/bin/curl"
+
 export OMARCHY_UPDATE_LOGGED=1
 
 # Default to no registered platform boot verifier so hosts with one installed
@@ -419,6 +428,16 @@ cat >"$aur_bin/yay" <<'STUB'
 #!/bin/bash
 printf 'yay %s\n' "$*" >>"$AUR_TEST_LOG"
 exit "${TEST_YAY_RC:-0}"
+STUB
+
+cat >"$aur_bin/curl" <<'STUB'
+#!/bin/bash
+printf 'curl %s\n' "$*" >>"$AUR_TEST_LOG"
+case "$*" in
+  *local-app*|*example-aur*) printf '{"resultcount":1,"results":[{}]}' ;;
+  *) printf '{"resultcount":0,"results":[]}' ;;
+esac
+exit 0
 STUB
 
 chmod +x "$aur_bin/"*

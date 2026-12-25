@@ -55,6 +55,19 @@ is_repo_origin() {
   return 1
 }
 
+# A package that pacman treats as foreign is not necessarily in the AUR.
+# Only packages that actually exist in the AUR can be updated by yay, so check
+# membership at the source instead of assuming every foreign package is a remote
+# AUR package.
+aur_package_exists() {
+  local pkg=$1 response
+
+  response=$(curl -sf --connect-timeout 10 --retry 2 --retry-delay 2 \
+    -A "omarchy-update" \
+    "https://aur.archlinux.org/rpc/?v=5&type=info&arg=$pkg" 2>/dev/null) || return 1
+  (( $(jq -r '.resultcount // 0' <<<"$response" 2>/dev/null || echo 0) > 0 ))
+}
+
 err_file=$(mktemp)
 trap 'rm -f "$err_file"' EXIT
 
@@ -87,7 +100,9 @@ record_foreign_pkg() {
   if is_repo_origin "$pkg_validated" "$pkg_packager"; then
     skipped_repo+=("$pkg_name")
   elif [[ $pkg_reason == "Explicitly installed" ]]; then
-    eligible_explicit+=("$pkg_name")
+    if aur_package_exists "$pkg_name"; then
+      eligible_explicit+=("$pkg_name")
+    fi
   fi
   pkg_name=""
   pkg_packager=""

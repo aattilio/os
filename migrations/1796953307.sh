@@ -1,7 +1,9 @@
 echo "Install Omarchy icons for folders and common file types"
 
 icon_theme_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Omarchy"
-install -Dm644 "$OMARCHY_PATH/config/icons/Omarchy/index.theme" "$icon_theme_dir/index.theme"
+if [[ ! -e $icon_theme_dir/index.theme ]]; then
+  install -Dm644 "$OMARCHY_PATH/config/icons/Omarchy/index.theme" "$icon_theme_dir/index.theme"
+fi
 
 while IFS= read -r -d '' source_icon; do
   relative_path=${source_icon#"$OMARCHY_PATH"/config/icons/Omarchy/}
