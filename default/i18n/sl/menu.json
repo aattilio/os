@@ -1629,5 +1629,17 @@
   },
   "setup.network.wifi": {
     "label": "Wi-Fi"
+  },
+  "appearance.screensaver": {
+    "label": "Ohranjevalnik"
+  },
+  "appearance.screensaver.install": {
+    "label": "Namesti"
+  },
+  "appearance.screensaver.update": {
+    "label": "Posodobi"
+  },
+  "appearance.screensaver.remove": {
+    "label": "Odstrani"
   }
 }

@@ -1629,5 +1629,17 @@
   },
   "setup.network.wifi": {
     "label": "Wi-Fi"
+  },
+  "appearance.screensaver": {
+    "label": "שומר מסך"
+  },
+  "appearance.screensaver.install": {
+    "label": "התקנה"
+  },
+  "appearance.screensaver.update": {
+    "label": "עדכון"
+  },
+  "appearance.screensaver.remove": {
+    "label": "הסרה"
   }
 }

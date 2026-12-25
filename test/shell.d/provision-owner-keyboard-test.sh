@@ -477,7 +477,7 @@ export OMARCHY_FORM_DEFAULTS=$lang/no-defaults
 source "$ROOT/install/provisioning/setup-form.sh"
 # No kmscon here: setup is on the console, with no relaunch to carry on from.
 KMSCON_RESUME=$tmp/no-kmscon-resume
-source <(sed -n '/^fit_console_font() {/,/^}/p; /^initial_language() {/,/^}/p; /^configure_language() {/,/^}/p; /^keyboard_form() {/,/^}/p; /^user_form() {/,/^}/p; /^clear_logo() {/,/^}/p; /^brand_logo() {/,/^}/p; /^brand_console_font() {/,/^}/p; /^confirm_shutdown() {/,/^}/p; /^eula_form() {/,/^}/p; /^run_setup() {/,/^}/p' \
+source <(sed -n '/^fit_console_font() {/,/^}/p; /^initial_language() {/,/^}/p; /^configure_language() {/,/^}/p; /^keyboard_form() {/,/^}/p; /^user_form() {/,/^}/p; /^clear_logo() {/,/^}/p; /^confirm_shutdown() {/,/^}/p; /^eula_form() {/,/^}/p; /^run_setup() {/,/^}/p' \
   "$ROOT/bin/omarchy-provision-owner")
 
 LANGUAGE_FILE=$lang/attempt-language
@@ -663,25 +663,20 @@ export OMARCHY_OEM_DIR=$oem/bundle
 omarchy_oem_tty=/dev/null
 
 omarchy_oem_load
-[[ -z $OMARCHY_OEM_NAME$OMARCHY_OEM_COLOR$OMARCHY_OEM_LOGO$OMARCHY_OEM_EULA ]] || fail "a machine no OEM prepared has no branding and no agreement"
-printf '{"name":"Acme","tagline":"Built by Acme","color":"#ff6a00","eula_title":"Acme Agreement"}\n' >"$oem/bundle/oem.json"
-printf 'ACME\n' >"$oem/bundle/logo.txt"
+[[ -z $OMARCHY_OEM_NAME$OMARCHY_OEM_EULA ]] || fail "a machine no OEM prepared has no agreement"
+printf '{"name":"Acme","eula_title":"Acme Agreement"}\n' >"$oem/bundle/oem.json"
 {
   printf 'Line %d\n' {1..39}
   printf 'wrapped %.0s' {1..40}
   printf '\nLine 40\n'
 } >"$oem/bundle/eula.txt"
 omarchy_oem_load
-[[ $OMARCHY_OEM_NAME == "Acme" && $OMARCHY_OEM_TAGLINE == "Built by Acme" && $OMARCHY_OEM_COLOR == "#ff6a00" && $OMARCHY_OEM_EULA_TITLE == "Acme Agreement" ]] ||
-  fail "the bundle names the OEM, its tagline, its colour and its agreement's title"
-[[ $OMARCHY_OEM_LOGO == "$oem/bundle/logo.txt" && $OMARCHY_OEM_EULA == "$oem/bundle/eula.txt" ]] || fail "the bundle's logo and agreement are found beside it"
-# The colour is written into a console escape, so only a colour may pass.
-printf '{"name":"Acme","color":"#ff6a00]P0000000","eula_title":"Acme Agreement"}\n' >"$oem/bundle/oem.json"
-omarchy_oem_load
-[[ -z $OMARCHY_OEM_COLOR ]] || fail "a colour that is not #RRGGBB is not used"
-pass "the OEM bundle supplies setup's branding and agreement, and only a real colour"
+[[ $OMARCHY_OEM_NAME == "Acme" && $OMARCHY_OEM_EULA_TITLE == "Acme Agreement" ]] ||
+  fail "the bundle names the OEM and its agreement's title"
+[[ $OMARCHY_OEM_EULA == "$oem/bundle/eula.txt" ]] || fail "the bundle's agreement is found beside it"
+pass "the OEM bundle supplies setup's agreement"
 
-# A 24-row console: the logo gives way, leaving 13 rows of the agreement, whose
+# A 24-row console: the logo gives way, above the 8 rows of the agreement, whose
 # 45 wrapped lines end "Line 40".
 agreement() {
   local status=0
@@ -702,14 +697,14 @@ agreement() {
 shown() { grep -oF -- "$1" "$oem/screen" | wc -l; }
 
 agreement enter || fail "Return on the agreement accepts it, the answer in focus"
-(($(shown "Line 13") == 1 && $(shown "Line 14") == 0)) || fail "the agreement opens on its first rows"
+(($(shown "Line 8") == 1 && $(shown "Line 9") == 0)) || fail "the agreement opens on its first rows"
 grep -qF "Acme Agreement" "$oem/screen" || fail "the agreement is shown under the OEM's title"
 OMARCHY_OEM_EULA_TITLE="" agreement enter
 grep -qF "Acme License Agreement" "$oem/screen" || fail "an agreement without a title is named for the OEM"
 agreement up pagedown enter || fail "paging keeps the agreement accepted on Return"
-(($(shown "Line 25") == 1 && $(shown "Line 26") == 0)) || fail "a page down keeps one row of the page before, and up stops at the top"
+(($(shown "Line 15") == 1 && $(shown "Line 16") == 0)) || fail "a page down keeps one row of the page before, and up stops at the top"
 agreement end pagedown down enter || fail "reading to the end and past it still accepts on Return"
-(($(shown "Line 40") == 3 && $(shown "Line 33") == 3)) || fail "the end shows the last rows and stops there" "$(shown "Line 40") $(shown "Line 33")"
+(($(shown "Line 40") == 3 && $(shown "Line 38") == 3 && $(shown "Line 37") == 0)) || fail "the end shows the last rows and stops there" "$(shown "Line 40") $(shown "Line 38") $(shown "Line 37")"
 ! grep -qE '(wrapped ){11}' "$oem/screen" || fail "a long paragraph is wrapped to the column"
 
 status=0; agreement tab enter || status=$?
@@ -719,6 +714,14 @@ status=0; agreement down escape || status=$?
 ((status == OMARCHY_FORM_BACK)) || fail "Esc goes back, as on every other step"
 status=0; agreement interrupt || status=$?
 ((status == OMARCHY_FORM_SIGNAL)) || fail "Ctrl+C is the form's signal, not the end of setup"
+(
+  # A console with room to spare: under the logo, and no taller for it.
+  LINES=100 LOGO_WIDTH=81 LOGO_HEIGHT=10 PADDING_LEFT=0
+  clear_logo() { echo LOGO; }
+  omarchy_oem_read_key() { OMARCHY_OEM_KEY=enter; }
+  omarchy_oem_eula >"$oem/screen"
+)
+(($(shown LOGO) == 1 && $(shown "Line 8") == 1 && $(shown "Line 9") == 0)) || fail "a tall console shows the agreement under the logo, at the form's height"
 pass "the agreement scrolls within its text, wraps it, and reports accept, decline, Esc and Ctrl+C"
 
 # The keys as the Linux console sends them, through the reader itself: the
@@ -759,19 +762,6 @@ pass "the agreement scrolls within its text, wraps it, and reports accept, decli
 )
 pass "the agreement reads the console's own key sequences, and takes Ctrl+C as a signal"
 
-# A logo is art, and art can open with dashes: it is drawn, not read as an option.
-if command -v gum >/dev/null; then
-  (
-    measure_terminal() { PADDING_LEFT=0; }
-    LOGO_COLOR=2 LOGO_PATH=$oem/dashes.txt
-    printf -- '--ACME--\n' >"$LOGO_PATH"
-    clear_logo | grep -qF -- '--ACME--' || fail "a logo that opens with dashes is drawn"
-  )
-  pass "a logo that opens with dashes is drawn"
-else
-  skip "gum is not installed; a logo that opens with dashes is drawn"
-fi
-
 # Declining is not a dead end and not an accident: the owner goes back to the
 # agreement unless they choose to shut down, and only accepting moves on.
 cat >"$stub_bin/systemctl" <<SH
@@ -779,16 +769,12 @@ cat >"$stub_bin/systemctl" <<SH
 echo "systemctl \$*" >>"$oem/calls"
 SH
 chmod +x "$stub_bin/systemctl"
-# eula_form as setup runs it, with the console's font left alone.
+# eula_form as setup runs it.
 agreement_form() {
   PADDING_LEFT=0 LOGO_WIDTH=81 LOGO_PATH=$oem/omarchy-logo.txt LOGO_HEIGHT=10 LOGO_COLOR=2 EULA_ACCEPTED_AT=""
-  BRAND_LOGO_PATH=$OMARCHY_OEM_LOGO BRAND_LOGO_HEIGHT=1 BRAND_LOGO_COLOR=9
-  brand_console_font() { :; }
-  fit_console_font() { echo form-font >>"$oem/calls"; }
 }
 (
   agreement_form
-  fit_console_font() { :; }
   clear_logo() { :; }
   step() { :; }
   say() { :; }
@@ -817,7 +803,6 @@ agreement_form() {
 : >"$oem/calls"
 (
   agreement_form
-  fit_console_font() { :; }
   clear_logo() { :; }
   step() { :; }
   say() { :; }
@@ -831,7 +816,6 @@ agreement_form() {
   # Ctrl+C offers the reboot every step offers; turned down, the agreement is
   # back, and Esc from it is the form's step back with nothing accepted.
   agreement_form
-  fit_console_font() { :; }
   answers=("$OMARCHY_FORM_SIGNAL" "$OMARCHY_FORM_BACK")
   omarchy_oem_eula() {
     local answer=${answers[0]}
@@ -855,9 +839,6 @@ agreement_form() {
 )
 pass "a declined agreement comes back until it is accepted or the machine is shut down, and acceptance is recorded"
 
-# The brand is on the screens setup opens and ends on. The steps between are
-# under Omarchy's logo, and the form's own font is back once the agreement is
-# answered.
 printf 'OMARCHY\n' >"$oem/omarchy-logo.txt"
 printf '⣿⣷⣄ ⢀⣴⣿\n' >"$oem/bundle/logo.txt"
 (
@@ -983,11 +964,15 @@ sed "s|/usr/share/systemd/kbd-model-map|$kms/kbd-model-map|g" \
 source "$ROOT/install/provisioning/setup-form.sh"
 source "$kms/kmscon.sh"
 
-[[ $(omarchy_keymap_xkb us) == "us pc105+inet - terminate:ctrl_alt_bksp" ]] || fail "a US keymap types US in kmscon" "$(omarchy_keymap_xkb us)"
+read -r _ us_layout us_model us_variant us_options _ < <(grep -m1 '^us[[:blank:]]' "$model_map") ||
+  fail "systemd provides an XKB mapping for the US keymap"
+us_mapping=$(omarchy_keymap_xkb us)
+[[ $us_layout == "us" && $us_mapping == "us $us_model $us_variant $us_options" ]] ||
+  fail "a US keymap uses systemd's US mapping in kmscon" "$us_mapping"
 [[ $(omarchy_keymap_xkb de-latin1-nodeadkeys) == "de pc105 nodeadkeys terminate:ctrl_alt_bksp" ]] ||
   fail "kmscon types the layout systemd pairs with a keymap" "$(omarchy_keymap_xkb de-latin1-nodeadkeys)"
 [[ $(omarchy_keymap_xkb cz) == "cz,us - qwerty, grp:shifts_toggle,grp_led:scroll" ]] ||
-  fail "kmscon types the form's own layout for a keymap systemd lacks" "$(omarchy_keymap_xkb cz)"
+  fail "kmscon uses the form's Czech QWERTY layout even when systemd has a Czech mapping" "$(omarchy_keymap_xkb cz)"
 [[ $(omarchy_keymap_xkb ua) == "us,ua - - grp:shifts_toggle,grp_led:scroll" &&
   $(omarchy_keymap_xkb bg-cp1251) == "us,bg - ,phonetic grp:shifts_toggle,grp_led:scroll" ]] ||
   fail "kmscon starts a non-Latin layout of the form's in US, its variant kept" "$(omarchy_keymap_xkb ua) / $(omarchy_keymap_xkb bg-cp1251)"
