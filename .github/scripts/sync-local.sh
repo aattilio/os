@@ -7,16 +7,58 @@ upstream_remote=${OMARCHY_TEST_UPSTREAM_REMOTE:-https://github.com/omacom/omarch
 sync_state=$(mktemp -d)
 trap 'rm -rf "$sync_state"' EXIT
 
-resolve_with_local_wins() {
-  local path
+# Only the declared local policy may resolve a conflict automatically. Anything
+# else stops the sync, so a structural upstream change is visible instead of
+# being replaced by the local side without notice.
+policy_resolves_conflict() {
+  local path=$1 entry
+  while IFS= read -r entry; do
+    entry=${entry%%#*}
+    entry=$(printf '%s' "$entry" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    [[ -n $entry ]] || continue
+    # shellcheck disable=SC2254
+    case $path in
+      $entry|$entry/*) return 0 ;;
+    esac
+  done < .github/local-policy/removed-paths
+  case $path in
+    install/*.packages|default/i18n/*|default/omarchy/omarchy-menu.jsonc) return 0 ;;
+  esac
+  return 1
+}
+
+resolve_policy_conflicts() {
+  local path blocked=0
   git diff --name-only --diff-filter=U -z >"$sync_state/unmerged-paths"
   while IFS= read -r -d '' path; do
-    if ! git checkout --ours -- "$path" 2>/dev/null; then
-      git rm -f -- "$path"
-    else
-      git add -- "$path"
+    if ! policy_resolves_conflict "$path"; then
+      printf 'Conflict outside the local policy: %s\n' "$path" >&2
+      blocked=1
+      continue
     fi
+    case $path in
+      install/*.packages)
+        # Keep upstream manifest edits; the policy pass reapplies removals.
+        if git checkout --theirs -- "$path" 2>/dev/null || git checkout --ours -- "$path" 2>/dev/null; then
+          git add -- "$path"
+        else
+          git rm -f -- "$path"
+        fi
+        ;;
+      *)
+        if ! git checkout --ours -- "$path" 2>/dev/null; then
+          git rm -f -- "$path"
+        else
+          git add -- "$path"
+        fi
+        ;;
+    esac
   done <"$sync_state/unmerged-paths"
+  if (( blocked )); then
+    echo "Error: the sync found conflicts outside the local policy; aborting instead of merging with local-wins." >&2
+    git merge --abort || true
+    exit 1
+  fi
 }
 
 merge_ref() {
@@ -29,10 +71,14 @@ merge_ref() {
     echo "Error: $message would fast-forward local past its published state; refusing." >&2
     exit 1
   fi
-  if git merge --no-edit -X ours "$ref"; then
+  if git merge --no-edit --no-ff "$ref"; then
     return
   fi
-  resolve_with_local_wins
+  if ! git rev-parse --verify -q MERGE_HEAD >/dev/null; then
+    echo "Error: merging $message failed before producing a merge." >&2
+    exit 1
+  fi
+  resolve_policy_conflicts
   git commit --no-edit
 }
 

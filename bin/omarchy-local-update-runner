@@ -70,6 +70,30 @@ while IFS= read -r name; do unset "$name"; done < <(compgen -v GIT_)
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_SSH_COMMAND=/usr/bin/ssh
 if [[ $actions == true ]]; then
   export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+  # Recheck the Actions workflow_run contract at the privilege boundary: the
+  # workflow YAML conditions alone are not trusted by the runner.
+  if [[ ${GITHUB_EVENT_NAME:-} != "workflow_run" || ${GITHUB_REPOSITORY:-} != "aattilio/os" ||
+    ${GITHUB_REF:-} != "refs/heads/local" ||
+    ${GITHUB_WORKFLOW_REF:-} != "aattilio/os/.github/workflows/local-update.yml@refs/heads/local" ]]; then
+    echo "Error: the update runner only accepts the local-update workflow_run on aattilio/os:local." >&2
+    exit 1
+  fi
+  event_path=${GITHUB_EVENT_PATH:-}
+  if [[ -z $event_path || ! -f $event_path || ! -r $event_path ]]; then
+    echo "Error: the workflow_run event payload is missing." >&2
+    exit 1
+  fi
+  if ! jq -e --arg sha "$sha" '
+    .workflow_run.head_sha == $sha and
+    .workflow_run.head_branch == "local" and
+    .workflow_run.head_repository.full_name == "aattilio/os" and
+    .workflow_run.path == ".github/workflows/test.yml" and
+    (.workflow_run.event == "push" or .workflow_run.event == "workflow_dispatch") and
+    .workflow_run.conclusion == "success"
+  ' "$event_path" >/dev/null 2>&1; then
+    echo "Error: the workflow_run event does not describe the tested local revision." >&2
+    exit 1
+  fi
 fi
 if [[ $actions == true ]]; then
   # The persistent target and packaged runtime are fixed in Actions. A caller

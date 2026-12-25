@@ -1,6 +1,5 @@
 [Unit]
-Description=Watch downstream local branch and install updates
-After=graphical-session.target
+Description=Watch downstream local branch and install updates outside a graphical session
 
 [Service]
 Type=simple

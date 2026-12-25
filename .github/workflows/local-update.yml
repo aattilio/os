@@ -21,6 +21,7 @@ jobs:
     if: >-
       github.repository == 'aattilio/os' &&
       github.event.workflow_run.head_repository.full_name == 'aattilio/os' &&
+      github.event.workflow_run.head_repository.id == github.repository_id &&
       github.event.workflow_run.head_branch == 'local' &&
       github.event.workflow_run.path == '.github/workflows/test.yml' &&
       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
@@ -28,7 +29,7 @@ jobs:
     runs-on: [self-hosted, omarchy-local, Linux]
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7.0.1
         with:
           # The Actions checkout is verification-only and is never a PATH or
           # entrypoint for the self-hosted update. The persistent target is

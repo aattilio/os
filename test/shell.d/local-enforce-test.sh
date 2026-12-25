@@ -146,6 +146,7 @@ mkdir -p "$seed/.github/scripts" "$seed/.github/local-policy"
 cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$seed/.github/scripts/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$seed/.github/local-policy/"
+printf 'removed.txt\n' >>"$seed/.github/local-policy/removed-paths"
 git -C "$seed" add -A
 git -C "$seed" commit -qm base
 
@@ -202,21 +203,48 @@ chmod +x "$sync_root/bin/git"
 export GIT_CONFIG_GLOBAL="$sync_root/gitconfig"
 export GIT_CONFIG_SYSTEM=/dev/null
 
+# A conflict outside the local policy must stop the sync instead of being
+# resolved with local-wins and leaving the branch silently diverged.
+if (
+  cd "$sync_root/work"
+  PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
+    bash "$ROOT/.github/scripts/sync-local.sh"
+) >"$sync_root/out" 2>&1; then
+  fail "CI sync resolves an unmanaged conflict with local-wins"
+fi
+grep -q "Conflict outside the local policy: keep.txt" "$sync_root/out" ||
+  fail "CI sync does not name the unmanaged conflict" "$(cat "$sync_root/out")"
+[[ -z $(git -C "$sync_root/work" status --porcelain) ]] ||
+  fail "CI sync leaves the checkout dirty after an aborted conflict"
+git -C "$sync_root/work" fetch -q origin
+[[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
+  fail "CI sync publishes after an unmanaged conflict"
+
+# Resolve the unmanaged upstream edit, then let the policy handle the remaining
+# conflicts: a locally deleted path and a package manifest.
+printf 'base\n' >"$sync_root/upstream-work/keep.txt"
+printf 'upstream-package\n' >>"$sync_root/upstream-work/install/omarchy-base.packages"
+git -C "$sync_root/upstream-work" add -A
+git -C "$sync_root/upstream-work" commit -qm 'upstream policy-managed edits'
+git -C "$sync_root/upstream-work" push -q origin quattro
+
 (
   cd "$sync_root/work"
   PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
     bash "$ROOT/.github/scripts/sync-local.sh"
 ) >"$sync_root/out" 2>&1 || fail "the local CI sync fails" "$(cat "$sync_root/out")"
-[[ $(<"$sync_root/work/keep.txt") == "local" ]] || fail "CI sync does not keep the local side of a conflict"
+[[ $(<"$sync_root/work/keep.txt") == "local" ]] || fail "CI sync does not keep the local file"
 [[ ! -e $sync_root/work/removed.txt ]] || fail "CI sync restores a locally deleted path"
 ! grep -qx "removed-package" "$sync_root/work/install/omarchy-base.packages" ||
   fail "CI sync restores a locally removed package"
+grep -qx "upstream-package" "$sync_root/work/install/omarchy-base.packages" ||
+  fail "CI sync drops an upstream package addition that conflicted"
 grep -qx "new-upstream-arm-app" "$sync_root/work/install/omarchy-aarch64.packages" ||
   fail "CI sync drops an unrelated upstream package addition"
 git -C "$sync_root/work" fetch -q origin
 [[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
   fail "CI sync does not publish the enforced local branch"
-pass "CI sync preserves local deletions and local-wins conflicts"
+pass "CI sync resolves only policy conflicts and stops on the rest"
 
 printf 'unpublished\n' >"$sync_root/work/unpublished.txt"
 git -C "$sync_root/work" add unpublished.txt

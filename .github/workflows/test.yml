@@ -53,9 +53,19 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
         with:
-          repository: omacom/omarchy-pkgs
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omarchy-cpp-replacements
           path: src/omarchy-pkgs
           persist-credentials: false
+      - name: Verify the packaging checkout matches local-packaging.ref
+        run: |
+          set -euo pipefail
+          expected=$(tr -d '[:space:]' < src/omarchy/default/omarchy/local-packaging.ref)
+          actual=$(git -C src/omarchy-pkgs rev-parse HEAD)
+          if [[ $actual != "$expected" ]]; then
+            echo "::error::omarchy-pkgs checkout $actual does not match local-packaging.ref $expected"
+            exit 1
+          fi
 
       # Fetch the current release VM image and pull the prebuilt QEMU container
       # concurrently. On Namespace runners with a bundled cache volume, the

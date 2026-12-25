@@ -6,9 +6,26 @@ set -euo pipefail
 
 checkout=${OMARCHY_SOURCE_PATH:-/omarchy}
 interval=${OMARCHY_LOCAL_WATCH_INTERVAL:-300}
+once=${OMARCHY_LOCAL_WATCH_ONCE:-0}
+
+# A runtime package swap must not run under a live desktop: it can replace the
+# shell or compositor files mid-session. Defer until no graphical session runs.
+graphical_session_active() {
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] ||
+    pgrep -x Hyprland >/dev/null 2>&1 ||
+    pgrep -x quickshell >/dev/null 2>&1; then
+    return 0
+  fi
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user is-active --quiet graphical-session.target 2>/dev/null && return 0
+  fi
+  return 1
+}
 
 while true; do
-  if git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if graphical_session_active; then
+    :
+  elif git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     if git -C "$checkout" fetch --quiet aattilio local 2>/dev/null; then
       local_head=$(git -C "$checkout" rev-parse local 2>/dev/null || true)
       remote_head=$(git -C "$checkout" rev-parse aattilio/local 2>/dev/null || true)
@@ -16,6 +33,9 @@ while true; do
         omarchy-update-dev || true
       fi
     fi
+  fi
+  if (( once )); then
+    break
   fi
   sleep "$interval"
 done

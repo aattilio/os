@@ -447,3 +447,62 @@ grep -q 'built package identity does not match' "$rw/bad-err" ||
   fail "the package identity mismatch was not explained" "$(cat "$rw/bad-err")"
 rm -f "$rw/bad"
 pass "local runtime rejects a package identity mismatch before installation"
+
+# The privilege boundary rechecks the Actions workflow_run contract itself.
+if GITHUB_ACTIONS=true GITHUB_EVENT_NAME=push GITHUB_REPOSITORY=aattilio/os \
+  GITHUB_REF=refs/heads/local \
+  GITHUB_WORKFLOW_REF='aattilio/os/.github/workflows/local-update.yml@refs/heads/local' \
+  HOME="$test_tmp/home" XDG_STATE_HOME="$test_tmp/state" PATH="$stub_bin:$PATH" \
+  bash -p "$ROOT/bin/omarchy-local-update-runner" "$sha" "$workspace" \
+  >"$test_tmp/actions.out" 2>&1; then
+  fail "the runner accepted a non-workflow_run Actions event"
+fi
+grep -q "only accepts the local-update workflow_run" "$test_tmp/actions.out" ||
+  fail "the runner did not explain the rejected Actions event" "$(cat "$test_tmp/actions.out")"
+if GITHUB_ACTIONS=true GITHUB_EVENT_NAME=workflow_run GITHUB_REPOSITORY=aattilio/os \
+  GITHUB_REF=refs/heads/local \
+  GITHUB_WORKFLOW_REF='aattilio/os/.github/workflows/local-update.yml@refs/heads/local' \
+  HOME="$test_tmp/home" XDG_STATE_HOME="$test_tmp/state" PATH="$stub_bin:$PATH" \
+  bash -p "$ROOT/bin/omarchy-local-update-runner" "$sha" "$workspace" \
+  >"$test_tmp/actions.out" 2>&1; then
+  fail "the runner accepted a workflow_run without its event payload"
+fi
+grep -q "event payload is missing" "$test_tmp/actions.out" ||
+  fail "the runner did not explain the missing event payload" "$(cat "$test_tmp/actions.out")"
+pass "the runner rechecks the workflow_run contract at the privilege boundary"
+
+# The background watcher defers while a graphical session is active.
+watch_bin="$test_tmp/watch-bin"
+mkdir -p "$watch_bin"
+cat >"$watch_bin/git" <<'SH'
+#!/bin/bash
+case "$*" in
+  *"rev-parse --is-inside-work-tree"*) echo true ;;
+  *"rev-parse aattilio/local"*) echo bbb ;;
+  *"rev-parse local"*) echo aaa ;;
+  *" fetch "*) exit 0 ;;
+esac
+SH
+cat >"$watch_bin/omarchy-update-dev" <<SH
+#!/bin/bash
+printf 'updated\\n' >>'$test_tmp/watch-log'
+SH
+cat >"$watch_bin/pgrep" <<'SH'
+#!/bin/bash
+exit "${WATCH_SESSION_ACTIVE:-0}"
+SH
+cat >"$watch_bin/systemctl" <<'SH'
+#!/bin/bash
+exit "${WATCH_SESSION_ACTIVE:-0}"
+SH
+chmod +x "$watch_bin/"*
+: >"$test_tmp/watch-log"
+WATCH_SESSION_ACTIVE=0 OMARCHY_LOCAL_WATCH_ONCE=1 OMARCHY_SOURCE_PATH="$workspace" \
+  env -u HYPRLAND_INSTANCE_SIGNATURE PATH="$watch_bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-local-watch"
+[[ ! -s $test_tmp/watch-log ]] || fail "the watcher updates during a graphical session"
+WATCH_SESSION_ACTIVE=1 OMARCHY_LOCAL_WATCH_ONCE=1 OMARCHY_SOURCE_PATH="$workspace" \
+  env -u HYPRLAND_INSTANCE_SIGNATURE PATH="$watch_bin:$PATH" \
+  bash "$ROOT/bin/omarchy-update-local-watch"
+grep -qx updated "$test_tmp/watch-log" || fail "the watcher does not update outside a graphical session"
+pass "the background watcher defers while a graphical session is active"
