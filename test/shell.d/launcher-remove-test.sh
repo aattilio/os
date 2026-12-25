@@ -22,7 +22,7 @@ SCRIPT
 
 write_fake_command omarchy-webapp-remove web
 write_fake_command omarchy-tui-remove tui
-write_fake_command omarchy-launch-presentation-terminal terminal
+write_fake_command omarchy-remove-app remove
 
 cat >"$tmp_dir/bin/omarchy-notification-send" <<'SCRIPT'
 #!/bin/bash

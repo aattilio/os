@@ -5,10 +5,23 @@
 
 set -e
 
-[[ ${1:-} == "-h" || ${1:-} == "--help" ]] && exec omarchy webapp remove all --help
-
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-APP_DIR="${1:-$DATA_HOME/applications}"
+APP_DIR=""
+keep_list=""
+while (( $# )); do
+  case $1 in
+    -h|--help) exec omarchy webapp remove all --help ;;
+    --keep-listed)
+      keep_list=${2:?--keep-listed needs a file}
+      shift 2
+      ;;
+    *)
+      APP_DIR=$1
+      shift
+      ;;
+  esac
+done
+APP_DIR="${APP_DIR:-$DATA_HOME/applications}"
 ICON_DIR="$DATA_HOME/icons/hicolor/256x256/apps"
 OLD_ICON_DIR="$DATA_HOME/applications/icons"
 

@@ -37,8 +37,9 @@ resolve_policy_conflicts() {
       continue
     fi
     case $path in
-      install/*.packages)
-        # Keep upstream manifest edits; the policy pass reapplies removals.
+      install/*.packages|default/i18n/*)
+        # Upstream owns package manifests and translation catalogs; the policy
+        # pass reapplies removals and prunes deleted menu rows afterwards.
         if git checkout --theirs -- "$path" 2>/dev/null || git checkout --ours -- "$path" 2>/dev/null; then
           git add -- "$path"
         else

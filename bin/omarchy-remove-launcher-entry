@@ -48,7 +48,7 @@ fi
 # its own rather than as a child the shell would take down with it.
 uninstall() {
   echo "terminal"
-  omarchy-launch-presentation-terminal "$1" &>/dev/null &
+  setsid omarchy-remove-app "${entry_name:-$desktop_name}" "$@" &>/dev/null &
 }
 
 desktop_file=""
