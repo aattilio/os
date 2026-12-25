@@ -97,9 +97,9 @@ build_local_runtime() {
   # against both CI and the current published local tip before any archive or
   # package recipe is read.
   /usr/bin/git --git-dir="$source_repo" fetch --quiet --no-tags \
-    https://github.com/aattilio/os.git '+refs/heads/local:refs/remotes/origin/local'
+    https://github.com/aattilio/os.git '+refs/heads/local:refs/remotes/downstream/local'
   local published
-  published=$(/usr/bin/git --git-dir="$source_repo" rev-parse refs/remotes/origin/local)
+  published=$(/usr/bin/git --git-dir="$source_repo" rev-parse refs/remotes/downstream/local)
   [[ $published == "$sha" ]] || reject "the published local tip is not the tested revision $sha"
   /usr/bin/git --git-dir="$source_repo" cat-file -e "$sha^{commit}"
   /usr/bin/git --git-dir="$source_repo" fsck --full --no-reflogs
@@ -116,10 +116,10 @@ build_local_runtime() {
   fi
   /usr/bin/git --git-dir="$recipe_repo" fetch --quiet --no-tags \
     https://github.com/aattilio/omarchy-pkgs.git \
-    '+refs/heads/feat/omarchy-cpp-replacements:refs/remotes/origin/feat/omarchy-cpp-replacements'
+    '+refs/heads/feat/omarchy-cpp-replacements:refs/remotes/downstream/feat/omarchy-cpp-replacements'
   /usr/bin/git --git-dir="$recipe_repo" cat-file -e "$package_ref^{commit}"
   /usr/bin/git --git-dir="$recipe_repo" merge-base --is-ancestor "$package_ref" \
-    refs/remotes/origin/feat/omarchy-cpp-replacements
+    refs/remotes/downstream/feat/omarchy-cpp-replacements
   /usr/bin/git --git-dir="$recipe_repo" fsck --full --no-reflogs
   [[ ! -e $recipe_repo/objects/info/alternates && ! -e $recipe_repo/shallow &&
     ! -e $recipe_repo/info/grafts ]] || reject "the recipe object store is not self-contained"

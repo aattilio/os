@@ -2,6 +2,15 @@
 
 Omarchy is a beautiful, fun & agentic Linux distribution by DHH.
 
+## Git remotes
+
+The default source checkout uses two remotes and no `origin`:
+
+- `downstream` - `aattilio/os` (published local branch)
+- `upstream` - `omacom/omarchy` (upstream mainline)
+
+`origin` and `fork` are not used.
+
 Read more at [omarchy.org](https://omarchy.org).
 
 ## The Omarchy Manual

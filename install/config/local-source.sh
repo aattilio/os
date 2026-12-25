@@ -36,7 +36,7 @@ fi
 
 clone_checkout() {
   git clone --quiet --filter=blob:none --single-branch --branch "$source_branch" \
-    "$source_repo" "$source_path"
+    --origin downstream "$source_repo" "$source_path"
   git -C "$source_path" remote add upstream https://github.com/omacom/omarchy.git || true
   git -C "$source_path" fetch --quiet --filter=blob:none upstream || true
   chown -R "$OMARCHY_INSTALL_USER":"$OMARCHY_INSTALL_USER" "$source_path"

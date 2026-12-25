@@ -156,7 +156,7 @@ runner_config_safe() {
     fi
   fi
   if [[ $actions == true ]]; then
-    remote_url=$("$git_bin" -C "$checkout" config --local --get remote.origin.url) || return 1
+    remote_url=$("$git_bin" -C "$checkout" config --local --get remote.downstream.url) || return 1
     [[ $remote_url == https://github.com/aattilio/os.git ||
       $remote_url == https://github.com/aattilio/os ||
       $remote_url == ssh://git@github.com/aattilio/os.git ||
@@ -174,14 +174,14 @@ runner_prepare_repo() {
   if grep -q -E '^(core\.repositoryformatversion=1|extensions\.|remote\..*\.(promisor|partialclonefilter)=)' <<<"$config" ||
     [[ -e $checkout/.git/shallow ]]; then
     if [[ -e $checkout/.git/shallow ]]; then
-      runner_git "$checkout" fetch --unshallow --refetch --no-tags --no-filter origin \
-        '+refs/heads/local:refs/remotes/origin/local' || return 1
+      runner_git "$checkout" fetch --unshallow --refetch --no-tags --no-filter downstream \
+        '+refs/heads/local:refs/remotes/downstream/local' || return 1
     else
-      runner_git "$checkout" fetch --refetch --no-tags --no-filter origin \
-        '+refs/heads/local:refs/remotes/origin/local' || return 1
+      runner_git "$checkout" fetch --refetch --no-tags --no-filter downstream \
+        '+refs/heads/local:refs/remotes/downstream/local' || return 1
     fi
-    "$git_bin" -C "$checkout" config --local --unset-all remote.origin.promisor 2>/dev/null || true
-    "$git_bin" -C "$checkout" config --local --unset-all remote.origin.partialclonefilter 2>/dev/null || true
+    "$git_bin" -C "$checkout" config --local --unset-all remote.downstream.promisor 2>/dev/null || true
+    "$git_bin" -C "$checkout" config --local --unset-all remote.downstream.partialclonefilter 2>/dev/null || true
     "$git_bin" -C "$checkout" config --local --unset-all extensions.partialclone 2>/dev/null || true
     if [[ $("$git_bin" -C "$checkout" config --local --get core.repositoryformatversion 2>/dev/null || true) == 1 ]]; then
       "$git_bin" -C "$checkout" config --local core.repositoryformatversion 0 || return 1

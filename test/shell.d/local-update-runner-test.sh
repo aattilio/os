@@ -350,8 +350,8 @@ git -C "$rw/recipe" add .
 git -C "$rw/recipe" commit -qm "recipe fixture"
 rw_recipe_sha=$(git -C "$rw/recipe" rev-parse HEAD)
 git init -q --bare -b feat/omarchy-cpp-replacements "$rw/recipe-remote.git"
-git -C "$rw/recipe" remote add origin "$rw/recipe-remote.git"
-git -C "$rw/recipe" push -q origin feat/omarchy-cpp-replacements
+git -C "$rw/recipe" remote add downstream "$rw/recipe-remote.git"
+git -C "$rw/recipe" push -q downstream feat/omarchy-cpp-replacements
 
 git init -q -b local "$rw/source"
 git -C "$rw/source" config user.name "Root worker test"
@@ -363,8 +363,8 @@ git -C "$rw/source" commit -qm "source fixture"
 rw_source_sha=$(git -C "$rw/source" rev-parse HEAD)
 rw_count=$(git -C "$rw/source" rev-list --count HEAD)
 git init -q --bare -b local "$rw/source-remote.git"
-git -C "$rw/source" remote add origin "$rw/source-remote.git"
-git -C "$rw/source" push -q origin local
+git -C "$rw/source" remote add downstream "$rw/source-remote.git"
+git -C "$rw/source" push -q downstream local
 
 cat >"$rw/ci-ok" <<SH
 #!/bin/bash
