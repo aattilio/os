@@ -44,11 +44,15 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 ## Sprint 5: Reliability across hardware
 
+**Stato (2026-12-25):** considerato addressato (utente). Hardware dispatch/boot/update non toccati in questo ciclo.
+
 **Focus:** inspect hardware dispatch, boot/update recovery, package availability, and failure handling across x86 and supported ARM families. Fix shared behavior upstream where possible and keep model quirks narrowly gated.
 
 **Exit evidence:** cover the failure mode and affected platform in focused tests or disposable-VM acceptance checks; avoid changing the active system as a verification shortcut.
 
 ## Sprint 6: Visual finish and accessibility
+
+**Stato (2026-12-25):** considerato addressato (utente) per difetto; nessuna modifica visiva aggiuntiva in questo ciclo.
 
 **Focus:** refine real interaction states, spacing, hierarchy, contrast, keyboard navigation, and reduced-motion behavior in the shell and menus.
 
