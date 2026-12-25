@@ -84,13 +84,8 @@ Omarchy spouští hooky v několika okamžicích a můžete na ně navěsit vlas
 | ----- | ------------ |
 | `post-boot` | Hned po spuštění desktopu |
 | `post-update` | Ke konci `omarchy update`, po balíčcích, migracích a restartech služeb, před aktualizací nástrojů mise |
-<<<<<<< HEAD
-| `pre-refresh-pacman` | Po tom, co `omarchy refresh pacman` znovu synchronizuje konfiguraci balíčků, před aktualizací balíčků; přepnutí kanálu jej spustí během téhož kroku obnovení |
-| `theme-set` | Po změně tématu (název tématu v `$1`) |
-=======
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Po změně motivu (název motivu v `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `font-set` | Po změně písma (název písma v `$1`) |
 | `battery-low` | Když je baterie vybitá (procento v `$1`) |
 
@@ -103,8 +98,4 @@ Dvě poznámky k hookům balíčků:
 
 ### Hackování samotného Omarchy
 
-<<<<<<< HEAD
-Podívejte, je to váš počítač. Můžete si s ním dělat, co chcete. Ale pokud trváte na změně interních souborů Omarchy, neupravujte `/usr/share/omarchy`. Přepněte místo toho na dev kanál přes _Update > Channel > Dev_. Tím se Omarchy propojí s git checkoutem zdrojového kódu v `~/omarchy`, který můžete libovolně měnit dle libosti. Nikdo vám tu nebude říkat, co máte dělat!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

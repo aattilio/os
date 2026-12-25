@@ -29,15 +29,9 @@ Omarchy-র প্রায় সবকিছুই প্লেইন টে�
 
 | কী | কীভাবে | এটি কী করে |
 | --- | --- | --- |
-<<<<<<< HEAD
-| একটি কনফিগ | Omarchy মেনুতে _Update > Config_ | আপনি যে কনফিগটি বেছে নেবেন সেটিকে Omarchy-র ডিফল্টে রিসেট করে |
-| সমস্ত কনফিগ | `omarchy reinstall configs` | প্রতিটি কনফিগকে ডিফল্টে রিসেট করে |
-| কনফিগ এবং প্যাকেজ | `omarchy reinstall` | সমস্ত ডিফল্ট Omarchy প্যাকেজ পুনরায় ইনস্টল করে, আপনাকে stable চ্যানেলে রাখে (Apple Silicon-এ edge), অতিরিক্ত নতুন যেকোনো প্যাকেজকে ডাউনগ্রেড করে, এবং সমস্ত কনফিগারেশন ফাইল রিসেট করে |
-=======
 | একটি কনফিগ | Omarchy মেনুতে _Update > Config_ | আপনি যে কনফিগ বেছে নেন, সেটিকে Omarchy-র ডিফল্টে রিসেট করে |
 | সব কনফিগ | `omarchy reinstall configs` | প্রতিটি কনফিগকে ডিফল্টে রিসেট করে |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 তিনটিই যেসব কনফিগ রিসেট করে সেগুলোতে আপনার নিজের পরিবর্তনগুলোর উপর লিখে ফেলে, তাই যা যা রাখতে চান আগে কপি করে নিন।
 
@@ -88,21 +82,12 @@ Omarchy হাতেগোনা কয়েকটি মুহূর্তে 
 
 | ইভেন্ট | কখন এটি চলে |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | ডেস্কটপ চালু হওয়ার ঠিক পরে |
-| `post-update` | `omarchy update`-এর শেষের কাছাকাছি, প্যাকেজ, মাইগ্রেশন এবং সার্ভিস পুনরায় চালুর পরে, mise টুলগুলো আপডেট হওয়ার আগে |
-| `pre-refresh-pacman` | `omarchy refresh pacman` প্যাকেজ কনফিগ পুনরায় সিঙ্ক করার পরে, প্যাকেজ আপডেট করার আগে; একটি চ্যানেল পরিবর্তন সেই একই রিফ্রেশ ধাপের সময় এটি চালায় |
-| `theme-set` | একটি থিম পরিবর্তনের পরে (`$1`-এ থিমের নাম) |
-| `font-set` | একটি ফন্ট পরিবর্তনের পরে (`$1`-এ ফন্টের নাম) |
-| `battery-low` | ব্যাটারি কমে গেলে (`$1`-এ শতাংশ) |
-=======
 | `post-boot` | ডেস্কটপ শুরু হওয়ার ঠিক পরে |
 | `post-update` | `omarchy update`-এর প্রায় শেষে, প্যাকেজ, মাইগ্রেশন এবং সার্ভিস রিস্টার্টের পরে, mise টুল আপডেট হওয়ার আগে |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | থিম বদলানোর পরে (থিমের নাম `$1`-এ) |
 | `font-set` | ফন্ট বদলানোর পরে (ফন্টের নাম `$1`-এ) |
 | `battery-low` | ব্যাটারি কমে গেলে (শতাংশ `$1`-এ) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 ঐ ডিরেক্টরিগুলোর প্রতিটিতেই ইতিমধ্যে একটি `.sample` ফাইল আছে যা একটি হুকের আকার দেখায়। কাজে লাগাতে নাম থেকে `.sample` অংশটি বাদ দিন। অন্য কোথাও লেখা একটি স্ক্রিপ্ট ইনস্টল করতে `omarchy hook install post-boot ~/my-hook` ব্যবহার করুন, যা এটিকে ভেতরে কপি করে এবং এক্সিকিউটেবল করে দেয়।
 
@@ -113,8 +98,4 @@ Omarchy হাতেগোনা কয়েকটি মুহূর্তে 
 
 ### Omarchy-তেই হ্যাক করা
 
-<<<<<<< HEAD
-দেখুন, এটি আপনার কম্পিউটার। এটি দিয়ে যা খুশি তাই করতে পারেন। কিন্তু আপনি যদি Omarchy-র অভ্যন্তরীণ ফাইলগুলো বদলাতেই চান, তাহলে `/usr/share/omarchy` সম্পাদনা করবেন না। তার বদলে _Update > Channel > Dev_ দিয়ে dev চ্যানেলে চলে যান। এটি Omarchy-কে `~/omarchy`-তে সোর্স কোডের একটি git চেকআউটের সাথে যুক্ত করে, যা আপনি মন ভরে বদলাতে পারবেন। এখানে আপনাকে কী করতে হবে তা বলে দেওয়ার কেউ নেই!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

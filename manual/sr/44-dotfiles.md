@@ -29,15 +29,9 @@
 
 | Шта | Како | Шта ради |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Једна конфигурација | _Ажурирање > Конфигурација_ у Omarchy менију | Враћа конфигурацију коју изаберете на Omarchy подразумевану |
-| Све конфигурације | `omarchy reinstall configs` | Враћа сваку конфигурацију на подразумевану |
-| Конфигурације и пакети | `omarchy reinstall` | Поново инсталира све подразумеване Omarchy пакете, ставља вас на стабилни канал (edge на Apple Silicon), враћа на старију верзију све пакете који су превише нови и ресетује све конфигурационе датотеке |
-=======
 | Једна конфигурација | _Update > Config_ у Omarchy менију | Враћа конфигурацију коју изаберете на Omarchy подразумевану вредност |
 | Све конфигурације | `omarchy reinstall configs` | Враћа сваку конфигурацију на подразумевану вредност |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Сва три преписују ваше сопствене измене у конфигурацијама које ресетују, па прво копирајте све што желите да задржите.
 
@@ -89,13 +83,8 @@ Omarchy окида hook-ове у неколико тренутака, а на �
 | Догађај | Када се покреће |
 | ----- | ------------ |
 | `post-boot` | Одмах након што се радна површина покрене |
-<<<<<<< HEAD
-| `post-update` | Пред крај `omarchy update`, након пакета, миграција и поновног покретања сервиса, пре него што се ажурирају mise алати |
-| `pre-refresh-pacman` | Након што `omarchy refresh pacman` поново синхронизује конфигурацију пакета, пре него што ажурира пакете; промена канала га покреће током истог корака освежавања |
-=======
 | `post-update` | При крају `omarchy update`, након пакета, миграција и поновног покретања сервиса, пре него што се mise алати ажурирају |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Након промене теме (име теме у `$1`) |
 | `font-set` | Након промене фонта (име фонта у `$1`) |
 | `battery-low` | Када се батерија испразни (проценат у `$1`) |
@@ -109,8 +98,4 @@ Omarchy окида hook-ове у неколико тренутака, а на �
 
 ### Хакирање самог Omarchy-ја
 
-<<<<<<< HEAD
-Видите, ово је ваш рачунар. Можете да радите с њим шта год желите. Али ако инсистирате на мењању интерних Omarchy датотека, немојте уређивати `/usr/share/omarchy`. Уместо тога пређите на dev канал преко _Ажурирање > Канал > Dev_. То повезује Omarchy са git изводом изворног кода у `~/omarchy`, који слободно можете да мењате до миле воље. Нико овде није ту да вам говори шта да радите!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

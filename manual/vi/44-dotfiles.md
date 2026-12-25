@@ -83,13 +83,8 @@ Omarchy kích hoạt các hook vào một số thời điểm, và bạn có th�
 | Sự kiện | Khi nó chạy |
 | ----- | ------------ |
 | `post-boot` | Ngay sau khi desktop đã khởi động |
-<<<<<<< HEAD
-| `post-update` | Gần cuối `omarchy update`, sau các gói, quá trình di chuyển và khởi động lại dịch vụ, trước khi các công cụ mise được cập nhật |
-| `pre-refresh-pacman` | Sau khi `omarchy refresh pacman` đồng bộ lại cấu hình gói, trước khi nó cập nhật các gói; một lần chuyển kênh sẽ chạy nó trong cùng bước refresh đó |
-=======
 | `post-update` | Gần cuối của `omarchy update`, sau các gói, các migration và khởi động lại dịch vụ, trước khi các công cụ mise được cập nhật |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Sau khi thay đổi theme (tên theme trong `$1`) |
 | `font-set` | Sau khi thay đổi font (tên font trong `$1`) |
 | `battery-low` | Khi pin yếu (phần trăm trong `$1`) |
@@ -103,8 +98,4 @@ Hai lưu ý cho các hook gói:
 
 ### Tự hack Omarchy
 
-<<<<<<< HEAD
-Nghe này, đây là máy tính của bạn. Bạn có thể làm bất cứ điều gì bạn muốn với nó. Nhưng nếu bạn khăng khăng muốn thay đổi các tệp nội bộ của Omarchy, đừng chỉnh sửa `/usr/share/omarchy`. Thay vào đó hãy chuyển sang kênh dev qua _Update > Channel > Dev_. Điều đó liên kết Omarchy với một bản checkout git của mã nguồn trong `~/omarchy`, nơi bạn tự do thay đổi thỏa thích. Chẳng có ai ở đây để bảo bạn phải làm gì cả!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -31,11 +31,7 @@ Najlažja pot noter je meni Omarchy (`Super + Space`): _Nastavitve > Tipkovnica 
 | --- | --- | --- |
 | Ena konfiguracija | _Posodobitev > Konfiguracija_ v meniju Omarchy | Ponastavi konfiguracijo, ki jo izberete, na privzeto nastavitev Omarchyja |
 | Vse konfiguracije | `omarchy reinstall configs` | Ponastavi vsako konfiguracijo na privzeto |
-<<<<<<< HEAD
-| Konfiguracije in paketi | `omarchy reinstall` | Znova namesti vse privzete pakete Omarchy, vas prestavi na stabilni kanal (edge na Apple Silicon), zniža različice vseh paketov, ki so preveč novi, in ponastavi vse konfiguracijske datoteke |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Vse tri prepišejo vaše lastne spremembe konfiguracij, ki jih ponastavijo, zato najprej kopirajte vse, kar želite obdržati.
 
@@ -88,11 +84,7 @@ Omarchy ob nekaterih trenutkih sproži hooke, nanje pa lahko obesite lastne skri
 | ----- | ------------ |
 | `post-boot` | Takoj po zagonu namizja |
 | `post-update` | Blizu konca `omarchy update`, po paketih, migracijah in ponovnih zagonih storitev, preden se posodobijo orodja mise |
-<<<<<<< HEAD
-| `pre-refresh-pacman` | Po tem, ko `omarchy refresh pacman` znova sinhronizira konfiguracijo paketov, preden posodobi pakete; menjava kanala ga zažene med istim korakom osvežitve |
-=======
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Po spremembi teme (ime teme v `$1`) |
 | `font-set` | Po spremembi pisave (ime pisave v `$1`) |
 | `battery-low` | Ko je baterija skoraj prazna (odstotek v `$1`) |
@@ -106,8 +98,4 @@ Dve opombi za hooke za pakete:
 
 ### Hekanje samega Omarchyja
 
-<<<<<<< HEAD
-Poglejte, to je vaš računalnik. Z njim lahko počnete, kar želite. Ampak če vztrajate pri spreminjanju notranjih datotek Omarchyja, ne urejajte `/usr/share/omarchy`. Namesto tega preklopite na razvojni kanal prek _Posodobitev > Kanal > Dev_. To poveže Omarchy z git izvodom izvorne kode v `~/omarchy`, ki ga lahko spreminjate po mili volji. Nihče vam tukaj ne bo govoril, kaj morate početi!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

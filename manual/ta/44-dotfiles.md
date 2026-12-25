@@ -29,15 +29,9 @@ Omarchy பற்றிய கிட்டத்தட்ட எல்லாம�
 
 | எது | எப்படி | அது என்ன செய்கிறது |
 | --- | --- | --- |
-<<<<<<< HEAD
-| ஒரு உள்ளமைவு | Omarchy மெனுவில் _புதுப்பிப்பு > உள்ளமைவு_ | நீங்கள் தேர்ந்தெடுக்கும் உள்ளமைவை Omarchy-இன் இயல்புநிலைக்கு மீட்டமைக்கிறது |
-| எல்லா உள்ளமைவுகளும் | `omarchy reinstall configs` | ஒவ்வொரு உள்ளமைவையும் இயல்புநிலைக்கு மீட்டமைக்கிறது |
-| உள்ளமைவுகளும் தொகுப்புகளும் | `omarchy reinstall` | எல்லா இயல்புநிலை Omarchy தொகுப்புகளையும் மீண்டும் நிறுவுகிறது, உங்களை நிலையான சேனலில் வைக்கிறது (Apple Silicon-இல் edge), மிகவும் புதிய தொகுப்புகளைத் தரமிறக்குகிறது, மற்றும் எல்லா உள்ளமைவு கோப்புகளையும் மீட்டமைக்கிறது |
-=======
 | ஒரு உள்ளமைவு | Omarchy மெனுவில் _Update > Config_ | நீங்கள் தேர்ந்தெடுக்கும் உள்ளமைவை Omarchy-இன் இயல்புநிலைக்கு மீட்டமைக்கும் |
 | எல்லா உள்ளமைவுகளும் | `omarchy reinstall configs` | ஒவ்வொரு உள்ளமைவையும் இயல்புநிலைக்கு மீட்டமைக்கும் |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 மூன்றுமே அவை மீட்டமைக்கும் உள்ளமைவுகளில் உங்கள் சொந்த மாற்றங்களை மேலெழுதும், எனவே நீங்கள் வைத்திருக்க விரும்பும் எதையும் முதலில் நகலெடுக்கவும்.
 
@@ -89,13 +83,8 @@ Omarchy ஒரு சில தருணங்களில் ஹூக்கு
 | நிகழ்வு | அது எப்போது இயங்குகிறது |
 | ----- | ------------ |
 | `post-boot` | டெஸ்க்டாப் தொடங்கிய உடனேயே |
-<<<<<<< HEAD
-| `post-update` | `omarchy update`-இன் இறுதிக்கு அருகில், தொகுப்புகள், இடம்பெயர்வுகள், மற்றும் சேவை மறுதொடக்கங்களுக்குப் பிறகு, mise கருவிகள் புதுப்பிக்கப்படுவதற்கு முன்பு |
-| `pre-refresh-pacman` | `omarchy refresh pacman` தொகுப்பு உள்ளமைவை மீண்டும் ஒத்திசைத்த பிறகு, அது தொகுப்புகளைப் புதுப்பிப்பதற்கு முன்பு; ஒரு சேனல் மாற்றம் அதே புதுப்பிப்பு படியின் போது அதை இயக்குகிறது |
-=======
 | `post-update` | `omarchy update`-இன் இறுதிக்கு அருகில், தொகுப்புகள், இடம்பெயர்வுகள் மற்றும் சேவை மறுதொடக்கங்களுக்குப் பிறகு, mise கருவிகள் புதுப்பிக்கப்படுவதற்கு முன் |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | ஒரு தீம் மாற்றத்திற்குப் பிறகு (தீம் பெயர் `$1`-இல்) |
 | `font-set` | ஒரு எழுத்துரு மாற்றத்திற்குப் பிறகு (எழுத்துரு பெயர் `$1`-இல்) |
 | `battery-low` | பேட்டரி குறையும்போது (சதவீதம் `$1`-இல்) |
@@ -109,8 +98,4 @@ Omarchy ஒரு சில தருணங்களில் ஹூக்கு
 
 ### Omarchy-ஐயே ஹேக் செய்தல்
 
-<<<<<<< HEAD
-பாருங்கள், இது உங்கள் கணினி. அதில் நீங்கள் விரும்பிய எதையும் செய்யலாம். ஆனால் உள் Omarchy கோப்புகளை மாற்றியே தீர வேண்டும் என்று நீங்கள் வலியுறுத்தினால், `/usr/share/omarchy`-ஐத் திருத்தாதீர்கள். அதற்குப் பதிலாக _புதுப்பிப்பு > சேனல் > Dev_ வழியாக dev சேனலுக்கு மாறவும். அது Omarchy-ஐ `~/omarchy`-இல் உள்ள மூலக் குறியீட்டின் git செக்கவுட்டுடன் இணைக்கிறது, அதை உங்கள் மனம் விரும்பும் அளவுக்கு மாற்ற நீங்கள் சுதந்திரமாக இருக்கிறீர்கள். இங்கே உங்களுக்கு என்ன செய்ய வேண்டும் என்று சொல்ல யாரும் இல்லை!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

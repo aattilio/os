@@ -29,15 +29,9 @@
 
 | ماذا | كيف | ماذا يفعل |
 | --- | --- | --- |
-<<<<<<< HEAD
-| إعداد واحد | _التحديث > الإعدادات_ في قائمة Omarchy | يعيد تعيين الإعداد الذي تختاره إلى افتراضي Omarchy |
-| كل الإعدادات | `omarchy reinstall configs` | يعيد تعيين كل إعداد إلى الافتراضي |
-| الإعدادات والحزم | `omarchy reinstall` | يعيد تثبيت كل حزم Omarchy الافتراضية، ويضعك على القناة المستقرة (edge على Apple Silicon)، ويخفّض إصدار أي حزم أحدث مما ينبغي، ويعيد تعيين كل ملفات الإعدادات |
-=======
 | إعداد واحد | _التحديث > الإعدادات_ في قائمة Omarchy | يعيد الإعداد الذي تختاره إلى إعداد Omarchy الافتراضي |
 | كل الإعدادات | `omarchy reinstall configs` | يعيد كل إعداد إلى الافتراضي |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 كل المستويات الثلاثة تكتب فوق تغييراتك الخاصة في الإعدادات التي تعيد تعيينها، لذا انسخ أولًا أي شيء تريد الاحتفاظ به.
 
@@ -89,13 +83,8 @@ o.launch_on_start("my-service")
 | الحدث | متى يعمل |
 | ----- | ------------ |
 | `post-boot` | مباشرة بعد بدء سطح المكتب |
-<<<<<<< HEAD
-| `post-update` | قرب نهاية `omarchy update`، بعد الحزم وعمليات الترحيل وإعادة تشغيل الخدمات، وقبل تحديث أدوات mise |
-| `pre-refresh-pacman` | بعد أن يعيد `omarchy refresh pacman` مزامنة إعدادات الحزم، وقبل أن يحدّث الحزم؛ يشغّله تبديل القناة أثناء خطوة التحديث نفسها |
-=======
 | `post-update` | قرب نهاية `omarchy update`، بعد الحزم والترحيلات وإعادة تشغيل الخدمات، قبل تحديث أدوات mise |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | بعد تغيير السمة (اسم السمة في `$1`) |
 | `font-set` | بعد تغيير الخط (اسم الخط في `$1`) |
 | `battery-low` | عندما تنخفض البطارية (النسبة المئوية في `$1`) |
@@ -109,8 +98,4 @@ o.launch_on_start("my-service")
 
 ### العبث بـOmarchy نفسه
 
-<<<<<<< HEAD
-اسمع، هذا حاسوبك. يمكنك أن تفعل به ما تريد. لكن إذا أصررت على تغيير ملفات Omarchy الداخلية، فلا تحرر `/usr/share/omarchy`. بدّل إلى قناة dev بدلًا من ذلك عبر _التحديث > القناة > Dev_. يربط ذلك Omarchy بنسخة git من الشيفرة المصدرية في `~/omarchy`، وأنت حر في تغييرها كما يحلو لك تمامًا. ما من أحد هنا ليُملي عليك ما تفعله!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

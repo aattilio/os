@@ -31,11 +31,7 @@ Wenn du deine Konfiguration vermasselst, gibt es drei Stufen des Rückgängigmac
 | --- | --- | --- |
 | Eine Konfiguration | _Update > Config_ im Omarchy-Menü | Setzt die Konfiguration, die du auswählst, auf Omarchys Standard zurück |
 | Alle Konfigurationen | `omarchy reinstall configs` | Setzt jede Konfiguration auf den Standard zurück |
-<<<<<<< HEAD
-| Konfigurationen und Pakete | `omarchy reinstall` | Installiert alle standardmäßigen Omarchy-Pakete neu, stellt dich auf den Stable-Kanal ein (Edge auf Apple Silicon), stuft alle Pakete herab, die zu neu sind, und setzt alle Konfigurationsdateien zurück |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Alle drei überschreiben deine eigenen Änderungen an den Konfigurationen, die sie zurücksetzen, also kopiere vorher alles, was du behalten willst.
 
@@ -87,17 +83,10 @@ Omarchy löst Hooks zu einer Handvoll Zeitpunkten aus, und du kannst deine eigen
 | Ereignis | Wann es ausgeführt wird |
 | ----- | ------------ |
 | `post-boot` | Direkt nachdem der Desktop gestartet ist |
-<<<<<<< HEAD
-| `post-update` | Nahe am Ende von `omarchy update`, nach Paketen, Migrationen und Neustarts von Diensten, bevor mise-Tools aktualisiert werden |
-| `pre-refresh-pacman` | Nachdem `omarchy refresh pacman` die Paketkonfiguration neu synchronisiert hat, bevor es Pakete aktualisiert; ein Kanalwechsel führt es während desselben Refresh-Schritts aus |
-| `theme-set` | Nach einem Theme-Wechsel (Theme-Name in `$1`) |
-| `font-set` | Nach einem Wechsel der Schriftart (Name der Schriftart in `$1`) |
-=======
 | `post-update` | Gegen Ende von `omarchy update`, nach Paketen, Migrationen und Neustarts von Diensten, bevor die mise-Tools aktualisiert werden |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Nach einem Themewechsel (Theme-Name in `$1`) |
 | `font-set` | Nach einem Schriftwechsel (Schriftname in `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | Wenn der Akku schwach wird (Prozentsatz in `$1`) |
 
 Jedes dieser Verzeichnisse enthält bereits eine `.sample`-Datei, die die Form eines Hooks zeigt. Entferne `.sample` aus dem Namen, um ihn in Betrieb zu nehmen. Um ein Skript zu installieren, das du anderswo geschrieben hast, verwende `omarchy hook install post-boot ~/my-hook`, was es hineinkopiert und ausführbar macht.
@@ -109,8 +98,4 @@ Zwei Hinweise zu den Paket-Hooks:
 
 ### An Omarchy selbst herumhacken
 
-<<<<<<< HEAD
-Sieh mal, das ist dein Computer. Du kannst damit machen, was du willst. Aber wenn du unbedingt die internen Omarchy-Dateien ändern willst, bearbeite nicht `/usr/share/omarchy`. Wechsle stattdessen über _Update > Channel > Dev_ zum Dev-Kanal. Dadurch wird Omarchy mit einem Git-Checkout des Quellcodes in `~/omarchy` verknüpft, den du nach Herzenslust ändern kannst. Hier sagt dir niemand, was du zu tun hast!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

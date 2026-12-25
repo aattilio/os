@@ -29,15 +29,9 @@ Ako napravite zbrku u svojoj konfiguraciji, postoje tri razine poništavanja, od
 
 | Što | Kako | Što radi |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Jedna konfiguracija | _Ažuriranje > Konfiguracija_ u izborniku Omarchy | Vraća konfiguraciju koju odaberete na zadanu postavku Omarchyja |
-| Sve konfiguracije | `omarchy reinstall configs` | Vraća svaku konfiguraciju na zadanu |
-| Konfiguracije i paketi | `omarchy reinstall` | Ponovno instalira sve zadane pakete Omarchyja, prebacuje vas na stabilni kanal (edge na Apple Silicon), vraća na stariju verziju sve pakete koji su previše novi i vraća sve konfiguracijske datoteke na zadane postavke |
-=======
 | Jedna konfiguracija | _Update > Config_ u izborniku Omarchy | Vraća konfiguraciju koju odaberete na zadanu postavku Omarchyja |
 | Sve konfiguracije | `omarchy reinstall configs` | Vraća svaku konfiguraciju na zadanu vrijednost |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Sve tri mogućnosti prepisuju vaše vlastite izmjene konfiguracija koje vraćaju, pa prvo kopirajte sve što želite zadržati.
 
@@ -88,15 +82,9 @@ Omarchy pokreće hookove u nekoliko trenutaka, a na njih možete objesiti vlasti
 
 | Događaj | Kada se pokreće |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | Odmah nakon pokretanja radne površine |
-| `post-update` | Pri kraju `omarchy update`, nakon paketa, migracija i ponovnog pokretanja usluga, prije ažuriranja mise alata |
-| `pre-refresh-pacman` | Nakon što `omarchy refresh pacman` ponovno sinkronizira konfiguraciju paketa, a prije nego što ažurira pakete; prebacivanje kanala pokreće ga tijekom istog koraka osvježavanja |
-=======
 | `post-boot` | Odmah nakon što se radna površina pokrenula |
 | `post-update` | Pri kraju `omarchy update`, nakon paketa, migracija i ponovnog pokretanja usluga, prije nego što se alati mise ažuriraju |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Nakon promjene teme (naziv teme u `$1`) |
 | `font-set` | Nakon promjene fonta (naziv fonta u `$1`) |
 | `battery-low` | Kad je baterija slaba (postotak u `$1`) |
@@ -110,8 +98,4 @@ Dvije napomene za hookove za pakete:
 
 ### Hakiranje samog Omarchyja
 
-<<<<<<< HEAD
-Slušajte, ovo je vaše računalo. S njim možete raditi što god želite. Ali ako inzistirate na mijenjanju internih datoteka Omarchyja, nemojte uređivati `/usr/share/omarchy`. Umjesto toga, prebacite se na dev kanal putem _Ažuriranje > Kanal > Dev_. To povezuje Omarchy s git checkoutom izvornog koda u `~/omarchy`, koji slobodno možete mijenjati koliko god vam srce želi. Ovdje nema nikoga tko će vam govoriti što da radite!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

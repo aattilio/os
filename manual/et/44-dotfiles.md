@@ -29,15 +29,9 @@ Kui ajad oma konfiguratsiooni sassi, on kolm tagasivõtmise taset, leebest drast
 
 | Mis | Kuidas | Mida see teeb |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Üks konfiguratsioon | _Update > Config_ Omarchy menüüs | Lähtestab valitud konfiguratsiooni Omarchy vaikeväärtusele |
-| Kõik konfiguratsioonid | `omarchy reinstall configs` | Lähtestab iga konfiguratsiooni vaikeväärtusele |
-| Konfiguratsioonid ja paketid | `omarchy reinstall` | Paigaldab uuesti kõik Omarchy vaikepaketid, viib sind stabiilsele kanalile (Apple Siliconil edge), alandab kõik liiga uued paketid ja lähtestab kõik konfiguratsioonifailid |
-=======
 | Üks seadistus | _Update > Config_ Omarchy menüüs | Lähtestab sinu valitud seadistuse Omarchy vaikeseadele |
 | Kõik seadistused | `omarchy reinstall configs` | Lähtestab iga seadistuse vaikeseadele |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Kõik kolm kirjutavad üle sinu enda muudatused konfiguratsioonides, mida nad lähtestavad, seega kopeeri enne kõik, mida soovid säilitada.
 
@@ -89,17 +83,10 @@ Omarchy käivitab konkse käputäiel hetkedel ja saad nende külge oma skriptid 
 | Sündmus | Millal see käivitub |
 | ----- | ------------ |
 | `post-boot` | Kohe pärast töölaua käivitumist |
-<<<<<<< HEAD
-| `post-update` | `omarchy update` lõpu lähedal, pärast pakette, migratsioone ja teenuste taaskäivitusi, enne mise tööriistade uuendamist |
-| `pre-refresh-pacman` | Pärast seda, kui `omarchy refresh pacman` sünkroonib paketi konfiguratsiooni uuesti, enne kui see pakette uuendab; kanali vahetus käivitab selle sama värskendusetapi ajal |
-| `theme-set` | Pärast teema muutmist (teema nimi on `$1`) |
-| `font-set` | Pärast fondi muutmist (fondi nimi on `$1`) |
-=======
 | `post-update` | `omarchy update` lõpu lähedal, pärast pakette, migratsioone ja teenuste taaskäivitusi, enne mise tööriistade värskendamist |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Pärast teema vahetust (teema nimi on `$1`) |
 | `font-set` | Pärast fondi vahetust (fondi nimi on `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | Kui aku hakkab tühjaks saama (protsent on `$1`) |
 
 Igas neist kataloogidest on juba `.sample` fail, mis näitab konksu kuju. Selle tööle panemiseks eemalda nimest `.sample`. Mujal kirjutatud skripti paigaldamiseks kasuta käsku `omarchy hook install post-boot ~/my-hook`, mis kopeerib selle sisse ja muudab selle käivitatavaks.
@@ -111,8 +98,4 @@ Kaks märkust paketi konksude kohta:
 
 ### Omarchy enda häkkimine
 
-<<<<<<< HEAD
-Kuule, see on sinu arvuti. Saad sellega teha, mida iganes soovid. Aga kui nõuad Omarchy sisemiste failide muutmist, ära redigeeri kausta `/usr/share/omarchy`. Lülitu selle asemel arenduskanalile valiku _Update > Channel > Dev_ kaudu. See seob Omarchy lähtekoodi giti väljakirjutiga kaustas `~/omarchy`, mida saad südamerahuga muuta. Keegi siin ei tule sulle ütlema, mida teha!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

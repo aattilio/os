@@ -29,15 +29,9 @@
 
 | מה | איך | מה זה עושה |
 | --- | --- | --- |
-<<<<<<< HEAD
-| קובץ תצורה אחד | _Update > Config_ בתפריט Omarchy | מאפס את קובץ התצורה שתבחרו לברירת המחדל של Omarchy |
-| כל קבצי התצורה | `omarchy reinstall configs` | מאפס כל קובץ תצורה לברירת המחדל |
-| קבצי תצורה וחבילות | `omarchy reinstall` | מתקין מחדש את כל חבילות ברירת המחדל של Omarchy, מעביר אתכם לערוץ היציב (edge ב־Apple Silicon), משנמך כל חבילה שחדשה מדי, ומאפס את כל קבצי התצורה |
-=======
 | תצורה אחת | _Update > Config_ בתפריט Omarchy | מאפס את התצורה שתבחרו לברירת המחדל של Omarchy |
 | כל התצורות | `omarchy reinstall configs` | מאפס כל תצורה לברירת המחדל |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 שלושתם דורסים את השינויים שלכם בקבצי התצורה שהם מאפסים, אז העתיקו קודם כל דבר שתרצו לשמור.
 
@@ -88,21 +82,12 @@ Omarchy מפעילה hooks בכמה רגעים, ואפשר לתלות עליהם
 
 | אירוע | מתי הוא רץ |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | מיד לאחר ששולחן העבודה עלה |
-| `post-update` | לקראת סוף `omarchy update`, לאחר חבילות, מיגרציות והפעלות מחדש של שירותים, לפני שכלים של mise מתעדכנים |
-| `pre-refresh-pacman` | לאחר ש־`omarchy refresh pacman` מסנכרן מחדש את תצורת החבילות, לפני שהוא מעדכן חבילות; החלפת ערוץ מריצה אותו במהלך אותו שלב רענון |
-| `theme-set` | לאחר שינוי ערכת נושא (שם ערכת הנושא נמצא ב־`$1`) |
-| `font-set` | לאחר שינוי גופן (שם הגופן נמצא ב־`$1`) |
-| `battery-low` | כשהסוללה חלשה (האחוז נמצא ב־`$1`) |
-=======
 | `post-boot` | מיד אחרי ששולחן העבודה הופעל |
 | `post-update` | לקראת סוף `omarchy update`, אחרי חבילות, הגירות והפעלות מחדש של שירותים, לפני שכלים של mise מתעדכנים |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | אחרי שינוי ערכת נושא (שם ערכת הנושא ב-`$1`) |
 | `font-set` | אחרי שינוי גופן (שם הגופן ב-`$1`) |
 | `battery-low` | כשהסוללה חלשה (האחוז ב-`$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 בכל אחת מהתיקיות האלה כבר יש קובץ `.sample` שמראה את הצורה של hook. הסירו את `.sample` מהשם כדי להפעיל אותו. כדי להתקין סקריפט שכתבתם במקום אחר, השתמשו ב־`omarchy hook install post-boot ~/my-hook`, שמעתיק אותו פנימה והופך אותו לקובץ הפעלה.
 
@@ -113,8 +98,4 @@ Omarchy מפעילה hooks בכמה רגעים, ואפשר לתלות עליהם
 
 ### התעסקות עם Omarchy עצמה
 
-<<<<<<< HEAD
-תראו, זה המחשב שלכם. אתם יכולים לעשות איתו מה שאתם רוצים. אבל אם אתם מתעקשים לשנות את קבצי Omarchy הפנימיים, אל תערכו את `/usr/share/omarchy`. עברו במקום זאת לערוץ ה-dev דרך _Update > Channel > Dev_. זה מקשר את Omarchy ל-checkout של git של קוד המקור ב־`~/omarchy`, שאתם חופשיים לשנות כאוות נפשכם. אין כאן אף אחד שיגיד לכם מה לעשות!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

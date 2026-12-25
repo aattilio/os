@@ -29,15 +29,9 @@ Jos sotket asetuksesi, kumoamiseen on kolme tasoa, lievimmästä jyrkimpään:
 
 | Mitä | Miten | Mitä se tekee |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Yksi asetus | _Update > Config_ Omarchy-valikossa | Palauttaa valitsemasi asetuksen Omarchyn oletukseksi |
-| Kaikki asetukset | `omarchy reinstall configs` | Palauttaa jokaisen asetuksen oletukseksi |
-| Asetukset ja paketit | `omarchy reinstall` | Asentaa uudelleen kaikki Omarchyn oletuspaketit, siirtää sinut stable-kanavalle (edge Apple Siliconilla), alentaa kaikki liian uudet paketit ja palauttaa kaikki asetustiedostot |
-=======
 | Yksi määritys | _Update > Config_ Omarchy-valikossa | Palauttaa valitsemasi määrityksen Omarchyn oletukseksi |
 | Kaikki määritykset | `omarchy reinstall configs` | Palauttaa jokaisen määrityksen oletukseksi |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Kaikki kolme korvaavat omat muutoksesi palautettaviin asetuksiin, joten kopioi ensin kaikki, mitä haluat säilyttää.
 
@@ -89,19 +83,11 @@ Omarchy laukaisee koukkuja muutamina hetkinä, ja voit ripustaa omat skriptisi n
 | Tapahtuma | Milloin se ajetaan |
 | ----- | ------------ |
 | `post-boot` | Heti työpöydän käynnistymisen jälkeen |
-<<<<<<< HEAD
-| `post-update` | Lähellä `omarchy update` -komennon loppua, pakettien, migraatioiden ja palvelujen uudelleenkäynnistysten jälkeen, ennen mise-työkalujen päivittämistä |
-| `pre-refresh-pacman` | Kun `omarchy refresh pacman` on synkronoinut pakettiasetukset uudelleen, ennen pakettien päivittämistä; kanavan vaihto ajaa sen saman refresh-vaiheen aikana |
-| `theme-set` | Teeman vaihdon jälkeen (teeman nimi muuttujassa `$1`) |
-| `font-set` | Fontin vaihdon jälkeen (fontin nimi muuttujassa `$1`) |
-| `battery-low` | Kun akku käy vähiin (prosenttiosuus muuttujassa `$1`) |
-=======
 | `post-update` | Lähellä komennon `omarchy update` loppua, pakettien, migraatioiden ja palveluiden uudelleenkäynnistysten jälkeen, ennen kuin mise-työkalut päivitetään |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Teeman vaihtamisen jälkeen (teeman nimi kohteessa `$1`) |
 | `font-set` | Fontin vaihtamisen jälkeen (fontin nimi kohteessa `$1`) |
 | `battery-low` | Kun akku käy vähiin (prosenttiosuus kohteessa `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Jokaisessa näistä hakemistoista on jo `.sample`-tiedosto, joka näyttää koukun muodon. Poista nimestä `.sample`, niin se otetaan käyttöön. Asenna muualle kirjoittamasi skripti komennolla `omarchy hook install post-boot ~/my-hook`, joka kopioi sen paikalleen ja tekee siitä suoritettavan.
 
@@ -112,8 +98,4 @@ Kaksi huomiota pakettikoukuista:
 
 ### Omarchyn hakkerointi
 
-<<<<<<< HEAD
-Katso, tämä on sinun tietokoneesi. Voit tehdä sillä ihan mitä haluat. Mutta jos välttämättä haluat muuttaa Omarchyn sisäisiä tiedostoja, älä muokkaa hakemistoa `/usr/share/omarchy`. Vaihda sen sijaan dev-kanavalle kohdassa _Update > Channel > Dev_. Se linkittää Omarchyn lähdekoodin git-työkopioon hakemistossa `~/omarchy`, jota voit vapaasti muuttaa mielesi mukaan. Kukaan täällä ei tule sanomaan sinulle, mitä tehdä!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

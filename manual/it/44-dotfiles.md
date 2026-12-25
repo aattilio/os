@@ -29,15 +29,9 @@ Se fai un pasticcio con la tua configurazione, ci sono tre livelli di annullamen
 
 | Cosa | Come | Cosa fa |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Una configurazione | _Update > Config_ nel menu Omarchy | Ripristina la configurazione che scegli a quella predefinita di Omarchy |
-| Tutte le configurazioni | `omarchy reinstall configs` | Ripristina ogni configurazione a quella predefinita |
-| Configurazioni e pacchetti | `omarchy reinstall` | Reinstalla tutti i pacchetti predefiniti di Omarchy, ti porta sul canale stable (edge su Apple Silicon), effettua il downgrade di qualsiasi pacchetto troppo nuovo e ripristina tutti i file di configurazione |
-=======
 | Una configurazione | _Update > Config_ nel menu Omarchy | Ripristina la configurazione che scegli al valore predefinito di Omarchy |
 | Tutte le configurazioni | `omarchy reinstall configs` | Ripristina ogni configurazione al valore predefinito |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Tutte e tre sovrascrivono le tue modifiche alle configurazioni che ripristinano, quindi copia prima tutto ciò che vuoi conservare.
 
@@ -90,11 +84,7 @@ Omarchy attiva hook in alcuni momenti, e puoi collegarvi i tuoi script. Si trova
 | ----- | ------------ |
 | `post-boot` | Subito dopo l'avvio del desktop |
 | `post-update` | Verso la fine di `omarchy update`, dopo pacchetti, migrazioni e riavvii dei servizi, prima che gli strumenti mise vengano aggiornati |
-<<<<<<< HEAD
-| `pre-refresh-pacman` | Dopo che `omarchy refresh pacman` ha risincronizzato la configurazione dei pacchetti, prima che aggiorni i pacchetti; un cambio di canale lo esegue durante quello stesso passaggio di refresh |
-=======
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Dopo un cambio di tema (nome del tema in `$1`) |
 | `font-set` | Dopo un cambio di font (nome del font in `$1`) |
 | `battery-low` | Quando la batteria è scarica (percentuale in `$1`) |
@@ -108,8 +98,4 @@ Due note per gli hook dei pacchetti:
 
 ### Smanettare su Omarchy stesso
 
-<<<<<<< HEAD
-Ascolta, questo è il tuo computer. Puoi farci quello che vuoi. Ma se insisti a modificare i file interni di Omarchy, non modificare `/usr/share/omarchy`. Passa invece al canale dev tramite _Update > Channel > Dev_. Questo collega Omarchy a un checkout git del codice sorgente in `~/omarchy`, che sei libero di modificare a tuo piacimento. Qui non c'è nessuno a dirti cosa fare!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

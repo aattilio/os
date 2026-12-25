@@ -89,31 +89,6 @@ for platform in "${platforms[@]}"; do
   SUDO_TEST_PLATFORM=$platform refresh || fail "$platform refresh failed" "$(<"$boundary_tmp/output")"
   python3 - "$SUDO_TEST_LOG" "$templates" <<'PY'
 import sys
-<<<<<<< HEAD
-events = open(sys.argv[1]).read().splitlines()
-templates, channel = sys.argv[2:]
-# The caller renders from the platform's templates; root backs up and copies
-# the result.
-copies = [e for e in events if e.startswith('step:cp ')]
-assert len(copies) == 6, events
-rendered = copies[0].split()[-1].rsplit('/', 1)[0]
-expected = [
-  f'step:cp {templates}/pacman-{channel}.conf {rendered}/pacman.conf',
-  f'step:cp {templates}/mirrorlist-{channel} {rendered}/mirrorlist',
-  'step:cp -f /etc/pacman.conf /etc/pacman.conf.bak',
-  'step:cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak',
-  f'step:cp -f {rendered}/pacman.conf /etc/pacman.conf',
-  f'step:cp -f {rendered}/mirrorlist /etc/pacman.d/mirrorlist',
-]
-assert copies == expected, events
-hook = events.index('step:omarchy-hook pre-refresh-pacman')
-upgrade = 'step:pacman -Syyuu --noconfirm'
-if channel in ('stable', 'rc'):
-  # With no -dev packages installed, a refresh must not force a swap or accept conflicts.
-  upgrade += ' --ignore omarchy-dev,omarchy-settings-dev'
-transaction = events.index(upgrade)
-assert events.index(expected[-1]) < hook < transaction, events
-=======
 log, templates = sys.argv[1:]
 events = open(log).read().splitlines()
 assert any(e.startswith(f"step:cp {templates}/pacman-local.conf ") for e in events), events
@@ -123,7 +98,6 @@ assert "--ignore omarchy-dev,omarchy-settings-dev" in transaction, events
 hook = events.index("step:omarchy-hook pre-refresh-pacman")
 assert max(i for i, e in enumerate(events) if e.startswith("sudo cp ")) < hook, events
 assert hook < events.index(transaction), events
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 PY
 done
 pass "refresh renders and copies only local templates, then preserves the local runtime"

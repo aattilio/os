@@ -31,11 +31,7 @@ Yapılandırmanızı berbat ederseniz, hafiften sert olana doğru üç düzey ge
 | --- | --- | --- |
 | Bir yapılandırma | Omarchy menüsünde _Update > Config_ | Seçtiğiniz yapılandırmayı Omarchy'nin varsayılanına sıfırlar |
 | Tüm yapılandırmalar | `omarchy reinstall configs` | Her yapılandırmayı varsayılana sıfırlar |
-<<<<<<< HEAD
-| Yapılandırmalar ve paketler | `omarchy reinstall` | Tüm varsayılan Omarchy paketlerini yeniden kurar, sizi kararlı kanala alır (Apple Silicon'da edge), çok yeni olan paketleri eski sürüme düşürür ve tüm yapılandırma dosyalarını sıfırlar |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Üçü de sıfırladıkları yapılandırmalardaki kendi değişikliklerinizin üzerine yazar, bu yüzden saklamak istediğiniz her şeyi önce kopyalayın.
 
@@ -87,13 +83,8 @@ Omarchy birkaç anda kancaları tetikler ve kendi betiklerinizi bunlara asabilir
 | Olay | Ne zaman çalışır |
 | ----- | ------------ |
 | `post-boot` | Masaüstü başladıktan hemen sonra |
-<<<<<<< HEAD
-| `post-update` | `omarchy update` işleminin sonuna yakın, paketler, geçişler ve hizmet yeniden başlatmalarından sonra, mise araçları güncellenmeden önce |
-| `pre-refresh-pacman` | `omarchy refresh pacman` paket yapılandırmasını yeniden senkronize ettikten sonra, paketleri güncellemeden önce; bir kanal değişimi bunu aynı yenileme adımı sırasında çalıştırır |
-=======
 | `post-update` | `omarchy update` işleminin sonuna doğru, paketlerden, geçişlerden ve hizmet yeniden başlatmalarından sonra, mise araçları güncellenmeden önce |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Bir tema değişikliğinden sonra (tema adı `$1` içinde) |
 | `font-set` | Bir yazı tipi değişikliğinden sonra (yazı tipi adı `$1` içinde) |
 | `battery-low` | Pil azaldığında (yüzde `$1` içinde) |
@@ -107,8 +98,4 @@ Paket kancaları için iki not:
 
 ### Omarchy'nin kendisini kurcalama
 
-<<<<<<< HEAD
-Bak, bu senin bilgisayarın. Onunla ne istersen yapabilirsin. Ama dahili Omarchy dosyalarını değiştirmekte ısrar ediyorsan, `/usr/share/omarchy` dizinini düzenleme. Bunun yerine _Update > Channel > Dev_ yoluyla dev kanalına geç. Bu, Omarchy'yi `~/omarchy` içindeki kaynak kodun bir git kopyasına bağlar ve bunu gönlünce değiştirmekte özgürsün. Burada sana ne yapacağını söyleyecek kimse yok!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

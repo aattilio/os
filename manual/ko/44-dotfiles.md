@@ -29,15 +29,9 @@ Omarchy에 관한 거의 모든 것은 일반 텍스트 파일에 설정되어 �
 
 | What | How | What it does |
 | --- | --- | --- |
-<<<<<<< HEAD
-| 구성 파일 하나 | Omarchy 메뉴의 _Update > Config_ | 선택한 구성을 Omarchy 기본값으로 초기화합니다 |
-| 모든 구성 | `omarchy reinstall configs` | 모든 구성을 기본값으로 초기화합니다 |
-| 구성과 패키지 | `omarchy reinstall` | 모든 기본 Omarchy 패키지를 다시 설치하고, stable 채널로 전환하며 (Apple Silicon에서는 edge), 너무 최신인 패키지는 다운그레이드하고, 모든 구성 파일을 초기화합니다 |
-=======
 | 구성 하나 | Omarchy 메뉴의 _업데이트 > 구성_ | 선택한 구성을 Omarchy의 기본값으로 재설정합니다 |
 | 모든 구성 | `omarchy reinstall configs` | 모든 구성을 기본값으로 재설정합니다 |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 세 가지 방법 모두 초기화 대상 구성에 대한 사용자의 변경 내용을 덮어쓰므로, 유지하고 싶은 것이 있다면 먼저 복사해 두세요.
 
@@ -89,17 +83,10 @@ Omarchy는 몇몇 순간에 hook을 실행하고, 거기에 자신만의 스크�
 | Event | When it runs |
 | ----- | ------------ |
 | `post-boot` | 데스크톱이 시작된 직후 |
-<<<<<<< HEAD
-| `post-update` | `omarchy update`가 끝날 무렵, 패키지, 마이그레이션, 서비스 재시작이 끝난 뒤, mise 도구가 업데이트되기 전 |
-| `pre-refresh-pacman` | `omarchy refresh pacman`이 패키지 구성을 다시 동기화한 뒤, 패키지를 업데이트하기 전; 채널 전환 시에도 같은 refresh 단계에서 실행됩니다 |
-| `theme-set` | 테마가 변경된 뒤 (테마 이름은 `$1`) |
-| `font-set` | 폰트가 변경된 뒤 (폰트 이름은 `$1`) |
-=======
 | `post-update` | `omarchy update`의 끝 무렵, 패키지, 마이그레이션, 서비스 재시작 이후, mise 도구가 업데이트되기 전 |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | 테마 변경 후 (테마 이름은 `$1`) |
 | `font-set` | 글꼴 변경 후 (글꼴 이름은 `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | 배터리가 부족할 때 (백분율은 `$1`) |
 
 각 디렉터리에는 hook의 형태를 보여 주는 `.sample` 파일이 이미 들어 있습니다. 이름에서 `.sample`을 떼면 바로 작동합니다. 다른 곳에 작성한 스크립트를 설치하려면 `omarchy hook install post-boot ~/my-hook`를 사용하세요. 파일을 복사해 넣고 실행 가능하게 만들어 줍니다.
@@ -111,8 +98,4 @@ Omarchy는 몇몇 순간에 hook을 실행하고, 거기에 자신만의 스크�
 
 ### Omarchy 자체를 해킹하기
 
-<<<<<<< HEAD
-솔직히 말해서, 이건 당신의 컴퓨터입니다. 마음대로 해도 됩니다. 그래도 굳이 Omarchy 내부 파일을 바꾸겠다면 `/usr/share/omarchy`를 편집하지 마세요. 대신 _Update > Channel > Dev_에서 dev 채널로 전환하세요. 그러면 Omarchy가 `~/omarchy`에 있는 소스 코드의 git 체크아웃에 연결되고, 그곳은 마음껏 바꿔도 됩니다. 여기서 이래라저래라 할 사람은 아무도 없습니다!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -151,13 +151,8 @@ Important behavior:
 - The post-CI self-hosted runner uses `OMARCHY_UPDATE_PKEXEC=1` with a temporary, explicit `sudo` adapter and `/usr/bin/pkexec`; it does not use the ordinary sudo keepalive path. The same adapter is passed to `yay` with `--sudo`, and the main pacman transaction uses the adapter in runner mode. Strict migrations, a successful snapshot, and boot verification are mandatory in this mode; privileged shell forms are not executed through the helper and defer for interactive completion rather than running unverified code, and AUR discovery errors cannot be mistaken for an empty package list. See [local runtime](local-runtime.md#self-hosted-post-ci-full-system-updates).
 - AUR packages build against the upgraded system, so they run after it, under the same authorization as everything else.
 - Sleep inhibition authenticates before detaching, drops the held command back to the caller, and closes both update lock descriptors before the persistent process starts. Cleanup accepts only caller-owned, mode-0600, single-link state and revalidates the recorded PID, process start time, owner, and random token immediately before every signal.
-<<<<<<< HEAD
-- Channel switching finishes with `pacman -S --needed` for the destination packages, in a system scope on booted systems. The switch sets up the scope itself because the preceding refresh can install an older release without the helper. If the terminal session survives, the switch hands off to the destination's own `omarchy update`.
-- `-y` exports `OMARCHY_UPDATE_UNATTENDED=1` and suppresses Omarchy confirmation prompts. Conflict handoff reports and skips instead of blocking. Orphan packages are automatically removed during every update. Privileged commands still require the one sudo authorization.
-=======
 - The downstream runtime pair is rebuilt from the published local source. There is no channel-switch package swap.
 - `-y` exports `OMARCHY_UPDATE_UNATTENDED=1` and suppresses Omarchy confirmation prompts. Conflict handoff reports and skips instead of blocking. Orphan packages are automatically removed during every update, including the post-CI full-system run. Privileged commands still require authorization: the ordinary path uses its one sudo authorization, while the post-CI path uses polkit as described above.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 - The free-space requirement uses a 10 GiB threshold and stops the update before
   confirmation when it is not met. If free space cannot be determined, the
   check is silently skipped. Set `OMARCHY_UPDATE_FORCE=1` to bypass the check.

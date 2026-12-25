@@ -18,7 +18,7 @@ mkdir -p "$mock_bin" "$home"
 
 for command in omarchy-pkg-aur-add omarchy-theme-set-browser \
   omarchy-lifecycle-dispatch omarchy-install-chromium-copy-url \
-  omarchy-install-chromium-ytdlp sudo; do
+  omarchy-install-chromium-ytdlp omarchy-apply-app-setup sudo; do
   printf '#!/bin/bash\nexit 0\n' >"$mock_bin/$command"
 done
 chmod +x "$mock_bin"/*

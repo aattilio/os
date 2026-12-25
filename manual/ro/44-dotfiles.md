@@ -29,15 +29,9 @@ Dacă-ți dai configurația peste cap, ai trei niveluri la care poți reveni, de
 
 | Ce | Cum | Ce face |
 | --- | --- | --- |
-<<<<<<< HEAD
-| O configurație | _Update > Config_ în meniul Omarchy | Resetează configurația pe care o alegi la valoarea implicită Omarchy |
-| Toate configurațiile | `omarchy reinstall configs` | Resetează fiecare configurație la valoarea implicită |
-| Configurații și pachete | `omarchy reinstall` | Reinstalează toate pachetele implicite Omarchy, te trece pe canalul stable (edge pe Apple Silicon), retrogradează orice pachete care sunt prea noi și resetează toate fișierele de configurare |
-=======
 | O configurare | _Update > Config_ în meniul Omarchy | Resetează configurarea pe care o alegi la setarea implicită Omarchy |
 | Toate configurările | `omarchy reinstall configs` | Resetează fiecare configurare la setarea implicită |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Toate trei îți suprascriu propriile modificări din configurațiile pe care le resetează, așa că copiază mai întâi tot ce vrei să păstrezi.
 
@@ -88,15 +82,9 @@ Omarchy declanșează hook-uri în câteva momente, iar tu poți agăța de ele 
 
 | Eveniment | Când rulează |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | Imediat după ce desktopul a pornit |
-| `post-update` | Spre sfârșitul lui `omarchy update`, după pachete, migrări și repornirile serviciilor, înainte ca instrumentele mise să fie actualizate |
-| `pre-refresh-pacman` | După ce `omarchy refresh pacman` resincronizează configurația pachetelor, înainte să actualizeze pachetele; o schimbare de canal îl rulează în timpul aceluiași pas de reîmprospătare |
-=======
 | `post-boot` | Chiar după ce desktopul a pornit |
 | `post-update` | Aproape de sfârșitul lui `omarchy update`, după pachete, migrări și reporniri ale serviciilor, înainte ca instrumentele mise să fie actualizate |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | După o schimbare de temă (numele temei în `$1`) |
 | `font-set` | După o schimbare de font (numele fontului în `$1`) |
 | `battery-low` | Când bateria e aproape descărcată (procentul în `$1`) |
@@ -110,8 +98,4 @@ Două observații pentru hook-urile de pachete:
 
 ### Modificarea directă a Omarchy
 
-<<<<<<< HEAD
-Uite, acesta e computerul tău. Poți face ce vrei cu el. Dar dacă insiști să schimbi fișierele interne Omarchy, nu edita `/usr/share/omarchy`. Treci în schimb pe canalul dev prin _Update > Channel > Dev_. Asta leagă Omarchy de un checkout git al codului sursă din `~/omarchy`, pe care ești liber să-l schimbi după pofta inimii. Nu-i nimeni aici să-ți spună ce să faci!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

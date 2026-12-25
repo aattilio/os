@@ -30,13 +30,8 @@ Hvis du roder din konfiguration til, findes der tre niveauer af fortrydelse, fra
 | Hvad | Hvordan | Hvad den gør |
 | --- | --- | --- |
 | Én konfiguration | _Update > Config_ i Omarchy-menuen | Nulstiller den konfiguration, du vælger, til Omarchys standardindstilling |
-<<<<<<< HEAD
-| Alle konfigurationer | `omarchy reinstall configs` | Nulstiller alle konfigurationer til standardindstillingen |
-| Konfigurationer og pakker | `omarchy reinstall` | Geninstallerer alle Omarchys standardpakker, sætter dig på den stabile kanal (edge på Apple Silicon), nedgraderer alle pakker, der er for nye, og nulstiller alle konfigurationsfilerne |
-=======
 | Alle konfigurationer | `omarchy reinstall configs` | Nulstiller hver konfiguration til standardindstillingen |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Alle tre overskriver dine egne ændringer i de konfigurationer, de nulstiller, så kopiér først alt det, du vil beholde.
 
@@ -88,13 +83,8 @@ Omarchy udløser hooks på en håndfuld tidspunkter, og du kan hænge dine egne 
 | Hændelse | Hvornår den kører |
 | ----- | ------------ |
 | `post-boot` | Lige efter skrivebordet er startet |
-<<<<<<< HEAD
-| `post-update` | Nær slutningen af `omarchy update`, efter pakker, migrationer og genstart af tjenester, før mise-værktøjer opdateres |
-| `pre-refresh-pacman` | Efter `omarchy refresh pacman` har synkroniseret pakkekonfigurationen igen, før den opdaterer pakker; et kanalskift kører den under det samme genopfriskningstrin |
-=======
 | `post-update` | Nær slutningen af `omarchy update`, efter pakker, migrationer og genstart af tjenester, før mise-værktøjer bliver opdateret |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Efter et temaskift (temanavn i `$1`) |
 | `font-set` | Efter et skrifttypeskift (skrifttypenavn i `$1`) |
 | `battery-low` | Når batteriet bliver lavt (procentdel i `$1`) |
@@ -108,8 +98,4 @@ To bemærkninger om pakkehooksene:
 
 ### Sådan ændrer du i selve Omarchy
 
-<<<<<<< HEAD
-Hør her, det er din computer. Du kan gøre med den, hvad du vil. Men hvis du insisterer på at ændre Omarchys interne filer, skal du ikke redigere `/usr/share/omarchy`. Skift i stedet til dev-kanalen via _Update > Channel > Dev_. Det linker Omarchy til et git-checkout af kildekoden i `~/omarchy`, som du frit kan ændre, lige så meget du lyster. Der er ingen her, der skal fortælle dig, hvad du skal gøre!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

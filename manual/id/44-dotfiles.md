@@ -29,15 +29,9 @@ Jika kamu mengacaukan konfigurasimu, ada tiga tingkat pembatalan, dari yang ring
 
 | Apa | Bagaimana | Apa yang dilakukannya |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Satu konfigurasi | _Update > Config_ di menu Omarchy | Mengatur ulang konfigurasi yang kamu pilih ke default Omarchy |
-| Semua konfigurasi | `omarchy reinstall configs` | Mengatur ulang setiap konfigurasi ke default |
-| Konfigurasi dan paket | `omarchy reinstall` | Menginstal ulang semua paket default Omarchy, menempatkanmu di channel stable (edge di Apple Silicon), menurunkan versi paket apa pun yang terlalu baru, dan mengatur ulang semua file konfigurasi |
-=======
 | Satu konfigurasi | _Update > Config_ di menu Omarchy | Mengembalikan konfigurasi yang Anda pilih ke default Omarchy |
 | Semua konfigurasi | `omarchy reinstall configs` | Mengembalikan setiap konfigurasi ke default |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Ketiganya menimpa perubahanmu sendiri pada konfigurasi yang mereka atur ulang, jadi salin dulu apa pun yang ingin kamu simpan.
 
@@ -89,13 +83,8 @@ Omarchy memicu hooks pada beberapa momen, dan kamu bisa menggantungkan skripmu s
 | Peristiwa | Kapan ia berjalan |
 | ----- | ------------ |
 | `post-boot` | Tepat setelah desktop dimulai |
-<<<<<<< HEAD
-| `post-update` | Mendekati akhir `omarchy update`, setelah paket, migrasi, dan mulai ulang layanan, sebelum tool mise diperbarui |
-| `pre-refresh-pacman` | Setelah `omarchy refresh pacman` menyinkronkan ulang konfigurasi paket, sebelum ia memperbarui paket; pergantian channel menjalankannya selama langkah refresh yang sama itu |
-=======
 | `post-update` | Menjelang akhir `omarchy update`, setelah paket, migrasi, dan restart layanan, sebelum alat mise diperbarui |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Setelah perubahan tema (nama tema di `$1`) |
 | `font-set` | Setelah perubahan font (nama font di `$1`) |
 | `battery-low` | Ketika baterai menjadi rendah (persentase di `$1`) |
@@ -109,8 +98,4 @@ Dua catatan untuk hooks paket:
 
 ### Mengutak-atik Omarchy itu sendiri
 
-<<<<<<< HEAD
-Dengar, ini komputermu. Kamu bisa melakukan apa pun yang kamu mau dengannya. Tapi jika kamu bersikeras mengubah file internal Omarchy, jangan edit `/usr/share/omarchy`. Beralihlah ke channel dev melalui _Update > Channel > Dev_ sebagai gantinya. Itu menautkan Omarchy ke checkout git dari kode sumber di `~/omarchy`, yang bebas kamu ubah sepuas hatimu. Tidak ada siapa pun di sini yang akan menyuruh-nyuruhmu!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -31,11 +31,7 @@ Si fas un embolic amb la teva configuració, hi ha tres nivells per desfer-lo, d
 | --- | --- | --- |
 | Una configuració | _Update > Config_ al menú d'Omarchy | Restableix la configuració que triïs al valor per defecte d'Omarchy |
 | Totes les configuracions | `omarchy reinstall configs` | Restableix cada configuració al valor per defecte |
-<<<<<<< HEAD
-| Configuracions i paquets | `omarchy reinstall` | Reinstal·la tots els paquets per defecte d'Omarchy, et posa al canal stable (edge a Apple Silicon), rebaixa qualsevol paquet que sigui massa nou i restableix tots els fitxers de configuració |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Tots tres sobreescriuen els teus propis canvis a les configuracions que restableixen, així que copia primer tot el que vulguis conservar.
 
@@ -87,19 +83,11 @@ Omarchy dispara hooks en un grapat de moments, i hi pots penjar els teus propis 
 | Esdeveniment | Quan s'executa |
 | ----- | ------------ |
 | `post-boot` | Just després que l'escriptori s'hagi iniciat |
-<<<<<<< HEAD
-| `post-update` | Prop del final d'`omarchy update`, després dels paquets, les migracions i els reinicis de serveis, abans que s'actualitzin les eines de mise |
-| `pre-refresh-pacman` | Després que `omarchy refresh pacman` torni a sincronitzar la configuració de paquets, abans que actualitzi els paquets; un canvi de canal l'executa durant aquest mateix pas de refresc |
-| `theme-set` | Després d'un canvi de tema (nom del tema a `$1`) |
-| `font-set` | Després d'un canvi de font (nom de la font a `$1`) |
-| `battery-low` | Quan la bateria és baixa (percentatge a `$1`) |
-=======
 | `post-update` | Cap al final d'`omarchy update`, després dels paquets, les migracions i els reinicis de serveis, abans que s'actualitzin les eines de mise |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Després d'un canvi de tema (el nom del tema a `$1`) |
 | `font-set` | Després d'un canvi de tipus de lletra (el nom del tipus de lletra a `$1`) |
 | `battery-low` | Quan la bateria es queda baixa (el percentatge a `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Cadascun d'aquests directoris ja conté un fitxer `.sample` que mostra la forma d'un hook. Treu el `.sample` del nom per posar-lo a treballar. Per instal·lar un script que has escrit en un altre lloc, utilitza `omarchy hook install post-boot ~/my-hook`, que el copia a dins i el fa executable.
 
@@ -110,8 +98,4 @@ Dues notes per als hooks de paquets:
 
 ### Modificar el mateix Omarchy
 
-<<<<<<< HEAD
-Mira, aquest és el teu ordinador. Pots fer-hi el que vulguis. Però si insisteixes a canviar els fitxers interns d'Omarchy, no editis `/usr/share/omarchy`. Canvia en lloc d'això al canal dev mitjançant _Update > Channel > Dev_. Això enllaça Omarchy amb una còpia git del codi font a `~/omarchy`, que pots canviar tant com vulguis. Aquí no hi ha ningú per dir-te què has de fer!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

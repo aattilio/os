@@ -52,4 +52,4 @@ if pacman -Q pinta &>/dev/null; then
 fi
 
 # Reset all package DBs and then update
-omarchy-update-pacman -Syyuu --noconfirm "${options[@]}" "${targets[@]}"
+omarchy-update-pacman -Syyuu --noconfirm "${ignore[@]}" "${options[@]}" "${targets[@]}"

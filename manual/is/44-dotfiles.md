@@ -29,15 +29,9 @@ Ef þú klúðrar stillingunum þínum eru þrjú stig afturköllunar, frá væg
 
 | Hvað | Hvernig | Hvað það gerir |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Ein stilling | _Uppfærsla > Stillingar_ í Omarchy valmyndinni | Endurstillir stillinguna sem þú velur í staðalstillingu Omarchy |
-| Allar stillingar | `omarchy reinstall configs` | Endurstillir allar stillingar í staðalstillingu |
-| Stillingar og pakkar | `omarchy reinstall` | Setur aftur upp alla sjálfgefna Omarchy pakka, setur þig á stable rásina (edge á Apple Silicon), niðurfærir alla pakka sem eru of nýir og endurstillir allar stillingarskrárnar |
-=======
 | Ein stilling | _Update > Config_ í Omarchy valmyndinni | Endurstillir stillinguna sem þú velur í sjálfgefna stillingu Omarchy |
 | Allar stillingar | `omarchy reinstall configs` | Endurstillir allar stillingar í sjálfgefnar |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Allt þrennt yfirskrifar þínar eigin breytingar á stillingunum sem það endurstillir, svo afritaðu allt sem þú vilt halda áður.
 
@@ -88,21 +82,12 @@ Omarchy kveikir á krókum á nokkrum augnablikum, og þú getur hengt þínar e
 
 | Atburður | Hvenær hann keyrir |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | Strax eftir að skjáborðið hefur ræst |
-| `post-update` | Undir lok `omarchy update`, eftir pakka, flutninga og endurræsingar á þjónustu, áður en mise verkfæri eru uppfærð |
-| `pre-refresh-pacman` | Eftir að `omarchy refresh pacman` samstillir pakkastillingarnar aftur, áður en það uppfærir pakka; rásaskipti keyra það á sama endurnýjunarskrefi |
-| `theme-set` | Eftir þemabreytingu (þemanafn í `$1`) |
-| `font-set` | Eftir leturbreytingu (leturheiti í `$1`) |
-| `battery-low` | Þegar rafhlaðan verður lág (prósentutala í `$1`) |
-=======
 | `post-boot` | Rétt eftir að skjáborðið hefur ræst |
 | `post-update` | Undir lok `omarchy update`, eftir pakka, færslur og endurræsingar á þjónustum, áður en mise verkfæri eru uppfærð |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Eftir þemabreytingu (nafn þema í `$1`) |
 | `font-set` | Eftir leturbreytingu (nafn leturs í `$1`) |
 | `battery-low` | Þegar rafhlaðan verður lág (prósenta í `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Hver þessara mappa geymir þegar `.sample` skrá sem sýnir lögun króks. Fjarlægðu `.sample` úr nafninu til að setja hann í vinnu. Til að setja upp forskrift sem þú hefur skrifað annars staðar skaltu nota `omarchy hook install post-boot ~/my-hook`, sem afritar hana inn og gerir hana keyranlega.
 
@@ -113,8 +98,4 @@ Tvær athugasemdir fyrir pakkakrókana:
 
 ### Að hakka Omarchy sjálft
 
-<<<<<<< HEAD
-Sjáðu, þetta er þín tölva. Þú getur gert hvað sem þú vilt við hana. En ef þú krefst þess að breyta innri skrám Omarchy skaltu ekki breyta `/usr/share/omarchy`. Skiptu í staðinn yfir á dev rásina í gegnum _Uppfærsla > Rás > Dev_. Það tengir Omarchy við git útgáfu af frumkóðanum í `~/omarchy`, sem þú mátt breyta eins og þér sýnist. Það er enginn hér til að segja þér hvað þú eigir að gera!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

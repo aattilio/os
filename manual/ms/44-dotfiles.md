@@ -29,15 +29,9 @@ Jika anda merosakkan konfigurasi anda, ada tiga tahap buat asal, dari yang ringa
 
 | Apa | Bagaimana | Apa kesannya |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Satu konfigurasi | _Update > Config_ dalam menu Omarchy | Menetapkan semula konfigurasi yang anda pilih kepada lalai Omarchy |
-| Semua konfigurasi | `omarchy reinstall configs` | Menetapkan semula setiap konfigurasi kepada lalai |
-| Konfigurasi dan pakej | `omarchy reinstall` | Memasang semula semua pakej Omarchy lalai, meletakkan anda pada saluran stable (edge pada Apple Silicon), menurunkan taraf mana-mana pakej yang terlalu baharu, dan menetapkan semula semua fail konfigurasi |
-=======
 | Satu konfigurasi | _Update > Config_ dalam menu Omarchy | Menetapkan semula konfigurasi yang anda pilih kepada tetapan lalai Omarchy |
 | Semua konfigurasi | `omarchy reinstall configs` | Menetapkan semula setiap konfigurasi kepada tetapan lalai |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Ketiga-tiganya menulis ganti perubahan anda sendiri pada konfigurasi yang ditetapkannya semula, jadi salin dahulu apa-apa yang anda mahu simpan.
 
@@ -89,13 +83,8 @@ Omarchy mencetuskan hook pada beberapa ketika, dan anda boleh menggantungkan skr
 | Peristiwa | Bila ia berjalan |
 | ----- | ------------ |
 | `post-boot` | Sejurus selepas desktop dimulakan |
-<<<<<<< HEAD
-| `post-update` | Hampir pada penghujung `omarchy update`, selepas pakej, migrasi, dan perkhidmatan dimulakan semula, sebelum alat mise dikemas kini |
-| `pre-refresh-pacman` | Selepas `omarchy refresh pacman` menyegerakkan semula konfigurasi pakej, sebelum ia mengemas kini pakej; pertukaran saluran menjalankannya semasa langkah penyegaran yang sama itu |
-=======
 | `post-update` | Menjelang akhir `omarchy update`, selepas pakej, migrasi, dan permulaan semula perkhidmatan, sebelum alat mise dikemas kini |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Selepas perubahan tema (nama tema dalam `$1`) |
 | `font-set` | Selepas perubahan fon (nama fon dalam `$1`) |
 | `battery-low` | Apabila bateri semakin lemah (peratusan dalam `$1`) |
@@ -109,8 +98,4 @@ Dua catatan untuk hook pakej:
 
 ### Menggodam Omarchy itu sendiri
 
-<<<<<<< HEAD
-Dengar, ini komputer anda. Anda boleh buat apa sahaja yang anda mahu dengannya. Tetapi jika anda berkeras untuk mengubah fail dalaman Omarchy, jangan sunting `/usr/share/omarchy`. Beralih kepada saluran dev melalui _Update > Channel > Dev_ sebaliknya. Itu memautkan Omarchy kepada checkout git kod sumber dalam `~/omarchy`, yang bebas anda ubah sepuas hati anda. Tak ada sesiapa di sini yang akan memberitahu anda apa yang perlu dibuat!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

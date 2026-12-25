@@ -29,15 +29,9 @@ Omarchy 幾乎所有設定都放在純文字檔案裡，要調整你的系統，
 
 | What | How | What it does |
 | --- | --- | --- |
-<<<<<<< HEAD
-| 單一設定 | Omarchy 選單中的 _Update > Config_ | 將你選取的設定重設為 Omarchy 的預設值 |
-| 所有設定 | `omarchy reinstall configs` | 將每個設定重設為預設值 |
-| 設定和套件 | `omarchy reinstall` | 重新安裝所有預設的 Omarchy 套件，將你切換到 stable 通道（Apple Silicon 上是 edge），降級任何太新的套件，並重設所有設定檔案 |
-=======
 | 單一設定 | Omarchy 選單中的 _更新 > 設定_ | 將你選取的設定重設為 Omarchy 預設值 |
 | 所有設定 | `omarchy reinstall configs` | 將每個設定都重設為預設值 |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 這三種方式都會覆寫它們所重設的設定中你自己的變更，所以請先複製任何你想保留的內容。
 
@@ -88,21 +82,12 @@ Omarchy 會在少數幾個時刻觸發 hook，而你可以將自己的指令碼�
 
 | Event | When it runs |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | 桌面剛啟動完畢後 |
-| `post-update` | 在 `omarchy update` 即將結束時，套件、遷移和服務重新啟動之後，mise 工具更新之前 |
-| `pre-refresh-pacman` | 在 `omarchy refresh pacman` 重新同步套件設定之後、更新套件之前；切換通道會在同一個 refresh 步驟中執行它 |
-| `theme-set` | 主題變更後（主題名稱在 `$1` 中） |
-| `font-set` | 字型變更後（字型名稱在 `$1` 中） |
-| `battery-low` | 電池電量不足時（百分比在 `$1` 中） |
-=======
 | `post-boot` | 桌面剛啟動後 |
 | `post-update` | 在 `omarchy update` 即將結束時，在套件、遷移和服務重新啟動之後，在 mise 工具更新之前 |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | 主題變更後（主題名稱位於 `$1`） |
 | `font-set` | 字型變更後（字型名稱位於 `$1`） |
 | `battery-low` | 電池電量不足時（百分比位於 `$1`） |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 這些目錄中每個都已經有一個 `.sample` 檔案，展示了 hook 的形態。將名稱中的 `.sample` 去掉，即可讓它開始運作。若要安裝你在其他地方寫好的指令碼，請使用 `omarchy hook install post-boot ~/my-hook`，它會將指令碼複製進來，並使其可執行。
 
@@ -113,8 +98,4 @@ Omarchy 會在少數幾個時刻觸發 hook，而你可以將自己的指令碼�
 
 ### 動手改造 Omarchy 本身
 
-<<<<<<< HEAD
-聽著，這是你的電腦。你想怎麼弄就怎麼弄。但如果你堅持要變更 Omarchy 的內部檔案，不要編輯 `/usr/share/omarchy`。改為透過 _Update > Channel > Dev_ 切換到 dev 通道。這會將 Omarchy 連結到 `~/omarchy` 中的原始碼 git checkout，你可以隨心所欲地變更它。這裡沒人能對你指手畫腳！
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

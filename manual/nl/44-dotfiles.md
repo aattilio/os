@@ -29,15 +29,9 @@ Als je een zooitje maakt van je configuratie, zijn er drie niveaus om het ongeda
 
 | Wat | Hoe | Wat het doet |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Eén configuratie | _Bijwerken > Configuratie_ in het Omarchy-menu | Zet de configuratie die je kiest terug naar de standaard van Omarchy |
-| Alle configuraties | `omarchy reinstall configs` | Zet elke configuratie terug naar de standaard |
-| Configuraties en pakketten | `omarchy reinstall` | Installeert alle standaard Omarchy-pakketten opnieuw, zet je op het stable-kanaal (edge op Apple Silicon), downgrade't pakketten die te nieuw zijn en zet alle configuratiebestanden terug |
-=======
 | Eén config | _Update > Config_ in het Omarchy-menu | Zet de config die je kiest terug naar de standaard van Omarchy |
 | Alle configs | `omarchy reinstall configs` | Zet elke config terug naar de standaard |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Alle drie overschrijven ze je eigen wijzigingen in de configuraties die ze terugzetten, dus kopieer eerst alles wat je wilt bewaren.
 
@@ -89,15 +83,9 @@ Omarchy activeert hooks op een handvol momenten, en je kunt er je eigen scripts 
 | Gebeurtenis | Wanneer deze wordt uitgevoerd |
 | ----- | ------------ |
 | `post-boot` | Direct nadat de desktop is gestart |
-<<<<<<< HEAD
-| `post-update` | Tegen het einde van `omarchy update`, na pakketten, migraties en het opnieuw starten van services, voordat mise-tools worden bijgewerkt |
-| `pre-refresh-pacman` | Nadat `omarchy refresh pacman` de pakketconfiguratie opnieuw heeft gesynchroniseerd, voordat het pakketten bijwerkt; een kanaalwisseling voert deze uit tijdens diezelfde verversingsstap |
-| `theme-set` | Na een themwijziging (themanaam in `$1`) |
-=======
 | `post-update` | Tegen het einde van `omarchy update`, na pakketten, migraties en het herstarten van services, voordat mise-tools worden bijgewerkt |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Na een themawijziging (themanaam in `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `font-set` | Na een lettertypewijziging (lettertypenaam in `$1`) |
 | `battery-low` | Wanneer de batterij bijna leeg is (percentage in `$1`) |
 
@@ -110,8 +98,4 @@ Twee opmerkingen over de pakkethooks:
 
 ### Sleutelen aan Omarchy zelf
 
-<<<<<<< HEAD
-Kijk, dit is jouw computer. Je kunt ermee doen wat je wilt. Maar als je erop staat de interne bestanden van Omarchy te wijzigen, bewerk dan niet `/usr/share/omarchy`. Schakel in plaats daarvan via _Bijwerken > Kanaal > Dev_ over naar het dev-kanaal. Dat koppelt Omarchy aan een git-checkout van de broncode in `~/omarchy`, die je naar hartenlust kunt aanpassen. Er is hier niemand die je vertelt wat je moet doen!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -31,11 +31,7 @@ Ha összekuszálod a konfigurációdat, a visszavonásnak három szintje van, az
 | --- | --- | --- |
 | Egy konfiguráció | _Update > Config_ az Omarchy menüben | A kiválasztott konfigurációt visszaállítja az Omarchy alapértelmezésére |
 | Minden konfiguráció | `omarchy reinstall configs` | Minden konfigurációt visszaállít az alapértelmezésre |
-<<<<<<< HEAD
-| Konfigurációk és csomagok | `omarchy reinstall` | Újratelepíti az összes alapértelmezett Omarchy csomagot, a stabil csatornára állít (Apple Siliconon edge), visszaminősíti a túl új csomagokat, és visszaállítja az összes konfigurációs fájlt |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Mindhárom felülírja a saját módosításaidat azokban a konfigurációkban, amelyeket visszaállít, ezért előbb másold ki mindazt, amit meg akarsz tartani.
 
@@ -88,17 +84,10 @@ Az Omarchy néhány pillanatban hookokat indít, és saját szkripteket akasztha
 | ----- | ------------ |
 | `post-boot` | Közvetlenül az asztali környezet indulása után |
 | `post-update` | Az `omarchy update` vége felé, a csomagok, migrációk és szolgáltatás-újraindítások után, mielőtt a mise eszközök frissülnének |
-<<<<<<< HEAD
-| `pre-refresh-pacman` | Miután az `omarchy refresh pacman` újraszinkronizálta a csomagkonfigurációt, mielőtt frissítené a csomagokat; egy csatornaváltás ugyanezen frissítési lépés során futtatja |
-| `theme-set` | Témaváltás után (a téma neve a `$1` értékben) |
-| `font-set` | Betűtípus-váltás után (a betűtípus neve a `$1` értékben) |
-| `battery-low` | Amikor az akkumulátor töltöttsége alacsony (a százalék a `$1` értékben) |
-=======
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Témaváltás után (a téma neve a `$1` paraméterben) |
 | `font-set` | Betűtípus-váltás után (a betűtípus neve a `$1` paraméterben) |
 | `battery-low` | Amikor az akkumulátor töltöttsége alacsony lesz (a százalék a `$1` paraméterben) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Mindegyik könyvtárban már van egy `.sample` fájl, amely megmutatja egy hook alakját. Hagyd le a `.sample` utótagot a névről, hogy munkára fogd. Máshol megírt szkript telepítéséhez használd az `omarchy hook install post-boot ~/my-hook` parancsot, amely bemásolja és futtathatóvá teszi.
 
@@ -109,8 +98,4 @@ Két megjegyzés a csomag-hookokhoz:
 
 ### Az Omarchy maga hekkelése
 
-<<<<<<< HEAD
-Nézd, ez a te számítógéped. Azt csinálsz vele, amit csak akarsz. De ha ragaszkodsz az Omarchy belső fájljainak megváltoztatásához, ne a `/usr/share/omarchy` könyvtárat szerkeszd. Ehelyett válts a dev csatornára az _Update > Channel > Dev_ útvonalon. Ez az Omarchy-t a forráskód git checkoutjához kapcsolja a `~/omarchy` könyvtárban, amelyet kedvedre megváltoztathatsz. Itt aztán senki sem fogja megmondani neked, mit csinálj!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

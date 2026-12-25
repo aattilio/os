@@ -29,15 +29,9 @@
 
 | چه چیزی | چطور | چه کاری انجام می‌دهد |
 | --- | --- | --- |
-<<<<<<< HEAD
-| یک پیکربندی | _Update > Config_ در منوی Omarchy | پیکربندی‌ای را که انتخاب می‌کنید به پیش‌فرض Omarchy برمی‌گرداند |
-| همه پیکربندی‌ها | `omarchy reinstall configs` | هر پیکربندی را به پیش‌فرض برمی‌گرداند |
-| پیکربندی‌ها و بسته‌ها | `omarchy reinstall` | همه بسته‌های پیش‌فرض Omarchy را دوباره نصب می‌کند، شما را روی channel پایدار می‌گذارد (در Apple Silicon روی edge)، هر بسته‌ای را که زیادی جدید باشد downgrade می‌کند، و همه فایل‌های پیکربندی را بازنشانی می‌کند |
-=======
 | یک پیکربندی | _به‌روزرسانی > پیکربندی_ در منوی Omarchy | پیکربندی‌ای را که انتخاب می‌کنید به پیش‌فرض Omarchy بازنشانی می‌کند |
 | همه پیکربندی‌ها | `omarchy reinstall configs` | همه پیکربندی‌ها را به پیش‌فرض بازنشانی می‌کند |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 هر سه، تغییرات خودتان را در پیکربندی‌هایی که بازنشانی می‌کنند بازنویسی می‌کنند، پس اول از هر چیزی که می‌خواهید نگه دارید کپی بگیرید.
 
@@ -88,19 +82,11 @@ Omarchy در چند لحظه مشخص hookها را فعال می‌کند، و 
 
 | رویداد | چه زمانی اجرا می‌شود |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | درست بعد از اینکه دسکتاپ شروع شده است |
-| `post-update` | نزدیک پایان `omarchy update`، بعد از بسته‌ها، migrationها و راه‌اندازی مجدد سرویس‌ها، پیش از اینکه ابزارهای mise به‌روزرسانی شوند |
-| `pre-refresh-pacman` | بعد از اینکه `omarchy refresh pacman` پیکربندی بسته‌ها را دوباره همگام می‌کند، پیش از اینکه بسته‌ها را به‌روزرسانی کند؛ تغییر channel آن را در همان مرحله refresh اجرا می‌کند |
-| `theme-set` | بعد از تغییر theme (نام theme در `$1`) |
-| `font-set` | بعد از تغییر font (نام font در `$1`) |
-=======
 | `post-boot` | درست پس از شروع دسکتاپ |
 | `post-update` | نزدیک پایان `omarchy update`، پس از بسته‌ها، مهاجرت‌ها و راه‌اندازی دوباره سرویس‌ها، پیش از به‌روزرسانی ابزارهای mise |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | پس از تغییر تم (نام تم در `$1`) |
 | `font-set` | پس از تغییر فونت (نام فونت در `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | وقتی باتری کم می‌شود (درصد در `$1`) |
 
 هر کدام از آن دایرکتوری‌ها از قبل یک فایل `.sample` دارد که شکل یک hook را نشان می‌دهد. برای به‌کار انداختنش، `.sample` را از نام حذف کنید. برای نصب اسکریپتی که جای دیگری نوشته‌اید، از `omarchy hook install post-boot ~/my-hook` استفاده کنید؛ این دستور آن را به داخل کپی می‌کند و قابل اجرا می‌کند.
@@ -112,8 +98,4 @@ Omarchy در چند لحظه مشخص hookها را فعال می‌کند، و 
 
 ### دستکاری خود Omarchy
 
-<<<<<<< HEAD
-ببینید، این کامپیوتر شماست. می‌توانید هر کاری که می‌خواهید با آن بکنید. اما اگر اصرار دارید فایل‌های داخلی Omarchy را تغییر دهید، `/usr/share/omarchy` را ویرایش نکنید. در عوض از طریق _Update > Channel > Dev_ به channel توسعه بروید. این کار Omarchy را به یک git checkout از کد منبع در `~/omarchy` پیوند می‌دهد، که آزادید تا دلتان می‌خواهد تغییرش دهید. اینجا هیچ‌کس نیست که به شما بگوید چه کار کنید!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

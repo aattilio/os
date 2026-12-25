@@ -29,15 +29,9 @@
 
 | Что | Как | Что это делает |
 | --- | --- | --- |
-<<<<<<< HEAD
-| Одна конфигурация | _Обновление > Конфигурация_ в меню Omarchy | Сбрасывает выбранную вами конфигурацию к значению по умолчанию Omarchy |
-| Все конфигурации | `omarchy reinstall configs` | Сбрасывает каждую конфигурацию к значению по умолчанию |
-| Конфигурации и пакеты | `omarchy reinstall` | Переустанавливает все пакеты Omarchy по умолчанию, переводит вас на стабильный канал (edge на Apple Silicon), понижает версии любых пакетов, которые слишком новые, и сбрасывает все файлы конфигурации |
-=======
 | Один конфиг | _Update > Config_ в меню Omarchy | Сбрасывает выбранный вами конфиг к настройке Omarchy по умолчанию |
 | Все конфиги | `omarchy reinstall configs` | Сбрасывает каждый конфиг к настройке по умолчанию |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Все три перезаписывают ваши собственные изменения в конфигурациях, которые они сбрасывают, поэтому сначала скопируйте всё, что хотите сохранить.
 
@@ -90,11 +84,7 @@ Omarchy запускает хуки в несколько моментов, и �
 | ----- | ------------ |
 | `post-boot` | Сразу после запуска рабочего стола |
 | `post-update` | Ближе к концу `omarchy update`, после пакетов, миграций и перезапусков служб, перед обновлением инструментов mise |
-<<<<<<< HEAD
-| `pre-refresh-pacman` | После того как `omarchy refresh pacman` повторно синхронизирует конфигурацию пакетов, перед тем как он обновит пакеты; переключение канала запускает его на том же шаге обновления |
-=======
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | После смены темы (название темы в `$1`) |
 | `font-set` | После смены шрифта (название шрифта в `$1`) |
 | `battery-low` | Когда заряд батареи становится низким (процент в `$1`) |
@@ -108,8 +98,4 @@ Omarchy запускает хуки в несколько моментов, и �
 
 ### Взлом самой Omarchy
 
-<<<<<<< HEAD
-Слушайте, это ваш компьютер. Вы можете делать с ним всё, что хотите. Но если вы настаиваете на изменении внутренних файлов Omarchy, не редактируйте `/usr/share/omarchy`. Вместо этого переключитесь на канал dev через _Обновление > Канал > Dev_. Это связывает Omarchy с git-копией исходного кода в `~/omarchy`, которую вы вольны изменять от всей души. Никто здесь не будет указывать вам, что делать!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

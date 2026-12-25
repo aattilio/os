@@ -31,11 +31,7 @@ Om du rör till din konfiguration finns det tre nivåer av ångra, från mild ti
 | --- | --- | --- |
 | En konfiguration | _Update > Config_ i Omarchy-menyn | Återställer konfigurationen du väljer till Omarchys standardvärde |
 | Alla konfigurationer | `omarchy reinstall configs` | Återställer varje konfiguration till standardvärdet |
-<<<<<<< HEAD
-| Konfigurationer och paket | `omarchy reinstall` | Installerar om alla Omarchys standardpaket, placerar dig på stable-kanalen (edge på Apple Silicon), nedgraderar eventuella paket som är för nya och återställer alla konfigurationsfiler |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Alla tre skriver över dina egna ändringar i de konfigurationer de återställer, så kopiera allt du vill behålla först.
 
@@ -87,19 +83,11 @@ Omarchy triggar hooks vid en handfull tillfällen, och du kan hänga dina egna s
 | Händelse | När den körs |
 | ----- | ------------ |
 | `post-boot` | Direkt efter att skrivbordet har startat |
-<<<<<<< HEAD
-| `post-update` | Nära slutet av `omarchy update`, efter paket, migrationer och omstarter av tjänster, innan mise-verktyg uppdateras |
-| `pre-refresh-pacman` | Efter att `omarchy refresh pacman` har synkat om paketkonfigurationen, innan den uppdaterar paket; ett kanalbyte kör den under samma refresh-steg |
-| `theme-set` | Efter ett temabyte (temanamn i `$1`) |
-| `font-set` | Efter ett teckensnittsbyte (teckensnittsnamn i `$1`) |
-| `battery-low` | När batteriet börjar bli lågt (procent i `$1`) |
-=======
 | `post-update` | Nära slutet av `omarchy update`, efter paket, migreringar och omstarter av tjänster, innan mise-verktyg uppdateras |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Efter en temaändring (temanamnet i `$1`) |
 | `font-set` | Efter en teckensnittsändring (teckensnittsnamnet i `$1`) |
 | `battery-low` | När batteriet blir lågt (procentandelen i `$1`) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Var och en av de katalogerna innehåller redan en `.sample`-fil som visar hur en hook ska se ut. Ta bort `.sample` från namnet för att sätta den i arbete. För att installera ett skript du har skrivit någon annanstans använder du `omarchy hook install post-boot ~/my-hook`, som kopierar in det och gör det körbart.
 
@@ -110,8 +98,4 @@ Två saker att notera för pakethookarna:
 
 ### Hacka på själva Omarchy
 
-<<<<<<< HEAD
-Lyssna, det här är din dator. Du kan göra vad du vill med den. Men om du insisterar på att ändra Omarchys interna filer, redigera inte `/usr/share/omarchy`. Byt till dev-kanalen via _Update > Channel > Dev_ i stället. Det länkar Omarchy till en git-checkout av källkoden i `~/omarchy`, som du fritt kan ändra så mycket du vill. Det finns ingen här som ska tala om för dig vad du ska göra!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -31,11 +31,7 @@ Agar konfiguratsiyangizni buzib qo‘ysangiz, yumshoqdan keskingacha uch darajad
 | --- | --- | --- |
 | Bitta konfiguratsiya | Omarchy menyusida _Update > Config_ | Tanlagan konfiguratsiyangizni Omarchy standartiga qaytaradi |
 | Barcha konfiguratsiyalar | `omarchy reinstall configs` | Har bir konfiguratsiyani standartga qaytaradi |
-<<<<<<< HEAD
-| Konfiguratsiyalar va paketlar | `omarchy reinstall` | Barcha standart Omarchy paketlarini qayta o‘rnatadi, sizni barqaror kanalga o‘tkazadi (Apple Siliconda edge), juda yangi bo‘lgan paketlarni pasaytiradi va barcha konfiguratsiya fayllarini qayta tiklaydi |
-=======
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Uchchovisi ham o‘zlari qayta tiklaydigan konfiguratsiyalarga kiritgan o‘zgartirishlaringiz ustidan yozib yuboradi, shuning uchun saqlab qolmoqchi bo‘lgan narsangizni avval nusxalab oling.
 
@@ -86,15 +82,9 @@ Omarchy bir nechta lahzalarda hook’larni ishga tushiradi, va ularga o‘z skri
 
 | Event | When it runs |
 | ----- | ------------ |
-<<<<<<< HEAD
-| `post-boot` | Ish stoli ishga tushgandan so‘ng darhol |
-| `post-update` | `omarchy update` oxiriga yaqin, paketlar, migratsiyalar va xizmatlar qayta ishga tushirilgandan keyin, mise vositalari yangilanishidan oldin |
-| `pre-refresh-pacman` | `omarchy refresh pacman` paket konfiguratsiyasini qayta sinxronlagandan keyin, paketlarni yangilashidan oldin; kanal almashishi uni o‘sha yangilash bosqichida ishga tushiradi |
-=======
 | `post-boot` | Ish stoli boshlangandan keyin darhol |
 | `post-update` | `omarchy update` oxiriga yaqin, paketlar, migratsiyalar va xizmatlarni qayta ishga tushirishlardan keyin, mise vositalari yangilanishidan oldin |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Mavzu o‘zgargandan keyin (mavzu nomi `$1` da) |
 | `font-set` | Shrift o‘zgargandan keyin (shrift nomi `$1` da) |
 | `battery-low` | Batareya kamayganda (foiz `$1` da) |
@@ -108,8 +98,4 @@ Paket hook’lari uchun ikkita eslatma:
 
 ### Omarchy’ning o‘zini o‘zgartirish
 
-<<<<<<< HEAD
-Qarang, bu sizning kompyuteringiz. U bilan xohlagan ishingizni qilishingiz mumkin. Lekin ichki Omarchy fayllarini o‘zgartirishni turib olsangiz, `/usr/share/omarchy` ni tahrirlamang. O‘rniga _Update > Channel > Dev_ orqali dev kanaliga o‘ting. Bu Omarchy’ni `~/omarchy` dagi manba kodining git checkout’iga bog‘laydi, va uni ko‘nglingiz tusaganchalik o‘zgartirishingiz mumkin. Bu yerda sizga nima qilishni aytadigan hech kim yo‘q!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

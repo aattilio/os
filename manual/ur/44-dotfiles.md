@@ -29,15 +29,9 @@ Omarchy کے بارے میں تقریباً ہر چیز سادہ ٹیکسٹ فا
 
 | کیا | کیسے | یہ کیا کرتی ہے |
 | --- | --- | --- |
-<<<<<<< HEAD
-| ایک کنفگ | Omarchy مینو میں _اپڈیٹ > کنفگ_ | آپ کی منتخب کردہ کنفگ کو Omarchy کی ڈیفالٹ پر ری سیٹ کر دیتی ہے |
-| تمام کنفگز | `omarchy reinstall configs` | ہر کنفگ کو ڈیفالٹ پر ری سیٹ کر دیتی ہے |
-| کنفگز اور پیکجز | `omarchy reinstall` | تمام ڈیفالٹ Omarchy پیکجز دوبارہ انسٹال کرتی ہے، آپ کو اسٹیبل چینل پر رکھتی ہے (Apple Silicon پر edge)، جو پیکجز بہت نئے ہوں انہیں ڈاؤن گریڈ کرتی ہے، اور تمام کنفیگریشن فائلیں ری سیٹ کر دیتی ہے |
-=======
 | ایک کنفیگ | Omarchy مینو میں _Update > Config_ | آپ کی منتخب کردہ کنفیگ کو Omarchy کی ڈیفالٹ پر ری سیٹ کرتا ہے |
 | تمام کنفیگز | `omarchy reinstall configs` | ہر کنفیگ کو ڈیفالٹ پر ری سیٹ کرتا ہے |
 | Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 تینوں ان کنفگز پر آپ کی اپنی تبدیلیوں کو اوور رائٹ کر دیتی ہیں جنہیں یہ ری سیٹ کرتی ہیں، اس لیے جو کچھ رکھنا چاہتے ہیں پہلے اسے کاپی کر لیں۔
 
@@ -89,17 +83,10 @@ Omarchy چند لمحات پر hooks فائر کرتی ہے، اور آپ ان �
 | ایونٹ | یہ کب چلتا ہے |
 | ----- | ------------ |
 | `post-boot` | ڈیسک ٹاپ شروع ہونے کے فوراً بعد |
-<<<<<<< HEAD
-| `post-update` | `omarchy update` کے اختتام کے قریب، پیکجز، مائیگریشنز، اور سروس دوبارہ شروع ہونے کے بعد، mise ٹولز اپڈیٹ ہونے سے پہلے |
-| `pre-refresh-pacman` | `omarchy refresh pacman` پیکج کنفگ کو دوبارہ سنک کرنے کے بعد، پیکجز اپڈیٹ کرنے سے پہلے؛ چینل کی تبدیلی اسی ریفریش مرحلے کے دوران اسے چلاتی ہے |
-| `theme-set` | تھیم کی تبدیلی کے بعد (تھیم کا نام `$1` میں) |
-| `font-set` | فونٹ کی تبدیلی کے بعد (فونٹ کا نام `$1` میں) |
-=======
 | `post-update` | `omarchy update` کے اختتام کے قریب، پیکیجز، مائیگریشنز، اور سروس ری اسٹارٹس کے بعد، mise ٹولز اپ ڈیٹ ہونے سے پہلے |
 | `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | تھیم تبدیلی کے بعد (تھیم کا نام `$1` میں) |
 | `font-set` | فونٹ تبدیلی کے بعد (فونٹ کا نام `$1` میں) |
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | جب بیٹری کم ہو جائے (فیصد `$1` میں) |
 
 ان میں سے ہر ڈائریکٹری میں پہلے سے ایک `.sample` فائل موجود ہے جو hook کی شکل دکھاتی ہے۔ اسے کام پر لگانے کے لیے نام سے `.sample` ہٹا دیں۔ کہیں اور لکھی گئی اسکرپٹ انسٹال کرنے کے لیے `omarchy hook install post-boot ~/my-hook` استعمال کریں، جو اسے اندر کاپی کر کے قابلِ اجرا بنا دیتی ہے۔
@@ -111,8 +98,4 @@ Omarchy چند لمحات پر hooks فائر کرتی ہے، اور آپ ان �
 
 ### خود Omarchy پر ہیکنگ
 
-<<<<<<< HEAD
-دیکھیں، یہ آپ کا کمپیوٹر ہے۔ آپ اس کے ساتھ جو چاہیں کر سکتے ہیں۔ لیکن اگر آپ اندرونی Omarchy فائلوں کو بدلنے پر اصرار کرتے ہیں، تو `/usr/share/omarchy` میں ترمیم نہ کریں۔ اس کے بجائے _اپڈیٹ > چینل > Dev_ کے ذریعے dev چینل پر سوئچ کریں۔ یہ Omarchy کو `~/omarchy` میں سورس کوڈ کے git چیک آؤٹ سے جوڑ دیتی ہے، جسے آپ دل بھر کر بدلنے کے لیے آزاد ہیں۔ یہاں کوئی آپ کو بتانے والا نہیں کہ کیا کرنا ہے!
-=======
 Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
->>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
