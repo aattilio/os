@@ -1623,5 +1623,11 @@
   },
   "appearance.screensaver.remove": {
     "label": "削除"
+  },
+  "install.service.google": {
+    "label": "Google"
+  },
+  "remove.service.google": {
+    "label": "Google"
   }
 }

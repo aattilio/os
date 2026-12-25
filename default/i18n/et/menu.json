@@ -1623,5 +1623,11 @@
   },
   "appearance.screensaver.remove": {
     "label": "Eemalda"
+  },
+  "install.service.google": {
+    "label": "Google"
+  },
+  "remove.service.google": {
+    "label": "Google"
   }
 }

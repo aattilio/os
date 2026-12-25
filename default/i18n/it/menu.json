@@ -1626,5 +1626,11 @@
   },
   "appearance.screensaver.remove": {
     "label": "Rimuovi"
+  },
+  "install.service.google": {
+    "label": "Google"
+  },
+  "remove.service.google": {
+    "label": "Google"
   }
 }

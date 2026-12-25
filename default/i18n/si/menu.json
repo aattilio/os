@@ -1623,5 +1623,11 @@
   },
   "appearance.screensaver.remove": {
     "label": "ඉවත් කරන්න"
+  },
+  "install.service.google": {
+    "label": "Google"
+  },
+  "remove.service.google": {
+    "label": "Google"
   }
 }
