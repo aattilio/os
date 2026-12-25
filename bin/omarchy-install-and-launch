@@ -13,8 +13,14 @@ if [[ -z $name || -z $packages || -z $desktop_id ]]; then
   exit 1
 fi
 
-# -d '' reads past newlines and always ends at EOF.
+printf -v install_message '%q' "Installing ${name}..."
+
+# The list has to reach omarchy-pkg-add-curated as several words, so each word is quoted
+# rather than the whole string; -d '' reads past newlines and always ends at EOF.
 read -r -d '' -a package_list <<<"$packages" || true
+printf -v packages_arg '%q ' "${package_list[@]}"
+packages_arg="${packages_arg% }"
+printf -v desktop_id_arg '%q' "$desktop_id"
 
 # The subshell keeps & from backgrounding the package installation too.
 exec omarchy-launch-presentation-terminal \

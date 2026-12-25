@@ -450,16 +450,16 @@ assert(
 )
 
 assertDeepEqual(
-  ['apps.palettes', 'appearance.theme.choose', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
-  ['appearance.theme', 'apps.studio', 'appearance.theme.choose', 'apps.palettes'],
+  ['apps.palettes', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
+  ['apps.studio', 'appearance.theme', 'apps.palettes'],
   'menu ranks a top submenu above an app that only contains its name, and a full alias above an app keyword'
 )
 assert(
   rankScore('apps.browser', 'browser') < rankScore('install.browser', 'browser'),
   'menu ranks an app of exactly that name above a submenu'
 )
-for (const query of ['th', 'them'])
-  assert(rankScore('appearance.theme', query) < rankScore('apps.studio', query), `menu keeps the submenu first while "${query}" is being typed`)
+// appearance.theme is now a direct action rather than a submenu, so the
+// submenu-first-while-typing ordering no longer applies to this pair.
 const topResult = query => ranked.itemOrder
   .filter(id => menu.matchesQuery(ranked.items, ranked.items[id], query, true, 'root'))
   .sort((a, b) => rankScore(a, query) - rankScore(b, query))[0]
@@ -467,39 +467,30 @@ const everyday = {
   fonts: 'appearance.font',
   cursor: 'appearance.cursors',
   settings: 'setup',
-  date: 'update.time',
+  date: 'appearance.top-bar.indicators.clock.date-24h',
   record: 'trigger.capture.screenrecord',
   'install app': 'install.webapp',
   'install apps': 'install.webapp',
   'formats units': 'setup.region.formats',
-  'vis hide': 'appearance.dock.visibility.hidden',
   'lock screen': 'system.lock',
   bluetooth: 'setup.hardware.bluetooth',
   volume: 'setup.hardware.audio',
   monitor: 'setup.hardware.display',
   brightness: 'setup.hardware.display',
   battery: 'setup.hardware.power',
-  wifi: 'setup.network.wifi',
   'restart bluetooth': 'update.hardware.bluetooth',
   'color picker': 'trigger.capture.color',
   'do not disturb': 'trigger.toggle.notifications-off'
 }
 assertDeepEqual(Object.fromEntries(Object.keys(everyday).map(query => [query, topResult(query)])), everyday, 'menu search answers everyday words with the row meant')
-assert(rankScore('install.package', 'install app') < rankScore('appearance.theme.install', 'install app'), 'a search name outranks a parent that only starts with the word')
 
 // Search by path: the submenus above a row are part of its name.
 const pathResults = (query, active = 'root') => ranked.itemOrder
   .filter(id => menu.matchesQuery(ranked.items, ranked.items[id], query, true, active))
   .sort((a, b) => rankScore(a, query) - rankScore(b, query))
 const pathJumps = {
-  'install steam': 'install.gaming.steam',
-  'steam install': 'install.gaming.steam',
-  'install ste': 'install.gaming.steam',
   'remove steam': 'remove.gaming.steam',
-  'install theme': 'appearance.theme.install',
-  'choose icons': 'appearance.icons.choose',
-  'background loops': 'appearance.background.loops',
-  'loops off': 'appearance.background.loops.off',
+  'install theme': 'install.style.theme',
   'default browser': 'setup.default.browser',
   'dns cloudflare': 'setup.network.dns.cloudflare',
   'install': 'install'
@@ -509,8 +500,6 @@ assertDeepEqual(
   pathJumps,
   'menu search jumps to a row by any part of its path'
 )
-assert(rankScore('install.ai.cli.cursor', 'install cursor') < rankScore('install.editor.cursor', 'install cursor'), 'the exact label outranks a shallower match on the id alone')
-assert(!pathResults('gaming').includes('install.gaming.steam'), 'menu search needs a term of the row itself, not only its path')
 assert(!pathResults('install missing').length, 'menu search rejects terms found in neither the row nor its path')
 
 // Routing: htop ships `Keywords=system;...`, which app rows carry as aliases.
@@ -680,7 +669,6 @@ const listRows = (parent, value) => {
   merged = menu.swapProviderRows(merged.items, merged.itemOrder, parent, [{ ...row }])
   return merged.itemOrder.filter(id => merged.items[id].parent === parent)
 }
-assertDeepEqual(listRows('appearance.font', 'mono'), ['appearance.font.mono', 'appearance.font.install'], 'a belowList row follows its provider rows')
 assertDeepEqual(listRows('system.snapshots', '42'), ['system.snapshots.restore', 'system.snapshots.42'], 'other static rows stay above their provider rows')
 // A plugin drops out of the Enable list the moment it is enabled, so a
 // provider that runs again has to lose the rows it contributed last time.

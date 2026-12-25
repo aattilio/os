@@ -406,14 +406,14 @@ export function buildAgentCommand(agent, prompt, sessionId, model, env) {
   };
 
   if (agent === 'agy') {
-    const args = ['--dangerously-skip-permissions', '--print', prompt, '--output-format', 'stream-json'];
+    const args = ['--sandbox', '--mode=accept-edits', '--print', prompt, '--output-format', 'stream-json'];
     if (safeModel) args.push('--model', safeModel);
     if (sessionId) args.push('--conversation', sessionId);
     return { cmd: 'agy', args, env, format: 'agy' };
   }
   if (agent === 'claude') {
     applyAccountHome('claude', 'CLAUDE_CONFIG_DIR');
-    const args = ['--permission-mode', 'auto', '--print', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
+    const args = ['--permission-mode', 'acceptEdits', '--tools', 'Read,Write,Edit,Glob,Grep', '--print', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
     if (safeModel) args.push('--model', safeModel);
     if (sessionId) args.push('--resume', sessionId);
     args.push('--', prompt);
@@ -421,7 +421,7 @@ export function buildAgentCommand(agent, prompt, sessionId, model, env) {
   }
   if (agent === 'codex') {
     applyAccountHome('codex', 'CODEX_HOME');
-    const args = ['exec', '--dangerously-bypass-approvals-and-sandbox', '--json'];
+    const args = ['exec', '--sandbox', 'workspace-write', '--ask-for-approval', 'never', '--json'];
     if (safeModel) args.push('--model', safeModel);
     if (sessionId) args.push('resume', sessionId);
     args.push('--', prompt);

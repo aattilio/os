@@ -44,12 +44,22 @@ cat >"$stub_bin/omarchy-cmd-missing" <<'SH'
 exit 1
 SH
 
+cat >"$stub_bin/omarchy-apply-app-setup" <<'SH'
+#!/bin/bash
+exit 0
+SH
+
 cat >"$stub_bin/omarchy-pkg-missing" <<'SH'
 #!/bin/bash
 exit 1
 SH
 
 cat >"$stub_bin/omarchy-pkg-add" <<'SH'
+#!/bin/bash
+printf '%s\n' "$*" >>"${TEST_PACKAGE_CALLS:?}"
+SH
+
+cat >"$stub_bin/omarchy-pkg-add-curated" <<'SH'
 #!/bin/bash
 printf '%s\n' "$*" >>"${TEST_PACKAGE_CALLS:?}"
 SH
