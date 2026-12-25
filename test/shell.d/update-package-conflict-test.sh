@@ -67,6 +67,10 @@ echo "upgrade complete"
 STUB
 
 chmod +x "$stub_bin/sudo" "$stub_bin/pkexec" "$stub_bin/omarchy-shell" "$stub_bin/systemd-run" "$stub_bin/pacman"
+sed -e "s#/usr/bin/pkexec#$stub_bin/pkexec#g" \
+  -e "s#/usr/bin/omarchy-update-pkexec-sudo#$stub_bin/omarchy-update-pkexec-sudo#g" \
+  "$ROOT/bin/omarchy-update-pacman" >"$stub_bin/omarchy-update-pacman"
+chmod +x "$stub_bin/omarchy-update-pacman"
 
 # Everything a blocked qemu-common upgrade leaves on stderr, and no more. The
 # ":: ... Remove qemu-block-gluster? [y/N]" pacman asked is deliberately absent:
@@ -125,7 +129,7 @@ OMARCHY_UPDATE_PACMAN_PKEXEC=1 LC_ALL=C \
   PKEXEC_ARGS="$test_tmp/pkexec-args" POLKIT_ARGS="$test_tmp/polkit-args" \
   PACMAN_ATTEMPTS="$test_tmp/attempts" PACMAN_CALLS="$test_tmp/calls" \
   CONFLICT_REPORT="$test_tmp/report" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null ||
+  bash "$stub_bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null ||
   fail "a package update using pkexec mode succeeds"
 mapfile -t pkexec_args <"$test_tmp/pkexec-args"
 mapfile -t polkit_args <"$test_tmp/polkit-args"
@@ -142,11 +146,24 @@ mapfile -t polkit_args <"$test_tmp/polkit-args"
 pass "pkexec package updates preserve the pacman update environment"
 
 echo 1 >"$test_tmp/attempts"
+if OMARCHY_UPDATE_PACMAN_PKEXEC=1 OMARCHY_UPDATE_PKEXEC=1 \
+  OMARCHY_UPDATE_PKEXEC_SUDO="$stub_bin/omarchy-update-pkexec-sudo" \
+  PKEXEC_FAIL=1 PKEXEC_ARGS="$test_tmp/pkexec-args" POLKIT_ARGS="$test_tmp/polkit-args" \
+  PACMAN_ATTEMPTS="$test_tmp/attempts" PACMAN_CALLS="$test_tmp/calls" \
+  CONFLICT_REPORT="$test_tmp/report" PATH="$stub_bin:$ROOT/bin:$PATH" \
+  bash "$stub_bin/omarchy-update-pacman" -Syu --noconfirm >"$test_tmp/raw-out" 2>"$test_tmp/raw-err"; then
+  fail "raw runner pacman forwarding was accepted"
+fi
+grep -q 'raw pacman forwarding is disabled' "$test_tmp/raw-err" ||
+  fail "raw runner pacman forwarding did not fail closed" "$(cat "$test_tmp/raw-err")"
+pass "runner raw pacman forwarding is rejected in favor of fixed operations"
+
+echo 1 >"$test_tmp/attempts"
 if OMARCHY_UPDATE_PACMAN_PKEXEC=1 PKEXEC_FAIL=1 \
   PKEXEC_ARGS="$test_tmp/pkexec-args" POLKIT_ARGS="$test_tmp/polkit-args" \
   PACMAN_ATTEMPTS="$test_tmp/attempts" PACMAN_CALLS="$test_tmp/calls" \
   CONFLICT_REPORT="$test_tmp/report" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null 2>&1; then
+  bash "$stub_bin/omarchy-update-pacman" -Syu --noconfirm >/dev/null 2>&1; then
   fail "denied package authorization cannot pass for a successful update"
 fi
 [[ $(cat "$test_tmp/attempts") == 1 ]] || fail "a denied authorization still ran pacman"

@@ -1,5 +1,7 @@
 # Omarchy Quality Sprints
 
+The root index and cross-repository inventory are in [`../MILESTONE.md`](../MILESTONE.md) and [`ecosystem-inventory.md`](ecosystem-inventory.md). This remains the detailed quality backlog.
+
 This rolling plan turns the goal of a cleaner, lighter, safer, faster, more polished, and more reliable Omarchy into small changes that can be reviewed and measured. Each sprint should stay within one coherent change, preserve platform parity, and use the repository's existing tests and visual verification rules. Remove or defer an item when investigation shows it has no user impact.
 
 ## Sprint 1: Safe temporary resources

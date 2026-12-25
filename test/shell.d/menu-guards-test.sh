@@ -51,12 +51,12 @@ assert(
 // function shadowing the name would also catch these, and answer them wrong.
 const untouched = menu.guardScript({
   a: { id: 'a', when: 'command -v omarchy-dns' },
-  b: { id: 'b', when: '[[ "$(OMARCHY_PATH=/usr/share/omarchy omarchy-channel-current)" == "stable" ]]' },
+  b: { id: 'b', when: '[[ "$(OMARCHY_PATH=/usr/share/omarchy omarchy-hw-platform)" == "x86" ]]' },
   c: { id: 'c', when: '(( $(omarchy-default-browser | wc -l) == 1 ))' }
 })
 assert(
   untouched.includes('command -v omarchy-dns')
-    && untouched.includes('$(OMARCHY_PATH=/usr/share/omarchy omarchy-channel-current)')
+    && untouched.includes('$(OMARCHY_PATH=/usr/share/omarchy omarchy-hw-platform)')
     && untouched.includes('$(omarchy-default-browser | wc -l)'),
   'guard script leaves every form but the plain substitution to run the real command'
 )

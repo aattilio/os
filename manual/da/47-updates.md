@@ -31,19 +31,6 @@ Dine pakker er ikke det eneste, der bliver forældet. Mange bærbare computere o
 
 Når du skal ændre en indstilling i selve BIOS, så hold `Alt` nede i systemmenuen (`Super + Escape`), og _Genstart_ bliver til _Genstart til BIOS_, som genstarter direkte til firmwareopsætningen uden at skulle ramme den rigtige tast ved opstart. Fra terminalen er det `omarchy system firmware`.
 
-### Fire kanaler
-
-En kanal afgør, hvor friske dine opdateringer er. De fleste bør blive på stable.
-
-| Kanal | Hvad du får | Hvem den er til |
-| --- | --- | --- |
-| stable | De [officielle udgivelser](https://github.com/omacom/omarchy/releases/), plus det [stabile Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), som ligger en måned bag de nyeste Arch-pakker, så nye inkompatibiliteter bliver opdaget, før de giver dig problemer | Alle. Nye installationer starter her (edge på Apple Silicon, hvor du kan vælge stable under _Opdater > Kanal_). |
-| RC | Udgivelseskandidaten til den næste store udgivelse, til endelig validering | Alle, der vil hjælpe med den sidste finpudsning. Kom og hæng ud i #omarchy-release-candidates på Discord. |
-| edge | De nyeste udviklingsbuilds af Omarchy og de nyeste Arch-pakker, så snart de er tilgængelige | Folk med erfaring med Linux, som ved, hvordan man redder et system, der har problemer, og som vil hjælpe med at opdage problemer tidligt. |
-| dev | Omarchy forbundet direkte til et git-checkout af kildekoden i `~/omarchy`, kombineret med edge-pakkerne | Erfarne Linux-brugere, der arbejder direkte på Omarchy og er villige til at tolerere, at ting går i stykker. |
-
-Skift mellem kanaler med _Opdater > Kanal_ fra Omarchy-menuen eller `omarchy channel set <stable|rc|edge|dev>` i terminalen, med `omarchy channel current` for at se, hvor du er.
-
 ### Skift af kerner
 
 Kernen er kernen i Linux, den del, der taler med din hardware. Omarchy starter sin egen `linux-omarchy`-kerne, men du kan have andre installeret ved siden af den, f.eks. Archs standardkerne `linux` eller et eksperimentelt build, du tester.

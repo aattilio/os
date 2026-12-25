@@ -31,19 +31,6 @@ Els paquets no són l'única cosa que queda obsoleta. Molts portàtils i perifè
 
 Quan hagis de canviar un ajustament a la mateixa BIOS, mantén premuda `Alt` al menú del sistema (`Super + Escape`) i _Reinicia_ es converteix en _Reinicia a la BIOS_, que reinicia directament a la configuració del firmware sense haver d'encertar la tecla adequada en arrencar. Des del terminal, és `omarchy system firmware`.
 
-### Quatre canals
-
-Un canal decideix com de fresques són les teves actualitzacions. La majoria de la gent hauria de quedar-se a stable.
-
-| Canal | Què reps | Per a qui és |
-| --- | --- | --- |
-| stable | Les [versions oficials](https://github.com/omacom/omarchy/releases/), a més de l'[Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror) stable, que va un mes per darrere dels últims paquets d'Arch perquè les noves incompatibilitats es detectin abans que et causin problemes | Per a tothom. Les noves instal·lacions comencen aquí (edge a Apple Silicon, on pots triar stable a _Actualitza > Canal_). |
-| RC | La candidata a versió de la pròxima versió major, per a la validació final | Qualsevol que vulgui ajudar amb el poliment final. Vine a passar l'estona a #omarchy-release-candidates al Discord. |
-| edge | Les últimes compilacions de desenvolupament d'Omarchy, i els últims paquets d'Arch tan bon punt estan disponibles | Gent amb experiència en Linux que sap com recuperar un sistema que té problemes i vol ajudar a detectar problemes aviat. |
-| dev | Omarchy enllaçat directament a una còpia de treball git del codi font a `~/omarchy`, combinat amb els paquets edge | Usuaris experimentats de Linux que treballen directament en Omarchy i estan disposats a tolerar trencaments. |
-
-Canvia de canal amb _Actualitza > Canal_ des del menú d'Omarchy, o `omarchy channel set <stable|rc|edge|dev>` al terminal, amb `omarchy channel current` per veure on ets.
-
 ### Canviar de nucli
 
 El nucli és el cor de Linux, la part que parla amb el teu maquinari. Omarchy arrenca amb el seu propi nucli `linux-omarchy`, però en pots mantenir d'altres instal·lats al costat, com el nucli `linux` d'Arch de sèrie o una compilació experimental que estiguis provant.

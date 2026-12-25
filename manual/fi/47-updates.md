@@ -31,19 +31,6 @@ Paketit eivät ole ainoa asia, joka vanhenee. Monet kannettavat tietokoneet ja o
 
 Kun sinun tarvitsee muuttaa asetusta itse BIOSissa, pidä `Alt` painettuna järjestelmävalikossa (`Super + Escape`), niin _Käynnistä uudelleen_ muuttuu muotoon _Käynnistä uudelleen BIOSiin_, joka käynnistää koneen suoraan laiteohjelmiston asetuksiin ilman, että sinun täytyy napata oikea näppäin käynnistyksen aikana. Päätteessä komento on `omarchy system firmware`.
 
-### Neljä kanavaa
-
-Kanava päättää, kuinka tuoreita päivityksesi ovat. Useimpien kannattaa pysyä stable-kanavalla.
-
-| Kanava | Mitä saat | Kenelle se sopii |
-| --- | --- | --- |
-| stable | [Viralliset julkaisut](https://github.com/omacom/omarchy/releases/) sekä [vakaa Omarchy Arch -peili](https://github.com/omacom-io/omarchy-mirror), joka kulkee kuukauden uusimpien Arch-pakettien jäljessä, jotta uudet yhteensopimattomuudet ehditään huomata ennen kuin ne aiheuttavat sinulle ongelmia | Kaikille. Uudet asennukset alkavat täältä (Apple Siliconilla käytössä on edge, jossa voit valita stable-kanavan kohdasta _Päivitys > Kanava_). |
-| RC | Seuraavan suuren julkaisun julkaisuehdokas lopulliseen validointiin | Jokaiselle, joka haluaa auttaa viimeistelyssä. Tule viettämään aikaa Discordiin kanavalle #omarchy-release-candidates. |
-| edge | Uusimmat Omarchyn kehitysversiot ja uusimmat Arch-paketit heti, kun ne ovat saatavilla | Kokeneille Linux-käyttäjille, jotka osaavat palauttaa ongelmiin joutuneen järjestelmän ja haluavat auttaa havaitsemaan ongelmat ajoissa. |
-| dev | Omarchy linkitettynä suoraan lähdekoodin git-työkopioon kansiossa `~/omarchy`, yhdistettynä edge-paketteihin | Kokeneille Linux-käyttäjille, jotka työskentelevät suoraan Omarchyn parissa ja sietävät rikkoutumista. |
-
-Vaihda kanavien välillä Omarchy-valikon kohdasta _Päivitys > Kanava_ tai päätteessä komennolla `omarchy channel set <stable|rc|edge|dev>`, ja komennolla `omarchy channel current` näet, missä olet.
-
 ### Ytimen vaihtaminen
 
 Ydin on Linuxin keskeinen osa, se osa, joka kommunikoi laitteistosi kanssa. Omarchy käynnistyy omalla `linux-omarchy`-ytimellään, mutta voit pitää sen rinnalla asennettuina muitakin, kuten Archin vakio-`linux`-ytimen tai testaamasi kokeellisen koontiversion.

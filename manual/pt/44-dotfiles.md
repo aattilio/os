@@ -31,7 +31,11 @@ Se fizer uma confusão na sua configuração, há três níveis para anular, do 
 | --- | --- | --- |
 | Uma configuração | _Update > Config_ no menu Omarchy | Repõe a configuração que escolher no valor predefinido do Omarchy |
 | Todas as configurações | `omarchy reinstall configs` | Repõe todas as configurações no valor predefinido |
+<<<<<<< HEAD
 | Configurações e pacotes | `omarchy reinstall` | Reinstala todos os pacotes predefinidos do Omarchy, coloca-o no canal stable (edge no Apple Silicon), reverte quaisquer pacotes demasiado novos para versões anteriores e repõe todos os ficheiros de configuração |
+=======
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Todos os três substituem as suas próprias alterações às configurações que repõem, por isso copie primeiro tudo o que quiser manter.
 
@@ -84,7 +88,7 @@ O Omarchy dispara hooks num punhado de momentos, e pode pendurar os seus própri
 | ----- | ------------ |
 | `post-boot` | Logo depois de o ambiente de trabalho ter iniciado |
 | `post-update` | Perto do fim de `omarchy update`, depois dos pacotes, das migrações e dos reinícios de serviços, antes de as ferramentas mise serem atualizadas |
-| `pre-refresh-pacman` | Depois de `omarchy refresh pacman` voltar a sincronizar a configuração de pacotes, antes de atualizar os pacotes; uma mudança de canal executa-o durante esse mesmo passo de atualização |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | Depois de uma alteração de tema (nome do tema em `$1`) |
 | `font-set` | Depois de uma alteração de tipo de letra (nome do tipo de letra em `$1`) |
 | `battery-low` | Quando a bateria fica fraca (percentagem em `$1`) |
@@ -98,4 +102,8 @@ Duas notas sobre os hooks de pacotes:
 
 ### Mexer no próprio Omarchy
 
+<<<<<<< HEAD
 Olhe, este computador é seu. Pode fazer com ele o que quiser. Mas se insistir em alterar os ficheiros internos do Omarchy, não edite `/usr/share/omarchy`. Mude antes para o canal dev através de _Update > Channel > Dev_. Isso liga o Omarchy a um checkout git do código-fonte em `~/omarchy`, que pode alterar à vontade, até se fartar. Não está aqui ninguém para lhe dizer o que fazer!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

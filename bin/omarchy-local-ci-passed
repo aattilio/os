@@ -22,6 +22,7 @@ fi
 if ! jq -e --arg sha "$sha" '
   [.workflow_runs[]? |
     select(.head_sha == $sha and .head_branch == "local" and
+      .head_repository.full_name == "aattilio/os" and
       (.event == "push" or .event == "workflow_dispatch"))] |
   first | .status == "completed" and .conclusion == "success"
 ' <<<"$response" >/dev/null; then

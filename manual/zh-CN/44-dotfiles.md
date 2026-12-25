@@ -31,7 +31,11 @@ Omarchy 的几乎一切都设置在纯文本文件中，而更改你的设置意
 | --- | --- | --- |
 | 单个配置 | 在 Omarchy 菜单中选择 _更新 > 配置_ | 将你选择的配置重置为 Omarchy 默认值 |
 | 所有配置 | `omarchy reinstall configs` | 将每个配置重置为默认值 |
+<<<<<<< HEAD
 | 配置和软件包 | `omarchy reinstall` | 重新安装所有默认 Omarchy 软件包，将你切换到 stable 频道（Apple Silicon 上为 edge），降级任何过新的软件包，并重置所有配置文件 |
+=======
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 这三种方式都会覆盖你对它们所重置配置的自有更改，所以请先复制任何你想保留的内容。
 
@@ -82,12 +86,21 @@ Omarchy 会在少数几个时刻触发 hooks，你可以把自己的脚本挂在
 
 | 事件 | 运行时机 |
 | ----- | ------------ |
+<<<<<<< HEAD
 | `post-boot` | 桌面启动后立即运行 |
 | `post-update` | 在 `omarchy update` 接近结束时运行，在软件包、迁移和服务重启之后，在 mise 工具更新之前 |
 | `pre-refresh-pacman` | 在 `omarchy refresh pacman` 重新同步软件包配置之后、更新软件包之前运行；切换频道时会在同一次刷新步骤中运行它 |
 | `theme-set` | 主题更改后运行（主题名称位于 `$1` 中） |
 | `font-set` | 字体更改后运行（字体名称位于 `$1` 中） |
 | `battery-low` | 电池电量低时运行（百分比位于 `$1` 中） |
+=======
+| `post-boot` | 桌面刚刚启动后 |
+| `post-update` | 在 `omarchy update` 接近尾声时，在软件包、迁移和服务重启之后，在 mise 工具更新之前 |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+| `theme-set` | 主题更改之后（主题名称位于 `$1`） |
+| `font-set` | 字体更改之后（字体名称位于 `$1`） |
+| `battery-low` | 电池电量变低时（百分比位于 `$1`） |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 这些目录中的每一个都已经存放着一个 `.sample` 文件，展示了 hook 的结构。去掉名称中的 `.sample` 后缀就能让它投入工作。要安装你在别处编写的脚本，请使用 `omarchy hook install post-boot ~/my-hook`，它会把脚本复制进去并使其可执行。
 
@@ -98,4 +111,8 @@ Omarchy 会在少数几个时刻触发 hooks，你可以把自己的脚本挂在
 
 ### 折腾 Omarchy 本身
 
+<<<<<<< HEAD
 听着，这是你的电脑。你想对它做什么都可以。但是如果你坚持要更改 Omarchy 的内部文件，别去编辑 `/usr/share/omarchy`。改用 _更新 > 频道 > Dev_ 切换到 dev 频道。那样会把 Omarchy 链接到位于 `~/omarchy` 的源码 git 检出目录，你可以随心所欲地折腾它。这里没人能对你指手画脚！
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

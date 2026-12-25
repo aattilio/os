@@ -31,19 +31,6 @@ Ne tik jūsų paketai pasensta. Daugelis nešiojamųjų kompiuterių ir išorini
 
 Kai pačioje BIOS reikia pakeisti nustatymą, sistemos meniu (`Super + Escape`) laikykite nuspaudę `Alt` ir _Perkrauti_ virs _Perkrauti į BIOS_, kas paleis iš naujo tiesiai į programinės aparatinės įrangos sąranką ir nereikės paleidimo metu gaudyti tinkamo klavišo. Iš terminalo tai yra `omarchy system firmware`.
 
-### Keturi kanalai
-
-Kanalas nusprendžia, kokio šviežumo atnaujinimus gausite. Dauguma žmonių turėtų likti stable kanale.
-
-| Kanalas | Ką gaunate | Kam jis skirtas |
-| --- | --- | --- |
-| stable | [Oficialias laidas](https://github.com/omacom/omarchy/releases/) ir [stabilų Omarchy Arch veidrodį](https://github.com/omacom-io/omarchy-mirror), kuris vienu mėnesiu atsilieka nuo naujausių Arch paketų, kad nauji nesuderinamumai būtų pastebėti, kol dar nesukėlė jums problemų | Visiems. Naujos instaliacijos prasideda čia (edge Apple Silicon, kur stable galite pasirinkti skiltyje _Atnaujinimas > Kanalas_). |
-| RC | Kitos didelės laidos kandidatę į laidas, skirtą galutiniam patvirtinimui | Visiems, kurie nori padėti su galutiniu poliravimu. Ateikite pabendrauti į #omarchy-release-candidates Discord serveryje. |
-| edge | Naujausius Omarchy kūrimo rinkinius ir naujausius Arch paketus, vos tik jie pasirodo | Žmonėms, patyrusiems su Linux, kurie moka atkurti problemų turinčią sistemą ir nori padėti anksti pastebėti problemas. |
-| dev | Omarchy, tiesiogiai susietą su git saugyklos kopija iš šaltinio kodo aplanke `~/omarchy`, kartu su edge paketais | Patyrusiems Linux naudotojams, tiesiogiai dirbantiems su Omarchy ir pasiruošusiems toleruoti gedimus. |
-
-Tarp kanalų perjunkite naudodami _Atnaujinimas > Kanalas_ Omarchy meniu arba `omarchy channel set <stable|rc|edge|dev>` terminale, o su `omarchy channel current` pažiūrėkite, kur esate.
-
 ### Branduolių perjungimas
 
 Branduolys yra Linux šerdis, dalis, kuri bendrauja su jūsų aparatine įranga. Omarchy paleidžia savo `linux-omarchy` branduolį, bet šalia galite laikyti įdiegtus ir kitus, pavyzdžiui, standartinį Arch `linux` branduolį ar eksperimentinį rinkinį, kurį bandote.

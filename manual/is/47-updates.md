@@ -31,19 +31,6 @@ Pakkar þínir eru ekki það eina sem úreldist. Margar fartölvur og jaðartæ
 
 Þegar þú þarft að breyta stillingu í BIOS-inu sjálfu skaltu halda inni `Alt` í kerfisvalmyndinni (`Super + Escape`) og _Endurræsa_ breytist í _Endurræsa í BIOS_, sem endurræsir beint inn í uppsetningu fastbúnaðarins án þess að þurfa að ná rétta lyklinum við ræsingu. Frá skipanalínunni er það `omarchy system firmware`.
 
-### Fjórar uppfærslurásir
-
-Uppfærslurás ákveður hversu ferskar uppfærslurnar þínar eru. Flestir ættu að halda sig við stable.
-
-| Rás | Það sem þú færð | Fyrir hverja |
-| --- | --- | --- |
-| stable | [Opinberu útgáfurnar](https://github.com/omacom/omarchy/releases/), auk [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), sem er einum mánuði á eftir nýjustu Arch-pökkunum svo nýr ósamrýmanleiki uppgötvist áður en hann veldur þér vandræðum | Alla. Nýjar uppsetningar byrja hér (edge á Apple Silicon, þar sem þú getur valið stable undir _Uppfæra > Rás_). |
-| RC | Útgáfutilnefning næstu stórútgáfu, til lokaprófunar | Alla sem vilja hjálpa til við lokafráganginn. Komdu og spjallaðu í #omarchy-release-candidates á Discord. |
-| edge | Nýjustu þróunarútgáfur Omarchy og nýjustu Arch-pakkarnir um leið og þeir verða tiltækir | Fólk með reynslu af Linux sem veit hvernig á að bjarga kerfi sem lendir í vandræðum og vill hjálpa til við að koma auga á vandamál snemma. |
-| dev | Omarchy tengt beint við git-úttekt á frumkóðanum í `~/omarchy`, ásamt edge-pökkunum | Reynda Linux-notendur sem vinna beint í Omarchy og eru tilbúnir að þola bilanir. |
-
-Skiptu á milli uppfærslurása með _Uppfæra > Rás_ í Omarchy-valmyndinni, eða `omarchy channel set <stable|rc|edge|dev>` í skipanalínunni, með `omarchy channel current` til að sjá hvar þú ert.
-
 ### Að skipta um kjarna
 
 Kjarninn er kjarni Linux, hlutinn sem talar við vélbúnaðinn þinn. Omarchy ræsir sinn eigin `linux-omarchy` kjarna, en þú getur haft aðra uppsetta við hlið hans, eins og venjulega Arch `linux` kjarnann eða tilraunaútgáfu sem þú ert að prófa.

@@ -23,7 +23,7 @@ Funciona nestes Macs:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Os Macs com M4 e mais recentes ainda não são suportados. O suporte para M4 está a ser testado no canal edge e vem a seguir. O instalador verifica o seu Mac antes de alterar o que quer que seja.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Em qualquer Mac com Apple Silicon, incluindo M4 e mais recentes, pode executar o Omarchy numa máquina virtual com [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Desligue, depois mantenha premido o botão de alimentação até aparecerem as o
 ### É bom saber
 
 - Nos MacBooks com M1 e M2, acorde do modo de suspensão ao abrir a tampa ou ao premir o botão de alimentação.
-- As novas instalações começam no [canal](47-updates.md#four-channels) edge. Há um canal stable como em qualquer outra máquina Omarchy: mude em _Update > Channel_ no menu do Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - A hibernação e o Secure Boot não estão disponíveis em Macs com Apple Silicon.
 - Perguntas ou problemas: pergunte no [Discord](https://discord.gg/tXFUdasqhY).
 
-O [README do instalador](https://github.com/omacom/omarchy-mac-installer#readme) cobre os canais de lançamento, a atualização do instalador e a remoção do Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Macs Intel
 

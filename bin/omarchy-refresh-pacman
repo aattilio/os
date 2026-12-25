@@ -1,22 +1,12 @@
 #!/bin/bash
 
-# omarchy:summary=Overwrite the package configuration for /etc/pacman with the Omarchy default of using its dedicated mirrors and repositories, then update all packages.
+# omarchy:summary=Overwrite the package configuration for /etc/pacman with the downstream local repository and update all packages.
 # omarchy:requires-sudo=true
 
 set -e
 
-if (( $# > 1 )); then
-  echo "Usage: omarchy refresh pacman [stable|rc|edge]" >&2
-  exit 2
-fi
-
-channel="${1:-}"
-if [[ -n $channel && $channel != "stable" && $channel != "rc" && $channel != "edge" ]]; then
-  echo "Invalid channel: $channel" >&2
-  exit 2
-fi
-if [[ -n ${OMARCHY_SOURCE_PATH:-} && -n $channel && $channel != "edge" ]]; then
-  echo "This installation uses the downstream local source and edge package repositories; no configuration changed." >&2
+if (( $# != 0 )); then
+  echo "Usage: omarchy refresh pacman" >&2
   exit 2
 fi
 
@@ -26,36 +16,19 @@ if ! platform=$(omarchy-hw-platform); then
   exit 1
 fi
 templates=$(omarchy_pacman_templates "$platform") || exit 1
-if [[ -z $channel ]]; then
-  channel=$(omarchy-channel-current) || exit 1
-  case "$channel" in
-    stable | rc | edge) ;;
-    # Development and the local downstream branch both use the edge packages.
-    dev | local) channel=edge ;;
-    unknown) channel=$(omarchy_pacman_default_channel "$platform") || exit 1 ;;
-    *)
-      echo "Cannot tell this machine's channel. No repository configuration changed." >&2
-      exit 1
-      ;;
-  esac
-fi
-if [[ -n ${OMARCHY_SOURCE_PATH:-} && $channel != "edge" ]]; then
-  echo "This installation uses the downstream local source and edge package repositories; no configuration changed." >&2
-  exit 2
-fi
-if [[ ! -f $templates/pacman-$channel.conf || ! -f $templates/mirrorlist-$channel ]]; then
-  echo "Omarchy has no $channel channel for $platform. No repository configuration changed." >&2
+if [[ ! -f $templates/pacman-local.conf || ! -f $templates/mirrorlist-local ]]; then
+  echo "Omarchy has no local pacman template for $platform. No repository configuration changed." >&2
   exit 1
 fi
 
-# Render the channel templates plus this machine's regional additions as the
+# Render the local templates plus this machine's regional additions as the
 # caller, so root only copies finished files. The scratch directory goes on
 # every exit, including a failed render, a refused sudo prompt, or a signal.
 rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
-"$OMARCHY_PATH/bin/omarchy-apply-pacman" --render "$channel" "$rendered"
+"$OMARCHY_PATH/bin/omarchy-apply-pacman" --render "$rendered"
 
-echo "Setting channel to $channel..."
+echo "Setting local package repositories..."
 sudo cp -f /etc/pacman.conf /etc/pacman.conf.bak
 sudo cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
 sudo cp -f "$rendered/pacman.conf" /etc/pacman.conf
@@ -67,15 +40,10 @@ rm -rf "$rendered"
 # transaction below.
 omarchy-hook pre-refresh-pacman
 
-# Stable and rc publish omarchy and omarchy-settings; the -dev pair is edge's.
-# A stable or rc repository can still list an old -dev build (stable's listed
-# 4.0.0.r1832 from August to October 2026), and -uu would move an edge machine
-# onto it here, before omarchy-channel-set swaps the pair, and leave the
-# machine on that old build. The -dev pair is left to the swap.
-ignore=()
-if [[ -n ${OMARCHY_SOURCE_PATH:-} || $channel == "stable" || $channel == "rc" ]]; then
-  ignore=(--ignore omarchy-dev,omarchy-settings-dev)
-fi
+# The downstream runtime is built locally as omarchy-dev and
+# omarchy-settings-dev. Keep those packages out of the repository transaction;
+# omarchy update rebuilds them from the published local source.
+ignore=(--ignore omarchy-dev,omarchy-settings-dev)
 
 # Arch split .NET 10 out of dotnet-runtime when 11 took the name, and pacman won't pull it in for Pinta by itself.
 if pacman -Q pinta &>/dev/null; then

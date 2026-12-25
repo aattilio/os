@@ -1187,9 +1187,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "Channel"
-  },
   "update.kernel": {
     "label": "Kernel"
   },
@@ -1222,12 +1219,6 @@
   },
   "update.time": {
     "label": "Time"
-  },
-  "update.channel.stable": {
-    "label": "Stable"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.browser": {
     "label": "Browser"

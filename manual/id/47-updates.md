@@ -31,19 +31,6 @@ Paket Anda bukan satu-satunya hal yang bisa menjadi usang. Banyak laptop dan per
 
 Ketika Anda perlu mengubah pengaturan di BIOS itu sendiri, tahan `Alt` di menu sistem (`Super + Escape`) dan _Reboot_ berubah menjadi _Reboot ke BIOS_, yang melakukan restart langsung ke pengaturan firmware tanpa harus menekan tombol yang tepat saat boot. Dari terminal, perintahnya adalah `omarchy system firmware`.
 
-### Empat saluran
-
-Saluran menentukan seberapa segar pembaruan Anda. Kebanyakan orang sebaiknya tetap di stable.
-
-| Saluran | Apa yang Anda dapatkan | Untuk siapa |
-| --- | --- | --- |
-| stable | [Rilis resmi](https://github.com/omacom/omarchy/releases/), plus [mirror Arch Omarchy stable](https://github.com/omacom-io/omarchy-mirror), yang tertinggal satu bulan di belakang paket Arch terbaru sehingga inkompatibilitas baru tertangkap sebelum menimbulkan masalah bagi Anda | Semua orang. Instalasi baru mulai di sini (edge di Apple Silicon, di mana Anda bisa memilih stable di bawah _Pembaruan > Saluran_). |
-| RC | Kandidat rilis dari rilis besar berikutnya, untuk validasi akhir | Siapa saja yang ingin membantu penyempurnaan akhir. Ayo bergabung di #omarchy-release-candidates di Discord. |
-| edge | Build pengembangan Omarchy terbaru, dan paket Arch terbaru segera setelah tersedia | Orang yang berpengalaman dengan Linux yang tahu cara memulihkan sistem yang bermasalah, dan ingin membantu menemukan masalah sejak dini. |
-| dev | Omarchy yang ditautkan langsung ke checkout git kode sumber di `~/omarchy`, dikombinasikan dengan paket edge | Pengguna Linux berpengalaman yang bekerja langsung di Omarchy, dan bersedia menoleransi kerusakan. |
-
-Beralih antar saluran menggunakan _Pembaruan > Saluran_ dari menu Omarchy, atau `omarchy channel set <stable|rc|edge|dev>` di terminal, dengan `omarchy channel current` untuk melihat Anda berada di mana.
-
 ### Mengganti kernel
 
 Kernel adalah inti Linux, bagian yang berkomunikasi dengan perangkat keras Anda. Omarchy boot dengan kernel `linux-omarchy` miliknya sendiri, tetapi Anda bisa tetap menginstal kernel lain di sampingnya, seperti kernel Arch bawaan `linux` atau build eksperimental yang sedang Anda uji.

@@ -23,7 +23,7 @@ Omarchy fyrir Apple Silicon er opinber lausn frá Omacom. Það er sett upp við
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Mac-tölvur með M4 og nýrri kubbum eru ekki studdar ennþá. Stuðningur við M4 er í prófunum á edge-rásinni og kemur næst. Uppsetningarforritið athugar Mac-tölvuna þína áður en það breytir nokkru.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Á hvaða Apple Silicon Mac-tölvu sem er, þar á meðal M4 og nýrri, geturðu keyrt Omarchy í sýndarvél með [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Slökktu á tölvunni, haltu síðan aflrofanum inni þar til ræsingarvalkostir
 ### Gott að vita
 
 - Á MacBook-tölvum með M1 og M2 skaltu vekja úr svefni með því að opna lokið eða ýta á aflrofann.
-- Nýjar uppsetningar byrja á edge-[rásinni](47-updates.md#four-channels). Það er til stable-rás eins og á hverri annarri Omarchy-vél: skiptu undir _Update > Channel_ í Omarchy-valmyndinni.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Dvala og Secure Boot eru ekki í boði á Apple Silicon Mac-tölvum.
 - Spurningar eða vandamál: spurðu á [Discord](https://discord.gg/tXFUdasqhY).
 
-[README uppsetningarforritsins](https://github.com/omacom/omarchy-mac-installer#readme) fjallar um útgáfurásir, uppfærslu uppsetningarforritsins og að fjarlægja Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac-tölvur
 

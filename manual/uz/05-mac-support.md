@@ -23,7 +23,7 @@ U ushbu Mac'larda ishlaydi:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 va undan yangi Mac'lar hali qo'llab-quvvatlanmaydi. M4 qo'llab-quvvatlashi edge kanalida sinovdan o'tmoqda va keyingi navbatda keladi. O'rnatuvchi biror narsani o'zgartirishdan oldin Mac'ingizni tekshiradi.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Har qanday Apple Silicon Mac'da, jumladan M4 va undan yangilarida ham, Omarchy'ni [Try Omarchy](https://github.com/omacom/try-omarchy) yordamida virtual mashinada ishga tushirishingiz mumkin.
 
@@ -56,11 +56,11 @@ O'chiring, so'ng ishga tushirish variantlari paydo bo'lguncha quvvat tugmasini b
 ### Bilish foydali
 
 - M1 va M2 MacBook'larda uyqudan uyg'otish uchun qopqoqni oching yoki quvvat tugmasini bosing.
-- Yangi o'rnatishlar edge [kanal](47-updates.md#four-channels)da boshlanadi. Har bir boshqa Omarchy mashinasidagi kabi barqaror kanal ham bor: Omarchy menyusida _Update > Channel_ ostida almashing.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Apple Silicon Mac'larda Hibernation va Secure Boot mavjud emas.
 - Savollar yoki muammolar: [Discord](https://discord.gg/tXFUdasqhY)da so'rang.
 
-[O'rnatuvchining README](https://github.com/omacom/omarchy-mac-installer#readme)si chiqarish kanallari, o'rnatuvchini yangilash va Omarchy'ni olib tashlashni qamrab oladi.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Macs
 

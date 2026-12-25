@@ -117,7 +117,7 @@ ipc_status=$?
 if (( ipc_status == 124 || ipc_status == 137 )); then
   fail "omarchy-shell is not responding"
 elif (( ipc_status != 0 )); then
-  # After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
+  # After dev-link/dev-unlink before reboot, a
   # caller using the configured install tree points at the new OMARCHY_PATH
   # while the running desktop shell still serves the session path exported at
   # login (see omarchy-restart-shell). Fail closed by redirecting only exact

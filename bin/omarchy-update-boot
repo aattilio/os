@@ -31,9 +31,18 @@ resolved=$(omarchy-lifecycle-dispatch --resolve "$operation" 2>"$errors") || sta
 # warns instead of failing every update until the package is installed.
 if (( status == 3 )); then
   echo -e "\e[33m\n$(sed 's/^Error: //' "$errors")\n$(omarchy-i18n update.bootNotVerified)\e[0m" >&2
+  # A background full update must not claim completion when the platform
+  # could not verify its boot chain. Interactive updates retain the warning.
+  [[ ${OMARCHY_UPDATE_STRICT:-0} != 1 ]] || exit 1
 elif (( status != 0 )); then
   cat "$errors" >&2
   exit "$status"
 elif [[ -n $resolved ]]; then
   sudo omarchy-lifecycle-dispatch "$operation"
+elif [[ ${OMARCHY_UPDATE_STRICT:-0} == 1 ]]; then
+  # Strict finalization needs to distinguish an explicitly not-applicable
+  # platform from a verification that actually ran. Exit 4 carries that state
+  # to omarchy update; ordinary interactive updates retain the no-op success.
+  echo "No platform boot verification is registered for this update." >&2
+  exit 4
 fi

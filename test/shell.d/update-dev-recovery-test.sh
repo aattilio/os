@@ -153,7 +153,7 @@ completion_state="$test_tmp/completion-state"
 mkdir -p "$completion_state/omarchy"
 completion_sha=$(git -C "$consumer" rev-parse HEAD)
 completion_count=$(git -C "$consumer" rev-list --count HEAD)
-completion_version="dev.local.$completion_count.${completion_sha:0:10}-2"
+completion_version="dev.local.$completion_count.$completion_sha-2"
 printf '%s\n' "$completion_sha" >"$completion_state/omarchy/local-update-completed"
 cat >"$stub_bin/pacman" <<'STUB'
 #!/bin/bash
@@ -164,7 +164,7 @@ STUB
 chmod +x "$stub_bin/pacman"
 check_completion() {
   XDG_STATE_HOME="$completion_state" OMARCHY_SOURCE_PATH="$consumer" \
-    SETTINGS_VERSION="$completion_version" RUNTIME_VERSION="${RUNTIME_VERSION:-$completion_version}" \
+    SETTINGS_VERSION="${SETTINGS_VERSION:-$completion_version}" RUNTIME_VERSION="${RUNTIME_VERSION:-$completion_version}" \
     PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-local-update-complete" "$completion_sha"
 }
 check_completion || fail "matching completion record, source and packages are recognized"
@@ -182,6 +182,11 @@ if RUNTIME_VERSION=missing check_completion; then
 fi
 if RUNTIME_VERSION=dev.local.1.0000000000-2 check_completion; then
   fail "a different installed source revision must not count as a completed update"
+fi
+colliding_sha="${completion_sha:0:39}$( [[ ${completion_sha:39:1} == 0 ]] && printf 1 || printf 0 )"
+colliding_version="dev.local.$completion_count.$colliding_sha-2"
+if SETTINGS_VERSION="$colliding_version" check_completion; then
+  fail "a package version with only a matching SHA prefix must not count as a completed update"
 fi
 printf 'untracked\n' >"$consumer/untracked"
 if check_completion; then
@@ -209,7 +214,7 @@ old_sha=$(git -C "$consumer" rev-parse HEAD)
 published_sha=$(git -C "$downstream_work" rev-parse HEAD)
 cat >"$stub_bin/curl" <<'STUB'
 #!/bin/bash
-printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$TEST_CI_SHA"
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"completed","conclusion":"success"}]}\n' "$TEST_CI_SHA"
 STUB
 chmod +x "$stub_bin/curl"
 if OMARCHY_SOURCE_PATH="$consumer" TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
@@ -257,7 +262,7 @@ fi
 grep -q 'uncommitted changes' "$test_tmp/err" ||
   fail "the downstream sync reports hidden untracked files" "$(cat "$test_tmp/err")"
 if OMARCHY_SOURCE_PATH="$consumer" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  bash -p "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "a configured hidden untracked file cannot pass the runtime installer"
 fi
 grep -q 'dirty checkout' "$test_tmp/err" ||
@@ -300,14 +305,14 @@ cp "$ROOT/bin/omarchy-local-ci-passed" "$consumer/bin/"
 printf '/bin/\n' >>"$consumer/.git/info/exclude"
 if OMARCHY_SOURCE_PATH="$consumer" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$old_sha" \
   TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  bash -p "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "the runtime installer cannot build a revision other than the pinned revision"
 fi
 grep -q "does not match the pinned" "$test_tmp/err" ||
   fail "the runtime installer explains the pinned revision mismatch" "$(cat "$test_tmp/err")"
 if OMARCHY_SOURCE_PATH="$consumer" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$published_sha" \
   TEST_CI_SHA="$old_sha" PATH="$stub_bin:$ROOT/bin:$PATH" \
-  bash "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
+  bash -p "$ROOT/bin/omarchy-update-dev-install" >"$test_tmp/out" 2>"$test_tmp/err"; then
   fail "the runtime installer cannot build without a successful exact-revision CI run"
 fi
 pass "the runtime installer enforces the pinned revision and its CI result"

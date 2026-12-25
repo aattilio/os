@@ -31,19 +31,6 @@ Hindi lang ang mga package mo ang naluluma. Maraming laptop at peripheral ang na
 
 Kapag kailangan mong baguhin ang isang setting sa BIOS mismo, pindutin nang matagal ang `Alt` sa system menu (`Super + Escape`) at ang _Reboot_ ay magiging _Reboot to BIOS_, na direktang magre-restart papunta sa firmware setup nang hindi mo kailangang abangan ang tamang key sa boot. Mula sa terminal, ito ay `omarchy system firmware`.
 
-### Apat na channel
-
-Ang isang channel ang nagpapasya kung gaano kabago ang iyong mga update. Karamihan sa mga tao ay dapat manatili sa stable.
-
-| Channel | Ano ang makukuha mo | Para kanino ito |
-| --- | --- | --- |
-| stable | Ang [mga opisyal na release](https://github.com/omacom/omarchy/releases/), kasama ang [stable na Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), na isang buwang nahuhuli sa pinakabagong mga package ng Arch kaya nahuhuli ang mga bagong incompatibility bago pa man magdulot ang mga ito ng problema sa iyo | Lahat. Dito nagsisimula ang mga bagong installation (edge sa Apple Silicon, kung saan maaari kang pumili ng stable sa ilalim ng _Update > Channel_). |
-| RC | Ang release candidate ng susunod na major release, para sa huling pagpapatunay | Sinumang gustong tumulong sa huling pagpolish. Halika at makisama sa #omarchy-release-candidates sa Discord. |
-| edge | Ang pinakabagong mga development build ng Omarchy, at ang pinakabagong mga package ng Arch sa sandaling maging available ang mga ito | Mga taong may karanasan sa Linux na marunong mag-recover ng isang system na may mga problema, at gustong tumulong na maagang makakita ng mga isyu. |
-| dev | Omarchy na direktang naka-link sa isang git checkout ng source code sa `~/omarchy`, kasama ang mga edge package | Mga may karanasang user ng Linux na direktang gumagawa sa Omarchy, at handang magtiis ng pagkasira. |
-
-Lumipat sa pagitan ng mga channel gamit ang _Update > Channel_ mula sa menu ng Omarchy, o `omarchy channel set <stable|rc|edge|dev>` sa terminal, at `omarchy channel current` upang makita kung nasaan ka.
-
 ### Pagpapalit ng mga kernel
 
 Ang kernel ay ang pinakapuso ng Linux, ang bahaging nakikipag-usap sa iyong hardware. Nagbo-boot ang Omarchy gamit ang sarili nitong `linux-omarchy` kernel, ngunit maaari kang magpanatili ng iba pang naka-install sa tabi nito, tulad ng stock na `linux` kernel ng Arch o isang experimental build na sinusubukan mo.

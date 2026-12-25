@@ -31,19 +31,6 @@ Tus paquetes no son lo único que se queda obsoleto. Muchas laptops y periféric
 
 Cuando necesites cambiar un ajuste en el propio BIOS, mantén presionada `Alt` en el menú del sistema (`Super + Escape`) y _Reiniciar_ se convertirá en _Reiniciar al BIOS_, lo que reinicia directamente en la configuración del firmware sin tener que atinarle a la tecla correcta al arrancar. Desde la terminal, es `omarchy system firmware`.
 
-### Cuatro canales
-
-Un canal decide qué tan recientes son tus actualizaciones. La mayoría debería quedarse en stable.
-
-| Canal | Qué recibes | Para quién es |
-| --- | --- | --- |
-| stable | Las [versiones oficiales](https://github.com/omacom/omarchy/releases/), además del [espejo estable de Arch de Omarchy](https://github.com/omacom-io/omarchy-mirror), que va un mes detrás de los paquetes más recientes de Arch para que las nuevas incompatibilidades se detecten antes de que te causen problemas | Todos. Las instalaciones nuevas empiezan aquí (edge en Apple Silicon, donde puedes elegir stable en _Actualizar > Canal_). |
-| RC | La versión candidata de la próxima versión mayor, para la validación final | Cualquiera que quiera ayudar con el pulido final. Ven a convivir en #omarchy-release-candidates en Discord. |
-| edge | Las compilaciones de desarrollo más recientes de Omarchy y los paquetes más recientes de Arch en cuanto están disponibles | Personas con experiencia en Linux que saben cómo recuperar un sistema con problemas y quieren ayudar a detectar fallas desde temprano. |
-| dev | Omarchy enlazado directamente a un checkout de git del código fuente en `~/omarchy`, combinado con los paquetes de edge | Usuarios experimentados de Linux que trabajan directamente en Omarchy y están dispuestos a tolerar que algo se rompa. |
-
-Cambia entre canales con _Actualizar > Canal_ desde el menú de Omarchy, o `omarchy channel set <stable|rc|edge|dev>` en la terminal, con `omarchy channel current` para ver en cuál estás.
-
 ### Cambiar de kernel
 
 El kernel es el núcleo de Linux, la parte que se comunica con tu hardware. Omarchy arranca con su propio kernel `linux-omarchy`, pero puedes mantener otros instalados junto a él, como el kernel `linux` estándar de Arch o una compilación experimental que estés probando.

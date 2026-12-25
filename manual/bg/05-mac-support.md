@@ -23,7 +23,7 @@ Omarchy за Apple Silicon е официално решение на Omacom. И�
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Mac-овете с M4 и по-нови все още не се поддържат. Поддръжката за M4 се тества в edge канала и идва следваща. Инсталаторът проверява вашия Mac, преди да промени каквото и да било.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 На всеки Mac с Apple Silicon, включително M4 и по-нови, можете да изпълнявате Omarchy във виртуална машина с [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Mac-овете с M4 и по-нови все още не се поддържат
 ### Добре е да знаете
 
 - При MacBook с M1 и M2 събуждайте от приспиване, като отворите капака или натиснете бутона за захранване.
-- Новите инсталации започват в edge [канала](47-updates.md#four-channels). Има стабилен канал като на всяка друга машина с Omarchy: превключете от _Update > Channel_ в менюто на Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Хибернацията и Secure Boot не са налични на Mac-ове с Apple Silicon.
 - Въпроси или проблеми: питайте в [Discord](https://discord.gg/tXFUdasqhY).
 
-[README на инсталатора](https://github.com/omacom/omarchy-mac-installer#readme) обхваща каналите за издания, актуализирането на инсталатора и премахването на Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Mac-ове с Intel
 

@@ -23,7 +23,7 @@ Nó chạy trên các Mac sau:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Các Mac M4 và mới hơn chưa được hỗ trợ. Hỗ trợ M4 đang được thử nghiệm trên kênh edge và sẽ đến tiếp theo. Trình cài đặt kiểm tra Mac của bạn trước khi nó thay đổi bất cứ điều gì.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Trên bất kỳ Mac Apple Silicon nào, kể cả M4 và mới hơn, bạn có thể chạy Omarchy trong một máy ảo với [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Tắt máy, sau đó giữ nút nguồn cho đến khi các tuỳ chọn khởi 
 ### Điều cần biết
 
 - Trên MacBook M1 và M2, hãy đánh thức máy khỏi chế độ ngủ bằng cách mở nắp hoặc nhấn nút nguồn.
-- Các bản cài đặt mới bắt đầu trên [kênh](47-updates.md#four-channels) edge. Có một kênh stable như trên mọi máy Omarchy khác: chuyển đổi tại _Update > Channel_ trong menu Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Chế độ ngủ đông và Secure Boot không khả dụng trên Mac Apple Silicon.
 - Câu hỏi hoặc vấn đề: hãy hỏi trong [Discord](https://discord.gg/tXFUdasqhY).
 
-[README của trình cài đặt](https://github.com/omacom/omarchy-mac-installer#readme) bao gồm các kênh phát hành, việc cập nhật trình cài đặt và gỡ bỏ Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Mac Intel
 

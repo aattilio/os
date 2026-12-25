@@ -2,6 +2,11 @@
 
 # omarchy:summary=Update mise-managed tools
 
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+  echo "Error: mise updates are not permitted through the fixed pkexec update boundary; run them interactively." >&2
+  exit 1
+fi
+
 if omarchy-cmd-present mise; then
   echo -e "\e[32m\n$(omarchy-i18n update.mise)\e[0m"
 

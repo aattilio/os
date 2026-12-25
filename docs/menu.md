@@ -115,7 +115,7 @@ The three guards differ in what failure means:
   are all hidden disappears with them (provider-backed submenus stay, since
   their rows load on demand).
 - `checked` appends ✓ when it succeeds — the "this is the current choice"
-  marker on defaults, DNS, channel rows.
+  marker on defaults, DNS, and other choice rows.
 - `disabled` keeps the row listed but dims it, marks it ✓, and makes it
   unselectable: cursor, pointer, and Enter all step over it, and search omits
   it. The Install submenus use it so software already on the machine reads as

@@ -31,19 +31,6 @@ Twoje pakiety to nie jedyna rzecz, która się starzeje. Wiele laptopów i urzą
 
 Gdy musisz zmienić ustawienie w samym BIOS, przytrzymaj `Alt` w menu systemowym (`Super + Escape`), a _Uruchom ponownie_ zmieni się w _Uruchom ponownie do BIOS_, co uruchamia ponownie bezpośrednio do konfiguracji oprogramowania układowego, bez konieczności trafienia we właściwy klawisz przy starcie. Z terminala jest to `omarchy system firmware`.
 
-### Cztery kanały
-
-Kanał decyduje, jak świeże są Twoje aktualizacje. Większość osób powinna pozostać na stable.
-
-| Kanał | Co otrzymujesz | Dla kogo |
-| --- | --- | --- |
-| stable | [Oficjalne wydania](https://github.com/omacom/omarchy/releases/) oraz [stabilny Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), który jest miesiąc za najnowszymi pakietami Archa, dzięki czemu nowe niezgodności zostają wykryte, zanim sprawią Ci problemy | Dla każdego. Nowe instalacje zaczynają tutaj (edge na Apple Silicon, gdzie możesz wybrać stable w _Aktualizacja > Kanał_). |
-| RC | Kandydat do wydania następnej dużej wersji, do ostatecznej walidacji | Dla każdego, kto chce pomóc w ostatnich szlifach. Wpadnij na #omarchy-release-candidates na Discord. |
-| edge | Najnowsze deweloperskie wersje Omarchy oraz najnowsze pakiety Archa, gdy tylko staną się dostępne | Dla osób doświadczonych w Linux, które wiedzą, jak odzyskać system mający problemy, i chcą pomóc wcześnie wykrywać usterki. |
-| dev | Omarchy połączone bezpośrednio z kopią git kodu źródłowego w `~/omarchy`, w połączeniu z pakietami edge | Dla doświadczonych użytkowników Linux pracujących bezpośrednio nad Omarchy i gotowych tolerować awarie. |
-
-Przełączaj się między kanałami przy użyciu _Aktualizacja > Kanał_ z menu Omarchy albo `omarchy channel set <stable|rc|edge|dev>` w terminalu, a `omarchy channel current` pokaże, gdzie jesteś.
-
 ### Przełączanie jąder
 
 Jądro to rdzeń Linux, część, która komunikuje się ze sprzętem. Omarchy uruchamia własne jądro `linux-omarchy`, ale możesz mieć obok niego zainstalowane inne, na przykład standardowe jądro Archa `linux` albo eksperymentalną kompilację, którą testujesz.

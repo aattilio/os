@@ -207,7 +207,7 @@ output=$(display="other-display" shell_call shell ping)
 [[ $output == "from-qs on other-display" ]] || fail "a call for another display does not reach this shell's socket" "got: $output"
 pass "a call for another display does not reach this shell's socket"
 
-# After dev-link/dev-unlink (or omarchy channel set dev) before reboot, a
+# After dev-link/dev-unlink before reboot, a
 # caller using the configured install redirects to the running session shell
 # once qs exits 255 with its no-instance diagnostic for the caller's path.
 caller_root="$test_tmp/caller-root"

@@ -1,25 +1,19 @@
 #!/bin/bash
 
 set -euo pipefail
-
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
 export OMARCHY_SOURCE_PATH=
 copy_boundary_file bin/omarchy-refresh-pacman
 copy_boundary_file bin/omarchy-apply-pacman
-for file in default/pacman/pacman-rc.conf default/pacman/mirrorlist-rc \
-  default/regions/cn/pacman/omarchy-rc.prepend default/regions/cn/pacman/mirrorlist-rc.prepend \
-  default/regions/cn/pacman/omarchy-edge.prepend default/regions/cn/pacman/mirrorlist-edge.prepend; do
+for file in default/pacman/pacman-local.conf default/pacman/mirrorlist-local \
+  default/regions/cn/pacman/omarchy-local.prepend default/regions/cn/pacman/mirrorlist-local.prepend; do
   copy_boundary_file "$file"
 done
 
-# A sandboxed China machine: the render reads this region marker, never the
-# host's /etc/omarchy/region.
 mkdir -p "$SUDO_TEST_TARGET/etc/omarchy"
 printf 'cn\n' >"$SUDO_TEST_TARGET/etc/omarchy/region"
 
-# cp still logs its step, but now really copies, so the rendered files exist.
-# Root's copies into /etc land in a capture directory instead of the host.
 export SUDO_TEST_CAPTURE="$boundary_tmp/capture"
 rm "$SUDO_TEST_ROOT/bin/cp"
 cat >"$SUDO_TEST_ROOT/bin/cp" <<'STUB'
@@ -37,18 +31,13 @@ exec /usr/bin/cp "$@"
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/cp"
 
-# Regional rendering must stay unprivileged: root only copies finished files,
-# exactly as the channel refresh did before regions existed.
 reset_boundary
-"$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" rc >"$boundary_tmp/output" 2>&1 || fail "refresh failed" "$(<"$boundary_tmp/output")"
+"$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" >"$boundary_tmp/output" 2>&1 || fail "refresh failed" "$(<"$boundary_tmp/output")"
 python3 - "$SUDO_TEST_LOG" "$SUDO_TEST_ROOT" <<'PY'
-import re
 import sys
 events = open(sys.argv[1]).read().splitlines()
 root = sys.argv[2]
 copies = [i for i, e in enumerate(events) if e.startswith('sudo cp ')]
-# The China render writes pacman.conf itself, so the rendered directory is the
-# one root copies from, and it is a scratch directory, never the templates.
 rendered = events[copies[2]].split()[-2].rsplit('/', 1)[0]
 assert not rendered.startswith(root), events
 assert [events[i] for i in copies[2:]] == [
@@ -59,57 +48,47 @@ assert not any(e.startswith('sudo ') and 'omarchy-apply-pacman' in e for e in ev
 transaction = next(i for i, e in enumerate(events) if e.startswith('step:pacman '))
 assert max(copies) < transaction, events
 PY
-sed "/^\[omarchy\]\$/r $ROOT/default/regions/cn/pacman/omarchy-rc.prepend" \
-  "$ROOT/default/pacman/pacman-rc.conf" >"$boundary_tmp/expected-pacman.conf"
-cat "$ROOT/default/regions/cn/pacman/mirrorlist-rc.prepend" "$ROOT/default/pacman/mirrorlist-rc" >"$boundary_tmp/expected-mirrorlist"
+sed "/^\[omarchy\]\$/r $ROOT/default/regions/cn/pacman/omarchy-local.prepend" \
+  "$ROOT/default/pacman/pacman-local.conf" >"$boundary_tmp/expected-pacman.conf"
+cat "$ROOT/default/regions/cn/pacman/mirrorlist-local.prepend" "$ROOT/default/pacman/mirrorlist-local" >"$boundary_tmp/expected-mirrorlist"
 cmp -s "$boundary_tmp/expected-pacman.conf" "$SUDO_TEST_CAPTURE/etc/pacman.conf" ||
-  fail "root installs the rendered China pacman.conf" "$(diff "$boundary_tmp/expected-pacman.conf" "$SUDO_TEST_CAPTURE/etc/pacman.conf" 2>&1)"
+  fail "root installs the rendered China pacman.conf"
 cmp -s "$boundary_tmp/expected-mirrorlist" "$SUDO_TEST_CAPTURE/etc/pacman.d/mirrorlist" ||
-  fail "root installs the rendered China mirrorlist" "$(diff "$boundary_tmp/expected-mirrorlist" "$SUDO_TEST_CAPTURE/etc/pacman.d/mirrorlist" 2>&1)"
-pass "refresh renders regional config unprivileged and gives root only plain copies"
+  fail "root installs the rendered China mirrorlist"
+pass "refresh renders regional local config unprivileged and gives root only plain copies"
 
 reset_boundary
 if "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" dev >"$boundary_tmp/output" 2>&1; then
-  fail "refresh accepts an invalid channel"
+  fail "refresh accepts a retired channel"
 fi
 if grep -Eq '^(sudo cp |step:pacman )' "$SUDO_TEST_LOG"; then
-  fail "invalid channel reached privileged work" "$(<"$SUDO_TEST_LOG")"
+  fail "invalid refresh reached privileged work"
 fi
 pass "failed refresh does not proceed to privileged copies or a package update"
 
-for channel in stable rc; do
-  reset_boundary
-  if OMARCHY_SOURCE_PATH="$boundary_tmp/source" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" "$channel" >"$boundary_tmp/output" 2>&1; then
-    fail "downstream refresh accepts $channel repositories"
-  fi
-  [[ ! -s $SUDO_TEST_LOG ]] || fail "downstream refresh refuses before privileged work" "$(<"$SUDO_TEST_LOG")"
-done
-pass "downstream refresh refuses repositories outside the local update source"
-
 reset_boundary
-OMARCHY_SOURCE_PATH="$boundary_tmp/source" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" edge >"$boundary_tmp/output" 2>&1 ||
-  fail "downstream edge refresh fails" "$(<"$boundary_tmp/output")"
+OMARCHY_SOURCE_PATH="$boundary_tmp/source" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" >"$boundary_tmp/output" 2>&1 ||
+  fail "downstream local refresh fails" "$(<"$boundary_tmp/output")"
 grep -q -- '--ignore omarchy-dev,omarchy-settings-dev' "$SUDO_TEST_LOG" ||
-  fail "downstream refresh does not preserve the local runtime" "$(<"$SUDO_TEST_LOG")"
+  fail "downstream refresh does not preserve the local runtime"
 pass "downstream mirror refresh preserves locally built runtime packages"
 
-# A failed render still removes its scratch directory.
 reset_boundary
 mv "$SUDO_TEST_ROOT/bin/omarchy-apply-pacman" "$boundary_tmp/omarchy-apply-pacman"
 cat >"$SUDO_TEST_ROOT/bin/omarchy-apply-pacman" <<'STUB'
 #!/bin/bash
-: >"$3/pacman.conf"
+: >"$2/pacman.conf"
 exit 1
 STUB
 chmod +x "$SUDO_TEST_ROOT/bin/omarchy-apply-pacman"
 mkdir -p "$boundary_tmp/scratch"
-if TMPDIR="$boundary_tmp/scratch" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" rc >"$boundary_tmp/output" 2>&1; then
+if TMPDIR="$boundary_tmp/scratch" "$SUDO_TEST_ROOT/bin/omarchy-refresh-pacman" >"$boundary_tmp/output" 2>&1; then
   fail "refresh succeeds after a failed render"
 fi
 mv "$boundary_tmp/omarchy-apply-pacman" "$SUDO_TEST_ROOT/bin/omarchy-apply-pacman"
-[[ -z $(ls -A "$boundary_tmp/scratch") ]] || fail "failed render leaves its scratch directory" "$(ls -AR "$boundary_tmp/scratch")"
+[[ -z $(ls -A "$boundary_tmp/scratch") ]] || fail "failed render leaves its scratch directory"
 if grep -Eq '^(sudo cp |step:pacman )' "$SUDO_TEST_LOG"; then
-  fail "failed render reached privileged work" "$(<"$SUDO_TEST_LOG")"
+  fail "failed render reached privileged work"
 fi
 pass "failed render removes its scratch directory"
 
@@ -123,8 +102,6 @@ for step in install omarchy-refresh-applications omarchy-update; do
 done
 printf '#!/bin/bash\necho "step:script $OMARCHY_UPDATE_LOGGED $*" >>"$SUDO_TEST_LOG"\n' >"$SUDO_TEST_ROOT/bin/script"
 chmod +x "$SUDO_TEST_ROOT/bin/script"
-printf '#!/bin/bash\necho rc\n' >"$SUDO_TEST_ROOT/bin/omarchy-channel-current"
-chmod +x "$SUDO_TEST_ROOT/bin/omarchy-channel-current"
 unset HYPRLAND_INSTANCE_SIGNATURE OMARCHY_UPDATE_LOGGED
 for file in .gemrc .bundle/config .cargo/config.toml .config/composer/config.json; do
   copy_boundary_file "default/regions/cn/home/$file"

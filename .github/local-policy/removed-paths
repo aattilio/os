@@ -15,3 +15,23 @@ test/shell.d/dock-test.sh
 test/shell.d/fixtures/dock-menu/
 test/shell.d/ollama-apple-install-test.sh
 themes/*/preview.png
+
+# The downstream has one local source and no release-channel commands,
+# templates, or tests. Keep upstream channel files out after every sync.
+bin/omarchy-channel-current
+bin/omarchy-channel-set
+bin/omarchy-version-channel
+default/pacman/**/pacman-stable.conf
+default/pacman/**/pacman-rc.conf
+default/pacman/**/pacman-edge.conf
+default/pacman/**/mirrorlist-stable
+default/pacman/**/mirrorlist-rc
+default/pacman/**/mirrorlist-edge
+default/regions/**/omarchy-stable.prepend
+default/regions/**/omarchy-rc.prepend
+default/regions/**/omarchy-edge.prepend
+default/regions/**/mirrorlist-stable.prepend
+default/regions/**/mirrorlist-rc.prepend
+default/regions/**/mirrorlist-edge.prepend
+test/shell.d/channel-test.sh
+test/shell.d/channel-switch-test.sh

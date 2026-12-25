@@ -33,9 +33,9 @@ for command in ['sudo','pkexec','pacman','omarchy-pkg-missing','systemd-inhibit'
  s=s.replace('/usr/bin/'+command, str(target/'mock'/command))
 s=s.replace('PATH=/usr/bin:/usr/sbin:/bin:/sbin', 'PATH="'+str(target/'bin')+':/usr/bin:/usr/sbin:/bin:/sbin"')
 if name.name == 'omarchy-apply-pacman':
- render_etc='etc="${4:-/}/etc"'
+ render_etc='etc="${3:-/}/etc"'
  assert s.count(render_etc)==1, 'render target lookup moved'
- s=s.replace(render_etc, 'etc="${4:-$SUDO_TEST_TARGET}/etc"')
+ s=s.replace(render_etc, 'etc="${3:-$SUDO_TEST_TARGET}/etc"')
 p.write_text(s)
 p.chmod((source/name).stat().st_mode & 0o777)
 PY

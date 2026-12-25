@@ -1,0 +1,73 @@
+#!/bin/bash -p
+# omarchy:summary=Privileged fixed-operation half of the post-CI update boundary
+# omarchy:args=run <fixed-operation> [fixed arguments]
+# omarchy:hidden=true
+
+# bash -p is required at this security-sensitive entrypoint: it suppresses
+# BASH_ENV and exported-function startup injection before the first command.
+# An ordinary `bash helper -p ...` invocation is rejected by the run check.
+if [[ $- != *p* ]] || (( EUID != 0 )) || [[ ${1:-} != run ]]; then
+  echo "Error: omarchy-update-pkexec-root must be invoked as root with 'run'." >&2
+  exit 126
+fi
+
+set -euo pipefail
+IFS=$' \t\n'
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export HOME=/root USER=root LOGNAME=root SHELL=/bin/bash
+shift
+
+reject() {
+  echo "Error: $1" >&2
+  exit 2
+}
+
+(( $# > 0 )) || reject "Usage: omarchy-update-pkexec-root run <fixed-operation> [fixed arguments]"
+operation=$1
+shift
+case $operation in
+  authorize|prune|system-upgrade|keyring|snapshot|apple-graphics|boot|first-update|orphans)
+    (( $# == 0 )) || reject "$operation takes no arguments"
+    ;;
+  local-runtime)
+    (( $# == 1 )) && [[ $1 =~ ^[0-9a-f]{40}$ ]] ||
+      reject "local-runtime requires exactly one full commit SHA"
+    ;;
+  *)
+    reject "only fixed update operations are permitted: $operation"
+    ;;
+esac
+
+# pkexec sets PKEXEC_UID to the actual calling user. Never trust a caller HOME,
+# UID argument, or environment assignment to select files for root operations.
+caller_uid=${PKEXEC_UID:-}
+caller_home=/root
+if [[ -n $caller_uid ]]; then
+  [[ $caller_uid =~ ^[0-9]+$ ]] || reject "invalid pkexec caller UID"
+  if (( caller_uid != 0 )); then
+    caller_home=$(/usr/bin/getent passwd "$caller_uid" | /usr/bin/awk -F: 'NR == 1 { print $6 }')
+    [[ $caller_home == /* && $caller_home != / && $caller_home != *$'\n'* ]] ||
+      reject "cannot derive the pkexec caller home"
+    [[ -d $caller_home && ! -L $caller_home && $(/usr/bin/readlink -f -- "$caller_home") == "$caller_home" &&
+      $(/usr/bin/stat -c %u -- "$caller_home") == "$caller_uid" ]] ||
+      reject "the pkexec caller home is unsafe"
+  fi
+elif (( EUID == 0 )); then
+  # Direct root administration and isolated namespace tests have no pkexec
+  # caller. A non-root caller can never reach this branch.
+  caller_uid=0
+else
+  reject "pkexec did not provide the calling UID"
+fi
+
+worker=/usr/bin/omarchy-update-root-worker
+[[ -f $worker && ! -L $worker && -x $worker && $(/usr/bin/stat -c %u -- "$worker") == 0 ]] ||
+  reject "the fixed root worker is not installed root-owned"
+
+exec /usr/bin/env -i \
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin:/usr/share/omarchy/bin \
+  HOME=/root USER=root LOGNAME=root SHELL=/bin/bash \
+  OMARCHY_PATH=/usr/share/omarchy \
+  OMARCHY_UPDATE_CALLER_UID="$caller_uid" \
+  OMARCHY_UPDATE_CALLER_HOME="$caller_home" \
+  "$worker" "$operation" "$@"

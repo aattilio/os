@@ -29,9 +29,15 @@ Má dhéanann tú praiseach de do chumraíocht, tá trí leibhéal cealaithe ann
 
 | Cad é | Conas | Cad a dhéanann sé |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Cumraíocht amháin | _Update > Config_ i roghchlár Omarchy | Athshocraíonn sé an chumraíocht a roghnaíonn tú go dtí réamhshocrú Omarchy |
 | Gach cumraíocht | `omarchy reinstall configs` | Athshocraíonn sé gach cumraíocht go dtí an réamhshocrú |
 | Cumraíochtaí agus pacáistí | `omarchy reinstall` | Athshuiteálann sé gach pacáiste réamhshocraithe Omarchy, cuireann sé ar an gcainéal cobhsaí thú (edge ar Apple Silicon), íosghrádaíonn sé aon phacáistí atá ró-nua, agus athshocraíonn sé na comhaid chumraíochta go léir |
+=======
+| Cumraíocht amháin | _Update > Config_ i roghchlár Omarchy | Athshocraíonn sé an chumraíocht a roghnaíonn tú chuig réamhshocrú Omarchy |
+| Gach cumraíocht | `omarchy reinstall configs` | Athshocraíonn sé gach cumraíocht chuig an réamhshocrú |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Forscríobhann an triúr acu do chuid athruithe féin ar na cumraíochtaí a athshocraíonn siad, mar sin cóipeáil aon rud is mian leat a choinneáil ar dtús.
 
@@ -82,9 +88,15 @@ Scaoileann Omarchy crúcaí ag roinnt mhaith tráthanna, agus is féidir leat do
 
 | Imeacht | Cathain a ritheann sé |
 | ----- | ------------ |
+<<<<<<< HEAD
 | `post-boot` | Díreach tar éis don deasc tosú |
 | `post-update` | Ag druidim le deireadh `omarchy update`, tar éis pacáistí, aistrithe, agus atosuithe seirbhíse, sula nuashonraítear uirlisí mise |
 | `pre-refresh-pacman` | Tar éis do `omarchy refresh pacman` cumraíocht na bpacáistí a athshioncronú, sula nuashonraíonn sé pacáistí; ritheann athrú cainéil é le linn na céime athnuachana céanna sin |
+=======
+| `post-boot` | Díreach tar éis don deasc a bheith tosaithe |
+| `post-update` | Ag druidim le deireadh `omarchy update`, tar éis pacáistí, imircí, agus atosuithe seirbhíse, sula nuashonraítear uirlisí mise |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Tar éis athrú téama (ainm an téama in `$1`) |
 | `font-set` | Tar éis athrú cló (ainm an chló in `$1`) |
 | `battery-low` | Nuair a éiríonn an ceallraí íseal (céatadán in `$1`) |
@@ -98,4 +110,8 @@ Dhá nóta faoi chrúcaí na bpacáistí:
 
 ### Ag hacáil ar Omarchy féin
 
+<<<<<<< HEAD
 Féach, is é seo do ríomhaire. Is féidir leat cibé rud is mian leat a dhéanamh leis. Ach má éilíonn tú comhaid inmheánacha Omarchy a athrú, ná cuir `/usr/share/omarchy` in eagar. Athraigh go dtí an cainéal dev trí _Update > Channel > Dev_ ina áit sin. Nascann sé sin Omarchy le seiceáil amach git den chód foinse in `~/omarchy`, a bhfuil cead agat a athrú mar is mian le do chroí. Níl duine ar bith anseo chun a rá leat cad ba cheart duit a dhéanamh!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -39,11 +39,10 @@
     },
     {
       "path": "docs/update-process.md",
-      "description": "The omarchy update pipeline, its sudo boundary, the pacman guard and channels",
+      "description": "The omarchy update pipeline, its sudo boundary, the pacman guard and the local package source",
       "scope": [
         "bin/omarchy-update*",
         "bin/omarchy-migrate*",
-        "bin/omarchy-channel-*",
         "bin/omarchy-refresh-pacman",
         "bin/omarchy-reinstall-pkgs",
         "default/libalpm/**",

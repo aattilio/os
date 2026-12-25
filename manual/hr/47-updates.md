@@ -31,19 +31,6 @@ Vaši paketi nisu jedino što zastarijeva. Mnogi prijenosni računali i perifern
 
 Kada trebate promijeniti postavku u samom BIOS-u, držite `Alt` u izborniku sustava (`Super + Escape`), a _Reboot_ se pretvara u _Reboot to BIOS_, što se ponovno pokreće izravno u postavljanje firmvera bez potrebe da hvatate pravu tipku pri pokretanju. Iz terminala to je `omarchy system firmware`.
 
-### Četiri kanala
-
-Kanal određuje koliko su vaša ažuriranja svježa. Većina ljudi trebala bi ostati na stable.
-
-| Kanal | Što dobivate | Kome je namijenjen |
-| --- | --- | --- |
-| stable | [Službena izdanja](https://github.com/omacom/omarchy/releases/), plus [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), koji kasni jedan mjesec za najnovijim Arch paketima kako bi se nove nekompatibilnosti uočile prije nego što vam stvore probleme | Svi. Nove instalacije počinju ovdje (edge na Apple Silicon, gdje možete odabrati stable pod _Update > Channel_). |
-| RC | Kandidat za izdanje sljedećeg velikog izdanja, za završnu provjeru | Svi koji žele pomoći u završnom dotjerivanju. Dođite se družiti u #omarchy-release-candidates na Discordu. |
-| edge | Najnovije razvojne verzije Omarchyja i najnoviji Arch paketi čim postanu dostupni | Ljudi iskusni s Linuxom koji znaju kako oporaviti sustav koji ima probleme i žele pomoći u ranom otkrivanju problema. |
-| dev | Omarchy povezan izravno s git checkoutom izvornog koda u `~/omarchy`, u kombinaciji s edge paketima | Iskusni korisnici Linuxa koji rade izravno na Omarchyju i spremni su podnijeti kvarove. |
-
-Prebacujte se između kanala pomoću _Update > Channel_ iz Omarchy izbornika ili `omarchy channel set <stable|rc|edge|dev>` u terminalu, uz `omarchy channel current` da vidite gdje ste.
-
 ### Promjena kernela
 
 Kernel je jezgra Linuxa, dio koji razgovara s vašim hardverom. Omarchy pokreće vlastiti `linux-omarchy` kernel, ali uz njega možete držati instalirane i druge, poput standardnog Arch `linux` kernela ili eksperimentalne verzije koju testirate.

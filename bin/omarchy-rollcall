@@ -851,7 +851,7 @@ render_text() {
     line("GPU"; (.machine.gpus // []) | join(", ")),
     line("Platform"; .platform),
     line("Kernel"; .kernel),
-    line("Omarchy"; if .omarchy == "" then "" elif .channel == "" then .omarchy else "\(.omarchy) (\(.channel))" end),
+    line("Omarchy"; .omarchy),
     "",
     (.checks[] | "  \(.result | mark) \(.id | . + " " * (14 - length))\(if .result == "skip" then "skipped: " else "" end)\(.detail)"),
     "",
@@ -907,12 +907,11 @@ else
 
   report=$(jq -n \
     --arg omarchy "$(omarchy-version 2>/dev/null)" \
-    --arg channel "$(omarchy-version-channel 2>/dev/null)" \
     --arg kernel "$(uname -r)" \
     --arg platform "$(omarchy-hw-platform 2>/dev/null)" \
     --argjson machine "$(machine_json)" \
     --argjson checks "$(run_checks | jq -sc .)" \
-    '{version: 1, omarchy: $omarchy, channel: $channel, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
+    '{version: 1, omarchy: $omarchy, kernel: $kernel, platform: $platform, machine: $machine, checks: $checks}')
   report=$(redact <<<"$report")
 
   if [[ $json == "true" ]]; then

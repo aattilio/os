@@ -23,7 +23,7 @@ Apple Silicon向けOmarchyは、Omacom公式のソリューションです。mac
 | iMac | M1、M3 |
 | Mac Pro | M2 Ultra |
 
-M4以降のMacにはまだ対応していません。M4への対応はedgeチャンネルでテスト中で、次に対応します。インストーラーは何かを変更する前に、お使いのMacを確認します。
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 M4以降を含むすべてのApple Silicon Macでは、[Try Omarchy](https://github.com/omacom/try-omarchy)を使って仮想マシンでOmarchyを実行できます。
 
@@ -56,11 +56,11 @@ macOSからインストールします。macOSはディスクに残り、USBド�
 ### 知っておきたいこと
 
 - M1およびM2 MacBookでは、蓋を開けるか電源ボタンを押してスリープから復帰します。
-- 新規インストールはedge[チャンネル](47-updates.md#four-channels)から始まります。他のすべてのOmarchyマシンと同様にstableチャンネルもあります。Omarchyメニューの_Update > Channel_で切り替えます。
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Apple Silicon Macでは、ハイバネーションとSecure Bootは利用できません。
 - 質問や問題がある場合は、[Discord](https://discord.gg/tXFUdasqhY)でお尋ねください。
 
-[インストーラーのREADME](https://github.com/omacom/omarchy-mac-installer#readme)では、リリースチャンネル、インストーラーのアップデート、Omarchyの削除について説明しています。
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac
 

@@ -20,16 +20,16 @@ may be the base of an upgrade.
   PR merges with local-wins conflicts; `/omarchy` receives only the published
   result through `omarchy-update-dev`.
 
-## Package version and channel
+## Package version and source
 
 - `omarchy-update-dev-install` builds `omarchy-settings-dev` and `omarchy-dev`
-  from `$OMARCHY_SOURCE_PATH` with `pkgver=dev.<branch>.<commit-count>.<sha>`
-  (for example `dev.local.20017.05c80041d2-2`), so the installed runtime always
+  from `$OMARCHY_SOURCE_PATH` with `pkgver=dev.<branch>.<commit-count>.<full-sha>`
+  (for example `dev.local.20017.914fae4d08c75f2338d2e9abdf04c951447564ef-2`), so the installed runtime always
   shows which branch and commit it was built from. The numeric commit count
   keeps pacman upgrades ordered; SHA lexical order does not. A downstream
   `local` build refuses dirty or non-published source state.
-- The channel is `dev`: `omarchy-channel-current` reports `dev` whenever
-  `OMARCHY_SOURCE_PATH` is set. Keep `/etc/omarchy.conf` exporting both
+- There is no selectable release channel. `OMARCHY_SOURCE_PATH` identifies the
+  sole downstream `local` source. Keep `/etc/omarchy.conf` exporting both
   `OMARCHY_PATH=/usr/share/omarchy` and `OMARCHY_SOURCE_PATH=/omarchy`;
   `omarchy-dev-link` and `omarchy-dev-unlink` rewrite that file and preserve the
   source line.

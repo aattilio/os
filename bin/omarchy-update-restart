@@ -10,6 +10,10 @@ case "$mode" in
   all|--services-only|--reboot-only) ;;
   *) echo "Unknown restart phase: $mode" >&2; exit 2 ;;
 esac
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && $mode != --reboot-only ]]; then
+  echo "Error: dynamic service restarts are not permitted through the fixed pkexec update boundary." >&2
+  exit 1
+fi
 
 echo
 confirm_reboot() {
@@ -53,7 +57,15 @@ fi
 # An updater already running across a package upgrade calls this freshly
 # installed service phase before reloading the shell and its update checker.
 if [[ $mode == "--services-only" && ${OMARCHY_UPDATE_LOGGED:-} == "1" && ! -f /var/lib/omarchy/first-update ]]; then
-  sudo -n install -D -m 0644 /dev/null /var/lib/omarchy/first-update || true
+  if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+    # Do not use a sudo timestamp probe in pkexec mode; the explicit adapter
+    # performs the real privileged write when authorization is available.
+    [[ -n ${OMARCHY_UPDATE_PKEXEC_SUDO:-} && -x $OMARCHY_UPDATE_PKEXEC_SUDO ]] ||
+      exit 1
+    "$OMARCHY_UPDATE_PKEXEC_SUDO" install -D -m 0644 /dev/null /var/lib/omarchy/first-update || true
+  else
+    sudo -n install -D -m 0644 /dev/null /var/lib/omarchy/first-update || true
+  fi
 fi
 
 if [[ $mode != "--reboot-only" ]]; then

@@ -125,9 +125,9 @@ status=$?
 set -e
 
 (( status == 127 )) || fail "snapshot create exits 127 without snapper" "got $status"
-grep -qF 'omarchy-snapshot create || (($? == 127))' "$ROOT/bin/omarchy-update" ||
-  fail "update ignores only the missing-snapper exit code"
-pass "snapshot create keeps the quiet 127 path for systems without snapper"
+# The update's handling of this status is covered behaviorally in
+# update-sequence-test.sh; this file owns only the snapshot command's contract.
+pass "snapshot create exits 127 without snapper"
 
 # The quattro upgrade runs under set -e, so a failed snapshot has to be warned
 # past there too or it aborts the whole upgrade at the snapshot step.

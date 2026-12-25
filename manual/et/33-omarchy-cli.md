@@ -36,7 +36,6 @@ Groups:
   brightness     Display and keyboard brightness
   camera         Webcam relay and image tuning
   capture        Screenshots and screen recording
-  channel        Omarchy release channel management
   cmd            Command and shortcut helpers
   crash          Crash notification controls
   ...

@@ -23,7 +23,7 @@ Ritheann sé ar na Macanna seo:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Ní thacaítear le Macanna M4 agus níos nuaí fós. Tá tacaíocht M4 á tástáil ar an gcainéal edge agus tiocfaidh sí ina dhiaidh sin. Seiceálann an suiteálaí do Mac sula n-athraíonn sé aon rud.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Ar aon Mac Apple Silicon, M4 agus níos nuaí san áireamh, is féidir leat Omarchy a rith i meaisín fíorúil le [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Múch, ansin coinnigh an cnaipe cumhachta síos go dtí go bhfeictear na roghann
 ### Maith a fhios
 
 - Ar MacBookanna M1 agus M2, dúisigh ó chodladh tríd an gclúdach a oscailt nó an cnaipe cumhachta a bhrú.
-- Tosaíonn suiteálacha nua ar an [gcainéal](47-updates.md#four-channels) edge. Tá cainéal stable ann mar atá ar gach meaisín Omarchy eile: aistrigh faoi _Update > Channel_ i roghchlár Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Níl Geimhriú agus Secure Boot ar fáil ar Macanna Apple Silicon.
 - Ceisteanna nó fadhbanna: fiafraigh sa [Discord](https://discord.gg/tXFUdasqhY).
 
-Clúdaíonn [README an tsuiteálaí](https://github.com/omacom/omarchy-mac-installer#readme) cainéil eisiúna, an suiteálaí a nuashonrú agus Omarchy a bhaint.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Macanna Intel
 

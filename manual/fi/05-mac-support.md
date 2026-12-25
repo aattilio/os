@@ -23,7 +23,7 @@ Se toimii näillä Maceilla:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4:ää ja uudempia Maceja ei vielä tueta. M4-tuki on testissä edge-kanavalla ja tulee seuraavaksi. Asennusohjelma tarkistaa Macisi ennen kuin se muuttaa mitään.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Millä tahansa Apple Silicon -Macilla, myös M4:llä ja uudemmilla, voit ajaa Omarchya virtuaalikoneessa [Try Omarchylla](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Sammuta, pidä sitten virtapainiketta painettuna, kunnes käynnistysvaihtoehdot 
 ### Hyvä tietää
 
 - M1- ja M2-MacBookeilla herätät koneen unesta avaamalla kannen tai painamalla virtapainiketta.
-- Uudet asennukset alkavat edge-[kanavalla](47-updates.md#four-channels). Vakaa kanava on olemassa kuten kaikilla muillakin Omarchy-koneilla: vaihda se Omarchy-valikon kohdasta _Update > Channel_.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Lepotila ja Secure Boot eivät ole käytettävissä Apple Silicon -Maceilla.
 - Kysymyksiä tai ongelmia: kysy [Discordissa](https://discord.gg/tXFUdasqhY).
 
-[Asennusohjelman README](https://github.com/omacom/omarchy-mac-installer#readme) kattaa julkaisukanavat, asennusohjelman päivittämisen ja Omarchyn poistamisen.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel-Macit
 

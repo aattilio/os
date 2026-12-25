@@ -101,6 +101,7 @@ case "$1" in
     touch "$state_file"
     ;;
   allow-idle)
+    [[ ${ALLOW_IDLE_FAIL:-0} != 1 ]] || exit 1
     rm -f "$state_file"
     ;;
 esac
@@ -181,6 +182,22 @@ wait_dead "$valid_pid" || fail "valid inhibitor identity is stopped"
 [[ ! -e $state_dir ]] || fail "valid state is cleaned after stop"
 pass "valid XDG runtime uses private atomic inhibitor state"
 
+stay_awake_state="$test_home/.local/state/omarchy/indicators/stay-awake"
+prepare_state_dir
+idle_owner='123:456:789'
+printf '%s\n' "$idle_owner" >"$state_dir/idle-owner"
+chmod 600 "$state_dir/idle-owner"
+mkdir -p "${stay_awake_state%/*}"
+printf '%s\n' "$idle_owner" >"$stay_awake_state"
+if ALLOW_IDLE_FAIL=1 run_helper stop >/dev/null 2>&1; then
+  fail "a failed idle restoration reports successful cleanup"
+fi
+[[ -e $state_dir/idle-owner && $(<"$stay_awake_state") == "$idle_owner" ]] ||
+  fail "a failed idle restoration discarded the retry state"
+run_helper stop || fail "idle restoration did not recover on retry"
+[[ ! -e $state_dir ]] || fail "successful idle retry left state behind"
+pass "a failed idle restoration retains ownership state for retry"
+
 # Root holds the inhibitor directly, so only other accounts authenticate.
 if (( EUID == 0 )); then
   skip "inhibitor authentication paths do not apply to root"
@@ -203,6 +220,13 @@ else
   grep -qx pkexec "$sudo_events" || fail "inhibitor without a terminal or cached authorization did not use polkit" "$(<"$sudo_events")"
   ! grep -q -- '^sudo -n -b ' "$sudo_events" || fail "inhibitor ran sudo without an authorization" "$(<"$sudo_events")"
   pass "inhibitor without a terminal or cached authorization uses polkit"
+
+  : >"$sudo_events"
+  OMARCHY_UPDATE_PKEXEC=1 SUDO_EVENT_LOG="$sudo_events" run_helper start </dev/null
+  OMARCHY_UPDATE_PKEXEC=1 SUDO_EVENT_LOG="$sudo_events" run_helper stop </dev/null
+  ! grep -q '^sudo ' "$sudo_events" || fail "pkexec update mode reused absolute sudo" "$(<"$sudo_events")"
+  grep -qx pkexec "$sudo_events" || fail "pkexec update mode did not use polkit for the inhibitor" "$(<"$sudo_events")"
+  pass "pkexec update mode never reuses an absolute sudo credential"
 fi
 
 permissive_runtime="$test_tmp/permissive-runtime"

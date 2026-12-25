@@ -369,6 +369,7 @@ stop_locked() {
   local current_idle_owner=""
   local current_start=""
   local failed=0
+  local retain_idle_owner=0
   local remove_inhibit_state=1
 
   if [[ ! -e $state_dir && ! -L $state_dir ]]; then
@@ -386,13 +387,17 @@ stop_locked() {
         current_idle_owner=$(<"$stay_awake_state")
       fi
       if [[ $current_idle_owner == "$idle_owner" ]]; then
-        omarchy-toggle-idle allow-idle >/dev/null 2>&1 || true
+        if ! omarchy-toggle-idle allow-idle >/dev/null 2>&1; then
+          echo "Failed to restore the user's idle choice; retaining update idle ownership state." >&2
+          failed=1
+          retain_idle_owner=1
+        fi
       fi
     else
       echo "Ignoring unsafe Omarchy update idle ownership state." >&2
       failed=1
     fi
-    rm -f -- "$idle_owner_file"
+    (( retain_idle_owner != 0 )) || rm -f -- "$idle_owner_file"
   fi
 
   if [[ -e $inhibit_pid_file || -L $inhibit_pid_file ]]; then
@@ -503,7 +508,10 @@ start_locked() {
       exec "${hold_command[@]}"
     ) &
     launcher_pid=$!
-  elif [[ -t 0 ]] || /usr/bin/sudo -n /usr/bin/true 2>/dev/null; then
+  # The post-CI runner must not reuse an absolute sudo credential even when
+  # one happens to be cached; its only elevation path is pkexec below.
+  elif [[ ${OMARCHY_UPDATE_PKEXEC:-0} != 1 ]] &&
+    { [[ -t 0 ]] || /usr/bin/sudo -n /usr/bin/true 2>/dev/null; }; then
     # Without a terminal, reuse a cached authorization non-interactively
     # rather than asking again through polkit.
     sudo_options=(-b)
@@ -519,6 +527,9 @@ start_locked() {
     (
       [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
+      # This is a fixed internal systemd-inhibit/setpriv/bash command, not a
+      # caller-selected adapter command. Keep it on pkexec's explicit admin
+      # action rather than routing a shell through the update allowlist.
       exec /usr/bin/pkexec "${hold_command[@]}"
     ) &
     launcher_pid=$!

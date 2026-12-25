@@ -23,7 +23,7 @@ Den kjører på disse Mac-ene:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Mac-er med M4 og nyere støttes ikke ennå. Støtte for M4 testes på edge-kanalen og kommer som det neste. Installasjonsprogrammet sjekker Mac-en før det endrer noe.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 På alle Mac-er med Apple Silicon, inkludert M4 og nyere, kan du kjøre Omarchy i en virtuell maskin med [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Slå av, hold deretter inne av/på-knappen til oppstartsalternativene vises, og 
 ### Nyttig å vite
 
 - På M1- og M2-MacBook-er vekker du fra hvilemodus ved å åpne lokket eller trykke på av/på-knappen.
-- Nye installasjoner starter på edge-[kanalen](47-updates.md#four-channels). Det finnes en stable-kanal som på alle andre Omarchy-maskiner: bytt under _Update > Channel_ i Omarchy-menyen.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Dvalemodus og Secure Boot er ikke tilgjengelig på Mac-er med Apple Silicon.
 - Spørsmål eller problemer: spør i [Discord](https://discord.gg/tXFUdasqhY).
 
-[README-en til installasjonsprogrammet](https://github.com/omacom/omarchy-mac-installer#readme) dekker utgivelseskanaler, oppdatering av installasjonsprogrammet og fjerning av Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel-Mac-er
 

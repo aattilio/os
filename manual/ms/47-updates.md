@@ -31,19 +31,6 @@ Pakej anda bukan satu-satunya benda yang menjadi lapuk. Banyak komputer riba dan
 
 Apabila anda perlu menukar tetapan dalam BIOS itu sendiri, tahan `Alt` dalam menu sistem (`Super + Escape`) dan _But Semula_ bertukar menjadi _But Semula ke BIOS_, yang memulakan semula terus ke dalam persediaan perisian tegar tanpa perlu sempat menekan kekunci yang betul semasa but. Dari terminal, arahannya ialah `omarchy system firmware`.
 
-### Empat saluran
-
-Saluran menentukan sejauh mana segarnya kemas kini anda. Kebanyakan orang patut kekal pada stable.
-
-| Saluran | Apa yang anda dapat | Untuk siapa |
-| --- | --- | --- |
-| stable | [Keluaran rasmi](https://github.com/omacom/omarchy/releases/), ditambah [cermin Arch Omarchy stabil](https://github.com/omacom-io/omarchy-mirror), yang ketinggalan satu bulan di belakang pakej Arch terkini supaya ketidakserasian baharu dapat dikesan sebelum ia menyebabkan masalah kepada anda | Semua orang. Pemasangan baharu bermula di sini (edge pada Apple Silicon, di mana anda boleh memilih stable di bawah _Kemas Kini > Channel_). |
-| RC | Calon keluaran bagi keluaran utama seterusnya, untuk pengesahan akhir | Sesiapa yang mahu membantu dengan penggilapan akhir. Mari lepak di #omarchy-release-candidates di Discord. |
-| edge | Binaan pembangunan Omarchy terkini, dan pakej Arch terkini sebaik sahaja ia tersedia | Orang yang berpengalaman dengan Linux yang tahu cara memulihkan sistem yang bermasalah, dan mahu membantu mengesan isu lebih awal. |
-| dev | Omarchy yang dipautkan terus kepada checkout git kod sumber di `~/omarchy`, digabungkan dengan pakej edge | Pengguna Linux berpengalaman yang bekerja secara langsung pada Omarchy, dan sanggup bertolak ansur dengan kerosakan. |
-
-Tukar antara saluran menggunakan _Kemas Kini > Channel_ daripada menu Omarchy, atau `omarchy channel set <stable|rc|edge|dev>` dalam terminal, dengan `omarchy channel current` untuk melihat anda berada di mana.
-
 ### Menukar kernel
 
 Kernel ialah teras Linux, bahagian yang bercakap dengan perkakasan anda. Omarchy but kernel `linux-omarchy` miliknya sendiri, tetapi anda boleh mengekalkan kernel lain yang dipasang di sebelahnya, seperti kernel Arch stok `linux` atau binaan eksperimen yang sedang anda uji.

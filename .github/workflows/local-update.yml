@@ -1,0 +1,47 @@
+name: Install local system from tested source
+
+# A self-hosted runner performs the full update only after the exact downstream
+# source revision has passed the Tests workflow. Pull requests never reach this
+# job: it accepts only push and manual workflow_dispatch runs on local.
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+    branches: [local]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-system-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      github.repository == 'aattilio/os' &&
+      github.event.workflow_run.head_repository.full_name == 'aattilio/os' &&
+      github.event.workflow_run.head_branch == 'local' &&
+      github.event.workflow_run.path == '.github/workflows/test.yml' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, omarchy-local, Linux]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # The Actions checkout is verification-only and is never a PATH or
+          # entrypoint for the self-hosted update. The persistent target is
+          # /omarchy, verified separately by the packaged runner.
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          clean: true
+          persist-credentials: false
+      - name: Install and verify the local system from the tested source
+        env:
+          OMARCHY_SOURCE_PATH: /omarchy
+          OMARCHY_PATH: /usr/share/omarchy
+          OMARCHY_UPDATE_EXPECTED_LOCAL_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          /usr/bin/omarchy-local-update-runner \
+            "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA" "$GITHUB_WORKSPACE"

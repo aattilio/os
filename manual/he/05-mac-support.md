@@ -23,7 +23,7 @@ Omarchy ל-Apple Silicon היא פתרון רשמי של Omacom. היא מותק
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-מחשבי Mac עם M4 וחדשים יותר אינם נתמכים עדיין. התמיכה ב-M4 נמצאת בבדיקה בערוץ ה-edge ומגיעה בהמשך. תוכנית ההתקנה בודקת את ה-Mac שלך לפני שהיא משנה משהו.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 בכל Mac עם Apple Silicon, כולל M4 וחדשים יותר, אפשר להריץ את Omarchy במכונה וירטואלית עם [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Omarchy ל-Apple Silicon היא פתרון רשמי של Omacom. היא מותק
 ### כדאי לדעת
 
 - במחשבי MacBook עם M1 ו-M2, התעורר משינה על ידי פתיחת המכסה או לחיצה על לחצן ההפעלה.
-- התקנות חדשות מתחילות ב[ערוץ](47-updates.md#four-channels) ה-edge. יש ערוץ stable כמו בכל מכונת Omarchy אחרת: עבור תחת _Update > Channel_ בתפריט של Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - תרדמה ו-Secure Boot אינם זמינים במחשבי Mac עם Apple Silicon.
 - שאלות או בעיות: שאל ב-[Discord](https://discord.gg/tXFUdasqhY).
 
-[קובץ ה-README של תוכנית ההתקנה](https://github.com/omacom/omarchy-mac-installer#readme) מכסה ערוצי הפצה, עדכון תוכנית ההתקנה והסרת Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## מחשבי Mac עם Intel
 

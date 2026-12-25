@@ -45,6 +45,19 @@ run_with_lock_env() {
     "$@"
 }
 
+fallback_lock="$test_tmp/permissive-fallback"
+mkdir -m 777 "$fallback_lock"
+sed "s#lock_dir=\"\${XDG_RUNTIME_DIR:-/tmp/omarchy-\$EUID}\"#lock_dir=\"$fallback_lock\"#" \
+  "$SUDO_TEST_ROOT/bin/omarchy-update-lock" >"$test_tmp/omarchy-update-lock-fallback"
+chmod +x "$test_tmp/omarchy-update-lock-fallback"
+if env -u XDG_RUNTIME_DIR PATH="$stub_bin:$ROOT/bin:$PATH" \
+  "$test_tmp/omarchy-update-lock-fallback" held >/dev/null 2>&1; then
+  fail "a pre-existing permissive fallback lock directory was accepted"
+fi
+[[ $(stat -c %a "$fallback_lock") == 777 ]] ||
+  fail "the lock helper chmodded a pre-existing permissive directory"
+pass "a pre-existing permissive fallback lock directory is rejected, not chmodded"
+
 write_stub() {
   local name="$1"
   local body="$2"

@@ -31,19 +31,6 @@ Các gói của bạn không phải là thứ duy nhất trở nên lỗi thời
 
 Khi bạn cần thay đổi một cài đặt trong chính BIOS, hãy giữ `Alt` trong menu hệ thống (`Super + Escape`) và _Reboot_ sẽ biến thành _Reboot to BIOS_, khởi động lại thẳng vào phần thiết lập firmware mà không phải canh đúng phím khi khởi động. Từ terminal, lệnh đó là `omarchy system firmware`.
 
-### Bốn kênh
-
-Một kênh quyết định mức độ mới mẻ của các bản cập nhật của bạn. Hầu hết mọi người nên ở lại kênh stable.
-
-| Kênh | Bạn nhận được gì | Dành cho ai |
-| --- | --- | --- |
-| stable | Các [bản phát hành chính thức](https://github.com/omacom/omarchy/releases/), cộng với [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), chạy sau các gói Arch mới nhất một tháng để các lỗi không tương thích mới được phát hiện trước khi chúng gây rắc rối cho bạn | Tất cả mọi người. Các bản cài đặt mới bắt đầu tại đây (edge trên Apple Silicon, nơi bạn có thể chọn stable trong _Update > Channel_). |
-| RC | Bản ứng viên phát hành của bản phát hành chính tiếp theo, để kiểm tra xác thực cuối cùng | Bất kỳ ai muốn giúp trau chuốt bước cuối. Hãy ghé qua #omarchy-release-candidates trên Discord. |
-| edge | Các bản dựng phát triển Omarchy mới nhất, và các gói Arch mới nhất ngay khi chúng có sẵn | Những người có kinh nghiệm với Linux, biết cách khôi phục một hệ thống gặp sự cố, và muốn giúp phát hiện vấn đề sớm. |
-| dev | Omarchy được liên kết trực tiếp với một bản checkout git của mã nguồn trong `~/omarchy`, kết hợp với các gói edge | Những người dùng Linux có kinh nghiệm đang làm việc trực tiếp trên Omarchy, và sẵn sàng chấp nhận hỏng hóc. |
-
-Chuyển đổi giữa các kênh bằng _Update > Channel_ từ menu Omarchy, hoặc `omarchy channel set <stable|rc|edge|dev>` trong terminal, với `omarchy channel current` để xem bạn đang ở đâu.
-
 ### Chuyển đổi kernel
 
 Kernel là phần cốt lõi của Linux, phần giao tiếp với phần cứng của bạn. Omarchy khởi động kernel `linux-omarchy` của riêng nó, nhưng bạn có thể giữ các kernel khác được cài đặt bên cạnh nó, như kernel Arch gốc `linux` hoặc một bản dựng thử nghiệm mà bạn đang kiểm tra.

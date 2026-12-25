@@ -23,7 +23,7 @@ Ezeken a Mac gépeken fut:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Az M4-es és újabb Mac gépek még nem támogatottak. Az M4-támogatás az edge csatornán tesztelés alatt áll, és ez következik. A telepítő ellenőrzi a Macedet, mielőtt bármit módosítana.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Bármely Apple Silicon Macen, beleértve az M4-es és újabb gépeket is, futtathatod az Omarchyt virtuális gépben a [Try Omarchy](https://github.com/omacom/try-omarchy) segítségével.
 
@@ -56,11 +56,11 @@ macOS-ből telepítesz. A macOS a lemezen marad, és nincs szükség USB-meghajt
 ### Jó tudni
 
 - M1-es és M2-es MacBookokon a fedél felnyitásával vagy a bekapcsológomb megnyomásával ébresztheted fel a gépet alvó állapotból.
-- Az új telepítések az edge [csatornán](47-updates.md#four-channels) indulnak. Van stabil csatorna is, mint minden más Omarchy-gépen: az Omarchy menüben az _Update > Channel_ alatt válthatsz.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - A hibernálás és a Secure Boot nem érhető el Apple Silicon Mac gépeken.
 - Kérdések vagy problémák: kérdezz a [Discordon](https://discord.gg/tXFUdasqhY).
 
-A [telepítő README-je](https://github.com/omacom/omarchy-mac-installer#readme) ismerteti a kiadási csatornákat, a telepítő frissítését és az Omarchy eltávolítását.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac gépek
 

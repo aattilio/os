@@ -31,19 +31,6 @@ Eskiyecek tek şey paketleriniz değildir. Birçok dizüstü bilgisayar ve çevr
 
 BIOS'un kendisinde bir ayarı değiştirmeniz gerektiğinde, sistem menüsünde (`Super + Escape`) `Alt` tuşunu basılı tutun; _Reboot_, _Reboot to BIOS_ haline gelir ve önyükleme sırasında doğru tuşu yakalamaya çalışmanıza gerek kalmadan doğrudan donanım yazılımı kurulumuna yeniden başlatır. Terminalden karşılığı `omarchy system firmware` komutudur.
 
-### Dört kanal
-
-Bir kanal, güncellemelerinizin ne kadar taze olacağına karar verir. Çoğu kişi stable kanalında kalmalıdır.
-
-| Kanal | Ne alırsınız | Kimler için |
-| --- | --- | --- |
-| stable | [Resmi sürümler](https://github.com/omacom/omarchy/releases/), ayrıca en son Arch paketlerinin bir ay gerisinden gelen [stable Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror); böylece yeni uyumsuzluklar size sorun çıkarmadan önce yakalanır | Herkes. Yeni kurulumlar buradan başlar (Apple Silicon üzerinde edge; orada _Update > Channel_ altında stable seçebilirsiniz). |
-| RC | Bir sonraki büyük sürümün sürüm adayı, son doğrulama için | Son rötuşlara yardım etmek isteyen herkes. Discord'da #omarchy-release-candidates kanalına gelip takılın. |
-| edge | En son Omarchy geliştirme derlemeleri ve en son Arch paketleri, çıkar çıkmaz | Linux konusunda deneyimli, sorun yaşayan bir sistemi nasıl kurtaracağını bilen ve sorunları erkenden fark etmeye yardım etmek isteyen kişiler. |
-| dev | `~/omarchy` içindeki kaynak kodun bir git kopyasına doğrudan bağlı Omarchy, edge paketleriyle birlikte | Doğrudan Omarchy üzerinde çalışan ve bozulmalara katlanmaya razı, deneyimli Linux kullanıcıları. |
-
-Kanallar arasında Omarchy menüsünden _Update > Channel_ ile ya da terminalde `omarchy channel set <stable|rc|edge|dev>` komutuyla geçiş yapın; nerede olduğunuzu görmek için `omarchy channel current` komutunu kullanın.
-
 ### Çekirdek değiştirme
 
 Çekirdek, Linux'un özüdür, donanımınızla konuşan kısmıdır. Omarchy kendi `linux-omarchy` çekirdeğini önyükler, ancak yanında başkalarını da kurulu tutabilirsiniz; örneğin stok Arch `linux` çekirdeğini ya da test ettiğiniz deneysel bir derlemeyi.

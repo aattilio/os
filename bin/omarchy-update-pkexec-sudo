@@ -1,0 +1,89 @@
+#!/bin/bash -p
+# omarchy:summary=Adapt fixed update operations to the packaged pkexec boundary
+# omarchy:args=<fixed-operation> [fixed arguments]
+# omarchy:hidden=true
+
+# This user-space half never executes a command itself and never forwards the
+# caller's PATH. Only fixed operation IDs cross into the root-owned helper.
+if [[ $- != *p* ]]; then
+  echo "Refusing an unsafe Bash startup." >&2
+  exit 126
+fi
+
+set -euo pipefail
+root_helper=/usr/bin/omarchy-update-pkexec-root
+pkexec=/usr/bin/pkexec
+noninteractive=0
+validate=0
+while (( $# )); do
+  case $1 in
+    -n)
+      noninteractive=1
+      shift
+      ;;
+    -v)
+      validate=1
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "Error: unsupported sudo option in the pkexec update adapter: $1" >&2
+      exit 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+if (( noninteractive )); then
+  echo "Error: noninteractive sudo is unavailable in pkexec update mode; authorization must be explicit." >&2
+  exit 1
+fi
+if (( validate )); then
+  (( $# == 0 )) || {
+    echo "Error: sudo -v does not take a command in the pkexec update adapter." >&2
+    exit 2
+  }
+  set -- true
+fi
+if (( $# == 0 )); then
+  echo "Usage: omarchy-update-pkexec-sudo <fixed-operation> [fixed arguments]" >&2
+  exit 2
+fi
+
+# Preserve the old authorization probe and the one fixed first-update write as
+# operation IDs. Every other raw command is rejected instead of being forwarded.
+if [[ $1 == true && $# == 1 ]]; then
+  set -- authorize
+elif [[ $1 == install && $# == 6 && $2 == -D && $3 == -m && $4 == 0644 &&
+  $5 == /dev/null && $6 == /var/lib/omarchy/first-update ]]; then
+  set -- first-update
+fi
+case $1 in
+  authorize|prune|system-upgrade|keyring|snapshot|apple-graphics|boot|first-update|orphans)
+    (( $# == 1 )) || {
+      echo "Error: $1 takes no arguments in the pkexec update adapter." >&2
+      exit 2
+    }
+    ;;
+  local-runtime)
+    (( $# == 2 )) && [[ $2 =~ ^[0-9a-f]{40}$ ]] || {
+      echo "Error: local-runtime requires exactly one full commit SHA." >&2
+      exit 2
+    }
+    ;;
+  *)
+    echo "Error: raw commands are not permitted through the update boundary: $1" >&2
+    exit 2
+    ;;
+esac
+
+if (( EUID == 0 )); then
+  exec "$root_helper" run "$@"
+fi
+
+exec "$pkexec" "$root_helper" run "$@"

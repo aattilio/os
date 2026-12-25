@@ -31,19 +31,6 @@ Ní hiad do phacáistí an t-aon rud a théann as dáta. Seolann go leor ríomha
 
 Nuair is gá duit socrú a athrú sa BIOS féin, coinnigh `Alt` sa roghchlár córais (`Super + Escape`) agus athraíonn _Reboot_ ina _Reboot to BIOS_, a atosaíonn díreach isteach i socrú an firmware gan ort an eochair cheart a ghabháil ag an tosaithe. Ón teirminéal, is é `omarchy system firmware` é.
 
-### Ceithre chainéal
-
-Cinneann cainéal cé chomh úr agus atá do nuashonruithe. Ba chóir don chuid is mó daoine fanacht ar stable.
-
-| Cainéal | Cad a fhaigheann tú | Cé dó atá sé |
-| --- | --- | --- |
-| stable | Na [heisiúintí oifigiúla](https://github.com/omacom/omarchy/releases/), móide an [scáthán cobhsaí Omarchy Arch](https://github.com/omacom-io/omarchy-mirror), a ritheann mí amháin taobh thiar de na pacáistí is déanaí de Arch ionas go ngabhtar neamh-chomhoiriúnachtaí nua sula gcuireann siad fadhbanna ort | Gach duine. Tosaíonn suiteálacha nua anseo (edge ar Apple Silicon, áit ar féidir leat stable a roghnú faoi _Update > Channel_). |
-| RC | Iarrthóir eisiúna na chéad mhóreisiúna eile, le haghaidh bailíochtaithe dheireanaigh | Aon duine ar mian leis cabhrú leis an snas deireanach. Tar agus bígí linn in #omarchy-release-candidates ar an Discord. |
-| edge | Na tógálacha forbartha is déanaí de Omarchy, agus na pacáistí is déanaí de Arch chomh luath agus a bhíonn siad ar fáil | Daoine a bhfuil taithí acu ar Linux agus a bhfuil a fhios acu conas córas a bhfuil fadhbanna aige a aisghabháil, agus ar mian leo cabhrú le fadhbanna a aimsiú go luath. |
-| dev | Omarchy nasctha go díreach le seiceáil amach git den chód foinseach in `~/omarchy`, in éineacht leis na pacáistí edge | Úsáideoirí Linux a bhfuil taithí acu agus atá ag obair go díreach ar Omarchy, agus atá sásta glacadh le briseadh. |
-
-Athraigh idir cainéil trí _Update > Channel_ a úsáid ón roghchlár Omarchy, nó `omarchy channel set <stable|rc|edge|dev>` sa teirminéal, le `omarchy channel current` chun a fheiceáil cá bhfuil tú.
-
 ### Ag athrú eithní
 
 Is í an eithne croí Linux, an chuid a labhraíonn le do chrua-earraí. Tosaíonn Omarchy a eithne `linux-omarchy` féin, ach is féidir leat cinn eile a choinneáil suiteáilte in aice leis, amhail an eithne stoic Arch `linux` nó tógáil thurgnamhach atá á tástáil agat.

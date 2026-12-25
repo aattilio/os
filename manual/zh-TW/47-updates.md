@@ -31,19 +31,6 @@ Omarchy 本身是透過 [Omarchy 套件儲存庫](https://github.com/omacom-io/o
 
 當你需要變更 BIOS 本身的設定時，在系統選單（`Super + Escape`）中按住 `Alt`，_重新開機_ 就會變成 _重新開機進入 BIOS_，直接重新開機進入韌體設定畫面，不用在開機時搶按正確的按鍵。在終端機中，則是執行 `omarchy system firmware`。
 
-### 四個通道
-
-通道決定了你的更新有多新。大多數人應該留在 stable。
-
-| 通道 | 你會得到什麼 | 適合對象 |
-| --- | --- | --- |
-| stable | [官方版本](https://github.com/omacom/omarchy/releases/)，加上 [stable Omarchy Arch 鏡像站](https://github.com/omacom-io/omarchy-mirror)，它比最新 Arch 套件落後一個月，讓新的不相容問題在造成你的困擾之前就先被發現 | 所有人。新安裝從這裡開始（Apple Silicon 上是 edge，你可以在 _更新 > 通道_ 底下選 stable）。 |
-| RC | 下一個主要版本的候選發布版，用於最終驗證 | 任何想協助進行最後打磨的人。歡迎來 Discord 的 #omarchy-release-candidates 頻道一起聊聊。 |
-| edge | 最新的 Omarchy 開發版建置，以及一推出就能取得的最新 Arch 套件 | 熟悉 Linux、知道如何復原出問題的系統，並且想協助及早發現問題的人。 |
-| dev | Omarchy 直接連結到 `~/omarchy` 中原始碼的 git 檢出，搭配 edge 套件 | 直接參與 Omarchy 開發、且願意容忍損壞的資深 Linux 使用者。 |
-
-使用 Omarchy 選單中的 _更新 > 通道_ 來切換通道，或在終端機執行 `omarchy channel set <stable|rc|edge|dev>`，並用 `omarchy channel current` 查看你目前在哪個通道。
-
 ### 切換核心
 
 核心是 Linux 的中心，也就是負責和你的硬體溝通的那個部分。Omarchy 使用它自己的 `linux-omarchy` 核心開機，但你可以在旁邊同時安裝其他核心，例如 Arch 原廠的 `linux` 核心，或你正在測試的實驗性建置。

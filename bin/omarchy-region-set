@@ -20,7 +20,7 @@ region=$1
 environment="$OMARCHY_PATH/default/regions/$region/environment.conf"
 
 # sudo remembers a password per terminal and script(1) opens a new one, so
-# start the update's log here, as omarchy-channel-set does: the update this
+# start the update's log here, as the other system switches do: the update this
 # hands off to then asks no second time.
 if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
   if [[ ${SHELL@a} == *x* ]]; then

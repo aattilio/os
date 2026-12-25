@@ -23,7 +23,7 @@ Rulează pe aceste Mac-uri:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Mac-urile M4 și mai noi nu sunt încă acceptate. Asistența pentru M4 este în testare pe canalul edge și urmează. Programul de instalare îți verifică Mac-ul înainte să schimbe ceva.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Pe orice Mac cu Apple Silicon, inclusiv M4 și mai noi, poți rula Omarchy într-o mașină virtuală cu [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Oprește computerul, apoi ține apăsat butonul de pornire până apar opțiunil
 ### Bine de știut
 
 - Pe MacBook-urile M1 și M2, trezește computerul din repaus deschizând capacul sau apăsând butonul de pornire.
-- Instalările noi pornesc pe [canalul](47-updates.md#four-channels) edge. Există un canal stabil ca pe orice alt computer cu Omarchy: comută din _Update > Channel_ în meniul Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Hibernarea și Secure Boot nu sunt disponibile pe Mac-urile cu Apple Silicon.
 - Întrebări sau probleme: întreabă pe [Discord](https://discord.gg/tXFUdasqhY).
 
-[README-ul programului de instalare](https://github.com/omacom/omarchy-mac-installer#readme) acoperă canalele de lansare, actualizarea programului de instalare și eliminarea Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Mac-uri Intel
 

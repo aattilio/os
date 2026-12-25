@@ -31,19 +31,6 @@ Nicht nur deine Pakete veralten. Viele Laptops und Peripheriegeräte liefern BIO
 
 Wenn du eine Einstellung im BIOS selbst ändern musst, halte `Alt` im Systemmenü (`Super + Escape`) gedrückt, und _Reboot_ wird zu _Reboot to BIOS_, was direkt in das Firmware-Setup neu startet, ohne beim Booten die richtige Taste erwischen zu müssen. Im Terminal lautet der Befehl `omarchy system firmware`.
 
-### Vier Kanäle
-
-Ein Kanal entscheidet, wie aktuell deine Updates sind. Die meisten Leute sollten bei stable bleiben.
-
-| Kanal | Was du bekommst | Für wen es ist |
-| --- | --- | --- |
-| stable | Die [offiziellen Versionen](https://github.com/omacom/omarchy/releases/), plus der [stabile Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), der einen Monat hinter den neuesten Arch-Paketen zurückliegt, sodass neue Inkompatibilitäten erkannt werden, bevor sie dir Probleme bereiten | Alle. Neue Installationen starten hier (edge auf Apple Silicon, wo du unter _Update > Channel_ stable auswählen kannst). |
-| RC | Der Release Candidate der nächsten Hauptversion, zur finalen Validierung | Alle, die beim letzten Feinschliff helfen möchten. Komm in #omarchy-release-candidates auf dem Discord vorbei. |
-| edge | Die neuesten Entwicklungs-Builds von Omarchy und die neuesten Arch-Pakete, sobald sie verfügbar sind | Leute mit Linux-Erfahrung, die wissen, wie sie ein System mit Problemen wiederherstellen, und die helfen möchten, Probleme früh zu erkennen. |
-| dev | Omarchy, direkt mit einem git-Checkout des Quellcodes in `~/omarchy` verknüpft, kombiniert mit den edge-Paketen | Erfahrene Linux-Nutzer, die direkt an Omarchy arbeiten und bereit sind, Defekte in Kauf zu nehmen. |
-
-Wechsle zwischen Kanälen über _Update > Channel_ aus dem Omarchy-Menü oder `omarchy channel set <stable|rc|edge|dev>` im Terminal, mit `omarchy channel current`, um zu sehen, wo du dich befindest.
-
 ### Kernel wechseln
 
 Der Kernel ist der Kern von Linux, der Teil, der mit deiner Hardware kommuniziert. Omarchy startet mit seinem eigenen `linux-omarchy`-Kernel, aber du kannst andere daneben installiert lassen, wie den Standard-Arch-`linux`-Kernel oder einen experimentellen Build, den du testest.

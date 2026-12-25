@@ -23,7 +23,7 @@ Beží na týchto Macoch:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Macy s M4 a novšie zatiaľ nie sú podporované. Podpora M4 sa testuje na kanáli edge a príde ako ďalšia. Inštalátor váš Mac skontroluje skôr, než čokoľvek zmení.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Na ktoromkoľvek Macu s Apple Silicon, vrátane M4 a novších, môžete Omarchy spustiť vo virtuálnom počítači pomocou [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Vypnite počítač, potom podržte tlačidlo napájania, kým sa nezobrazia mož
 ### Dobré vedieť
 
 - Na MacBookoch s M1 a M2 prebudíte počítač zo spánku otvorením veka alebo stlačením tlačidla napájania.
-- Nové inštalácie začínajú na [kanáli](47-updates.md#four-channels) edge. Stabilný kanál existuje ako na každom inom počítači s Omarchy: prepnite ho v ponuke Omarchy v časti _Update > Channel_.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Hibernácia a Secure Boot nie sú na Macoch s Apple Silicon k dispozícii.
 - Otázky alebo problémy: pýtajte sa v službe [Discord](https://discord.gg/tXFUdasqhY).
 
-[README inštalátora](https://github.com/omacom/omarchy-mac-installer#readme) popisuje kanály vydaní, aktualizáciu inštalátora a odstránenie Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Macy s Intelom
 

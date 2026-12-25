@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "Canal"
-  },
   "update.config": {
     "label": "Configuració",
     "title": "Restableix el defecte"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "Hora"
-  },
-  "update.channel.stable": {
-    "label": "Estable"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "Eines de joc",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "Dock"
   },
   "update.process.browser": {
     "label": "Navegador"

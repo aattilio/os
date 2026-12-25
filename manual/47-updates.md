@@ -31,18 +31,9 @@ Your packages aren't the only thing that goes stale. Many laptops and peripheral
 
 When you need to change a setting in the BIOS itself, hold `Alt` in the system menu (`Super + Escape`) and _Reboot_ turns into _Reboot to BIOS_, which restarts straight into the firmware setup without having to catch the right key at boot. From the terminal, it's `omarchy system firmware`.
 
-### Four channels
+### Local source
 
-A channel decides how fresh your updates are. Most people should stay on stable.
-
-| Channel | What you get | Who it's for |
-| --- | --- | --- |
-| stable | The [official releases](https://github.com/omacom/omarchy/releases/), plus the [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), which runs one month behind the latest Arch packages so new incompatibilities are caught before they cause you problems | Everyone. New installations start here (edge on Apple Silicon, where you can pick stable under _Update > Channel_). |
-| RC | The release candidate of the next major release, for final validation | Anyone who wants to help with final polishing. Come hang out in #omarchy-release-candidates on the Discord. |
-| edge | The latest Omarchy development builds, and the latest Arch packages as soon as they're available | People experienced with Linux who know how to recover a system that has problems, and want to help spot issues early. |
-| dev | Omarchy linked directly to a git checkout of the source code in `~/omarchy`, combined with the edge packages | Experienced Linux users working directly on Omarchy, and willing to tolerate breakage. |
-
-Switch between channels using _Update > Channel_ from the Omarchy menu, or `omarchy channel set <stable|rc|edge|dev>` in the terminal, with `omarchy channel current` to see where you are.
+This downstream installation has one source: the published `aattilio/os` `local` branch. There is no channel selector. `omarchy update` fast-forwards the persistent source checkout, rebuilds the local runtime from that revision, and updates the system packages. After a successful `Tests` run on `local`, the self-hosted post-CI runner applies the same full update through polkit authorization.
 
 ### Switching kernels
 

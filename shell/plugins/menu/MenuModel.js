@@ -600,7 +600,6 @@ var GUARD_READERS = [
   "omarchy-bar get omarchy.clock verticalFormat",
   "omarchy-bar position",
   "omarchy-boot-backend",
-  "omarchy-channel-current",
   "omarchy-default-agent",
   "omarchy-default-browser",
   "omarchy-default-editor",

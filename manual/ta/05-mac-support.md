@@ -23,7 +23,7 @@ Apple Silicon-க்கான Omarchy என்பது அதிகாரப�
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 மற்றும் அதற்குப் பிந்தைய Mac-கள் இன்னும் ஆதரிக்கப்படவில்லை. M4 ஆதரவு edge சேனலில் சோதனையில் உள்ளது, அடுத்து வருகிறது. நிறுவி எதையும் மாற்றுவதற்கு முன் உங்கள் Mac-ஐச் சரிபார்க்கிறது.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 M4 மற்றும் அதற்குப் பிந்தையவை உட்பட எந்த Apple Silicon Mac-இலும், [Try Omarchy](https://github.com/omacom/try-omarchy) கொண்டு Omarchy-ஐ மெய்நிகர் இயந்திரத்தில் இயக்கலாம்.
 
@@ -56,11 +56,11 @@ M4 மற்றும் அதற்குப் பிந்தையவை �
 ### தெரிந்து கொள்ள வேண்டியவை
 
 - M1 மற்றும் M2 MacBook-களில், மூடியைத் திறப்பதன் மூலம் அல்லது பவர் பொத்தானை அழுத்துவதன் மூலம் உறக்கத்திலிருந்து எழுப்பவும்.
-- புதிய நிறுவல்கள் edge [சேனலில்](47-updates.md#four-channels) தொடங்குகின்றன. மற்ற ஒவ்வொரு Omarchy இயந்திரத்திலும் உள்ளது போல நிலையான சேனல் ஒன்று உள்ளது: Omarchy மெனுவில் _Update > Channel_ கீழ் மாற்றவும்.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Apple Silicon Mac-களில் உறக்கநிலை மற்றும் Secure Boot கிடைக்காது.
 - கேள்விகள் அல்லது பிரச்சினைகள்: [Discord](https://discord.gg/tXFUdasqhY)-இல் கேட்கவும்.
 
-[நிறுவியின் README](https://github.com/omacom/omarchy-mac-installer#readme) வெளியீட்டு சேனல்கள், நிறுவியைப் புதுப்பித்தல் மற்றும் Omarchy-ஐ நீக்குதல் ஆகியவற்றை உள்ளடக்குகிறது.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac-கள்
 

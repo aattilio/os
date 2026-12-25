@@ -31,19 +31,6 @@ Pakkene dine er ikke det eneste som blir utdatert. Mange bærbare datamaskiner o
 
 Når du må endre en innstilling i selve BIOS-en, holder du inne `Alt` i systemmenyen (`Super + Escape`), og _Start på nytt_ blir til _Start på nytt til BIOS_, som starter rett inn i fastvareoppsettet uten at du må treffe riktig tast ved oppstart. Fra terminalen er det `omarchy system firmware`.
 
-### Fire kanaler
-
-En kanal avgjør hvor ferske oppdateringene dine er. De fleste bør holde seg på stable.
-
-| Kanal | Hva du får | Hvem den er for |
-| --- | --- | --- |
-| stable | [De offisielle versjonene](https://github.com/omacom/omarchy/releases/), pluss [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), som ligger én måned bak de nyeste Arch-pakkene, så nye inkompatibiliteter oppdages før de skaper problemer for deg | Alle. Nye installasjoner starter her (edge på Apple Silicon, der du kan velge stable under _Oppdater > Kanal_). |
-| RC | Utgivelseskandidaten til neste større versjon, for siste validering | Alle som vil hjelpe til med den siste finpussen. Kom og heng i #omarchy-release-candidates på Discord. |
-| edge | De nyeste utviklingsbyggene av Omarchy, og de nyeste Arch-pakkene så snart de er tilgjengelige | Folk med erfaring med Linux som vet hvordan de gjenoppretter et system som har problemer, og som vil hjelpe til med å oppdage feil tidlig. |
-| dev | Omarchy koblet direkte til en git-utsjekk av kildekoden i `~/omarchy`, kombinert med edge-pakkene | Erfarne Linux-brukere som jobber direkte på Omarchy, og som tåler at ting går i stykker. |
-
-Bytt mellom kanaler med _Oppdater > Kanal_ fra Omarchy-menyen, eller `omarchy channel set <stable|rc|edge|dev>` i terminalen, med `omarchy channel current` for å se hvor du er.
-
 ### Å bytte kjerne
 
 Kjernen er hjertet i Linux, den delen som snakker med maskinvaren din. Omarchy starter sin egen `linux-omarchy`-kjerne, men du kan ha andre installert ved siden av, som Archs standardkjerne `linux` eller et eksperimentelt bygg du tester.

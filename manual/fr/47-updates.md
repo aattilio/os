@@ -31,19 +31,6 @@ Vos paquets ne sont pas les seuls à devenir obsolètes. De nombreux ordinateurs
 
 Quand vous devez modifier un réglage dans le BIOS lui-même, maintenez `Alt` dans le menu système (`Super + Escape`) et _Redémarrer_ devient _Redémarrer vers le BIOS_, ce qui redémarre directement dans la configuration du firmware sans avoir à attraper la bonne touche au démarrage. Depuis le terminal, c'est `omarchy system firmware`.
 
-### Quatre canaux
-
-Un canal détermine à quel point vos mises à jour sont récentes. La plupart des gens devraient rester sur stable.
-
-| Canal | Ce que vous obtenez | Pour qui |
-| --- | --- | --- |
-| stable | Les [versions officielles](https://github.com/omacom/omarchy/releases/), plus le [miroir Arch Omarchy stable](https://github.com/omacom-io/omarchy-mirror), qui a un mois de retard sur les derniers paquets Arch afin que les nouvelles incompatibilités soient détectées avant qu'elles ne vous causent des problèmes | Tout le monde. Les nouvelles installations commencent ici (edge sur Apple Silicon, où vous pouvez choisir stable sous _Mise à jour > Canal_). |
-| RC | La version candidate de la prochaine version majeure, pour la validation finale | Toute personne qui veut aider au peaufinage final. Venez traîner sur #omarchy-release-candidates sur Discord. |
-| edge | Les derniers builds de développement d'Omarchy, et les derniers paquets Arch dès qu'ils sont disponibles | Les personnes expérimentées avec Linux qui savent comment récupérer un système qui a des problèmes, et qui veulent aider à repérer les problèmes tôt. |
-| dev | Omarchy lié directement à un checkout git du code source dans `~/omarchy`, combiné aux paquets edge | Les utilisateurs Linux expérimentés qui travaillent directement sur Omarchy, et prêts à tolérer la casse. |
-
-Changez de canal avec _Mise à jour > Canal_ dans le menu Omarchy, ou `omarchy channel set <stable|rc|edge|dev>` dans le terminal, avec `omarchy channel current` pour voir où vous en êtes.
-
 ### Changer de noyau
 
 Le noyau est le cœur de Linux, la partie qui parle à votre matériel. Omarchy démarre avec son propre noyau `linux-omarchy`, mais vous pouvez en garder d'autres installés à côté, comme le noyau Arch standard `linux` ou un build expérimental que vous testez.

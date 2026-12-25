@@ -31,19 +31,6 @@ Os seus pacotes não são a única coisa que fica desatualizada. Muitos portáte
 
 Quando precisar de alterar uma definição na própria BIOS, mantenha premida a tecla `Alt` no menu do sistema (`Super + Escape`) e _Reiniciar_ transforma-se em _Reiniciar para a BIOS_, que reinicia diretamente para a configuração do firmware sem ter de apanhar a tecla certa no arranque. A partir do terminal, é `omarchy system firmware`.
 
-### Quatro canais
-
-Um canal decide quão recentes são as suas atualizações. A maioria das pessoas deve manter-se no stable.
-
-| Canal | O que recebe | Para quem é |
-| --- | --- | --- |
-| stable | As [versões oficiais](https://github.com/omacom/omarchy/releases/), mais o [mirror Arch estável do Omarchy](https://github.com/omacom-io/omarchy-mirror), que vai um mês atrás dos pacotes Arch mais recentes, para que as novas incompatibilidades sejam detetadas antes de lhe causarem problemas | Toda a gente. As novas instalações começam aqui (edge no Apple Silicon, onde pode escolher stable em _Atualizar > Canal_). |
-| RC | A release candidate da próxima versão principal, para validação final | Qualquer pessoa que queira ajudar no polimento final. Venha conviver no #omarchy-release-candidates no Discord. |
-| edge | As compilações de desenvolvimento mais recentes do Omarchy e os pacotes Arch mais recentes assim que ficam disponíveis | Pessoas com experiência em Linux que sabem como recuperar um sistema com problemas e querem ajudar a detetar problemas cedo. |
-| dev | O Omarchy ligado diretamente a um checkout git do código fonte em `~/omarchy`, combinado com os pacotes edge | Utilizadores de Linux experientes a trabalhar diretamente no Omarchy e dispostos a tolerar falhas. |
-
-Mude de canal com _Atualizar > Canal_ no menu do Omarchy, ou `omarchy channel set <stable|rc|edge|dev>` no terminal, com `omarchy channel current` para ver onde está.
-
 ### Mudar de kernel
 
 O kernel é o núcleo do Linux, a parte que fala com o seu hardware. O Omarchy arranca com o seu próprio kernel `linux-omarchy`, mas pode manter outros instalados ao lado dele, como o kernel `linux` padrão do Arch ou uma compilação experimental que esteja a testar.

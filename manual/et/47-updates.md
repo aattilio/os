@@ -31,19 +31,6 @@ Sinu paketid pole ainus asi, mis aegub. Paljud sülearvutid ja välisseadmed saa
 
 Kui pead BIOS-is endas mõnd seadet muutma, hoia süsteemimenüüs (`Super + Escape`) all klahvi `Alt` ja _Reboot_ muutub valikuks _Reboot to BIOS_, mis taaskäivitab masina otse püsivara seadistusse, ilma et peaksid alglaadimisel õiget klahvi püüdma. Terminalist on see `omarchy system firmware`.
 
-### Neli kanalit
-
-Kanal määrab, kui värsked sinu värskendused on. Enamik inimesi peaks jääma stable kanalile.
-
-| Kanal | Mida saad | Kellele see on mõeldud |
-| --- | --- | --- |
-| stable | [Ametlikud väljalasked](https://github.com/omacom/omarchy/releases/) ja [stabiilne Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror), mis jääb uusimatest Archi pakettidest ühe kuu maha, et uued ühildumatused tabataks enne, kui need sulle probleeme põhjustavad | Kõigile. Uued paigaldused alustavad siit (Apple Siliconil edge, kus saad stable valida menüüst _Update > Channel_). |
-| RC | Järgmise suure väljalaske väljalaskekandidaat lõplikuks valideerimiseks | Kõigile, kes tahavad lõplikul viimistlemisel aidata. Tule veeda aega Discordis kanalis #omarchy-release-candidates. |
-| edge | Uusimad Omarchy arendusehitised ja uusimad Archi paketid kohe, kui need saadaval on | Inimestele, kellel on Linuxiga kogemusi, kes teavad, kuidas probleemidega süsteemi taastada, ja kes tahavad aidata probleeme varakult märgata. |
-| dev | Omarchy otse ühendatud lähtekoodi git checkout'iga kaustas `~/omarchy`, kombineerituna edge pakettidega | Kogenud Linuxi kasutajatele, kes töötavad otse Omarchyga ja on valmis taluma katkiminemist. |
-
-Kanalite vahel saad vahetada Omarchy menüüst _Update > Channel_ või terminalis käsuga `omarchy channel set <stable|rc|edge|dev>`, käsuga `omarchy channel current` näed, kus sa parasjagu oled.
-
 ### Kernelite vahetamine
 
 Kernel on Linuxi tuum, osa, mis suhtleb sinu riistvaraga. Omarchy käivitub oma `linux-omarchy` kerneliga, kuid sa saad hoida teisi selle kõrvale paigaldatuna, näiteks Archi tavalise `linux` kerneli või katsetatava eksperimentaalse ehitise.

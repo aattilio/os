@@ -81,12 +81,6 @@
       "text": "omarchy-version-branch"
     },
     {
-      "type": "command",
-      "key": "│ ├󰔫",
-      "keyColor": "blue",
-      "text": "channel=$(omarchy-version-channel); echo \"$channel\""
-    },
-    {
       "type": "title",
       "key": "│ ├󰟀",
       "keyColor": "blue",

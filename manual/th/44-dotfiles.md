@@ -29,9 +29,15 @@
 
 | What | How | What it does |
 | --- | --- | --- |
+<<<<<<< HEAD
 | การกำหนดค่าเดียว | _Update > Config_ ในเมนู Omarchy | รีเซ็ตการกำหนดค่าที่คุณเลือกให้กลับเป็นค่าเริ่มต้นของ Omarchy |
 | การกำหนดค่าทั้งหมด | `omarchy reinstall configs` | รีเซ็ตการกำหนดค่าทุกอย่างให้กลับเป็นค่าเริ่มต้น |
 | การกำหนดค่าและแพ็กเกจ | `omarchy reinstall` | ติดตั้งแพ็กเกจเริ่มต้นของ Omarchy ทั้งหมดอีกครั้ง วางคุณไว้บนช่อง stable (edge บน Apple Silicon) ดาวน์เกรดแพ็กเกจใดๆ ที่ใหม่เกินไป และรีเซ็ตไฟล์การกำหนดค่าทั้งหมด |
+=======
+| ไฟล์กำหนดค่าเดียว | _อัปเดต > กำหนดค่า_ ในเมนู Omarchy | รีเซ็ตไฟล์กำหนดค่าที่คุณเลือกเป็นค่าเริ่มต้นของ Omarchy |
+| ไฟล์กำหนดค่าทั้งหมด | `omarchy reinstall configs` | รีเซ็ตไฟล์กำหนดค่าทุกไฟล์เป็นค่าเริ่มต้น |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 ทั้งสามวิธีจะเขียนทับการเปลี่ยนแปลงของคุณเองในการกำหนดค่าที่พวกมันรีเซ็ต ดังนั้นให้คัดลอกอะไรก็ตามที่คุณต้องการเก็บไว้ก่อน
 
@@ -84,7 +90,11 @@ Omarchy จะยิง hooks ในไม่กี่ช่วงเวลา �
 | ----- | ------------ |
 | `post-boot` | ทันทีหลังจากเดสก์ท็อปเริ่มต้นแล้ว |
 | `post-update` | ใกล้สิ้นสุดของ `omarchy update` หลังจากแพ็กเกจ การย้ายข้อมูล และการรีสตาร์ทบริการ ก่อนที่เครื่องมือ mise จะถูกอัปเดต |
+<<<<<<< HEAD
 | `pre-refresh-pacman` | หลังจาก `omarchy refresh pacman` ซิงค์การกำหนดค่าแพ็กเกจอีกครั้ง ก่อนที่มันจะอัปเดตแพ็กเกจ; การสลับช่องจะรันมันในช่วงขั้นตอนการรีเฟรชเดียวกันนั้น |
+=======
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | หลังจากเปลี่ยนธีม (ชื่อธีมอยู่ใน `$1`) |
 | `font-set` | หลังจากเปลี่ยนฟอนต์ (ชื่อฟอนต์อยู่ใน `$1`) |
 | `battery-low` | เมื่อแบตเตอรี่เหลือน้อย (เปอร์เซ็นต์อยู่ใน `$1`) |
@@ -98,4 +108,8 @@ Omarchy จะยิง hooks ในไม่กี่ช่วงเวลา �
 
 ### การแฮ็ก Omarchy เอง
 
+<<<<<<< HEAD
 ฟังนะ นี่คือคอมพิวเตอร์ของคุณ คุณสามารถทำอะไรก็ได้ตามที่ต้องการกับมัน แต่หากคุณยืนกรานที่จะเปลี่ยนไฟล์ภายในของ Omarchy อย่าแก้ไข `/usr/share/omarchy` ให้สลับไปยังช่อง dev ผ่าน _Update > Channel > Dev_ แทน นั่นจะเชื่อมโยง Omarchy ไปยัง git checkout ของซอร์สโค้ดใน `~/omarchy` ซึ่งคุณมีอิสระที่จะเปลี่ยนแปลงได้ตามใจชอบ ไม่มีใครที่นี่จะมาบอกว่าคุณต้องทำอะไร!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

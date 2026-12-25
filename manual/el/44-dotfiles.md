@@ -29,9 +29,15 @@
 
 | Τι | Πώς | Τι κάνει |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Μία ρύθμιση | _Update > Config_ στο μενού Omarchy | Επαναφέρει τη ρύθμιση που επιλέγετε στην προεπιλογή του Omarchy |
 | Όλες οι ρυθμίσεις | `omarchy reinstall configs` | Επαναφέρει κάθε ρύθμιση στην προεπιλογή |
 | Ρυθμίσεις και πακέτα | `omarchy reinstall` | Επανεγκαθιστά όλα τα προεπιλεγμένα πακέτα Omarchy, σας μεταφέρει στο σταθερό κανάλι (edge σε Apple Silicon), υποβαθμίζει τυχόν πακέτα που είναι πολύ νέα και επαναφέρει όλα τα αρχεία ρυθμίσεων |
+=======
+| Μία διαμόρφωση | _Ενημέρωση > Διαμόρφωση_ στο μενού Omarchy | Επαναφέρει τη διαμόρφωση που επιλέγετε στην προεπιλογή του Omarchy |
+| Όλες οι διαμορφώσεις | `omarchy reinstall configs` | Επαναφέρει κάθε διαμόρφωση στην προεπιλογή |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Και τα τρία αντικαθιστούν τις δικές σας αλλαγές στις ρυθμίσεις που επαναφέρουν, οπότε αντιγράψτε πρώτα οτιδήποτε θέλετε να κρατήσετε.
 
@@ -84,7 +90,11 @@ o.launch_on_start("my-service")
 | ----- | ------------ |
 | `post-boot` | Αμέσως αφού ξεκινήσει η επιφάνεια εργασίας |
 | `post-update` | Κοντά στο τέλος του `omarchy update`, μετά τα πακέτα, τις μεταναστεύσεις και τις επανεκκινήσεις υπηρεσιών, πριν ενημερωθούν τα εργαλεία mise |
+<<<<<<< HEAD
 | `pre-refresh-pacman` | Αφού το `omarchy refresh pacman` συγχρονίσει ξανά τη ρύθμιση πακέτων, πριν ενημερώσει τα πακέτα· μια αλλαγή καναλιού το εκτελεί κατά το ίδιο βήμα ανανέωσης |
+=======
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Μετά από αλλαγή θέματος (όνομα θέματος στο `$1`) |
 | `font-set` | Μετά από αλλαγή γραμματοσειράς (όνομα γραμματοσειράς στο `$1`) |
 | `battery-low` | Όταν η μπαταρία πέφτει χαμηλά (ποσοστό στο `$1`) |
@@ -98,4 +108,8 @@ o.launch_on_start("my-service")
 
 ### Παρέμβαση στο ίδιο το Omarchy
 
+<<<<<<< HEAD
 Κοιτάξτε, αυτός είναι ο υπολογιστής σας. Μπορείτε να κάνετε ό,τι θέλετε με αυτόν. Αν όμως επιμένετε να αλλάζετε τα εσωτερικά αρχεία του Omarchy, μην επεξεργάζεστε το `/usr/share/omarchy`. Μεταβείτε στο κανάλι dev μέσω του _Update > Channel > Dev_ αντί γι’ αυτό. Αυτό συνδέει το Omarchy με ένα git checkout του πηγαίου κώδικα στο `~/omarchy`, το οποίο είστε ελεύθεροι να αλλάζετε όσο θέλετε. Κανείς εδώ δεν θα σας πει τι να κάνετε!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

@@ -23,7 +23,7 @@ Tas darbojas šajos Mac datoros:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 un jaunāki Mac datori vēl netiek atbalstīti. M4 atbalsts tiek testēts edge kanālā un būs nākamais. Instalētājs pārbauda jūsu Mac, pirms tas kaut ko maina.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Jebkurā Apple Silicon Mac datorā, tostarp M4 un jaunākos, varat palaist Omarchy virtuālajā mašīnā ar [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Izslēdziet datoru, pēc tam turiet nospiestu barošanas pogu, līdz parādās s
 ### Noderīgi zināt
 
 - M1 un M2 MacBook datoros pamodiniet datoru no miega režīma, atverot vāku vai nospiežot barošanas pogu.
-- Jaunas instalācijas sākas edge [kanālā](47-updates.md#four-channels). Ir arī stabilais kanāls, tāpat kā katrā citā Omarchy datorā: pārslēdziet to sadaļā _Update > Channel_ Omarchy izvēlnē.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Hibernācija un Secure Boot nav pieejami Apple Silicon Mac datoros.
 - Jautājumi vai problēmas: jautājiet [Discord](https://discord.gg/tXFUdasqhY).
 
-[Instalētāja README](https://github.com/omacom/omarchy-mac-installer#readme) apraksta izlaidumu kanālus, instalētāja atjaunināšanu un Omarchy noņemšanu.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac datori
 

@@ -427,7 +427,6 @@
 
   // Update
   "update.omarchy": {"icon":"","iconFont":"omarchy","label":"Omarchy","important":true,"action":"omarchy-launch-presentation-terminal omarchy-update"},
-  "update.channel": {"icon":"󰔫","label":"Channel","when":"false"},
   "update.kernel": {"icon":"","label":"Kernel","when":"(( $(omarchy-kernel list | wc -l) > 1 ))","provider":"kernels"},
   "update.config": {"icon":"","label":"Config","title":"Reset to default"},
   "update.themes": {"icon":"󰸌","label":"Extra Themes","when":"omarchy-theme-extras","action":"omarchy-launch-presentation-terminal omarchy-theme-update"},
@@ -438,8 +437,6 @@
   "update.firmware": {"icon":"","label":"Firmware","action":"omarchy-launch-presentation-terminal omarchy-update-firmware"},
   "update.password": {"icon":"","label":"Password","action":"omarchy-launch-presentation-terminal omarchy-security-password"},
   "update.time": {"icon":"","label":"Time","action":"omarchy-launch-presentation-terminal omarchy-update-time"},
-  "update.channel.stable": {"icon":"󰄬","label":"Stable","when":"false","checked":"[[ \"$(omarchy-channel-current)\" == \"stable\" ]]","action":"omarchy-launch-presentation-terminal 'omarchy-channel-set stable'"},
-  "update.channel.dev": {"icon":"","label":"Dev","when":"false","checked":"[[ \"$(omarchy-channel-current)\" == \"dev\" ]]","action":"omarchy-launch-presentation-terminal 'omarchy-channel-set dev'"},
   "update.process.browser": {"icon":"󰖟","label":"Browser","action":"omarchy-restart-browser"},
   "update.process.hyprsunset": {"icon":"","label":"Hyprsunset","action":"omarchy-restart-hyprsunset"},
   "update.process.shell": {"icon":"󰍜","label":"Shell","action":"omarchy-restart-shell"},

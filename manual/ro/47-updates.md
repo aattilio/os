@@ -31,19 +31,6 @@ Nu doar pachetele tale rămân în urmă. Multe laptopuri și periferice furnize
 
 Când trebuie să schimbi o setare chiar în BIOS, ține apăsat `Alt` în meniul de sistem (`Super + Escape`), iar _Reboot_ se transformă în _Reboot to BIOS_, care repornește direct în configurarea firmware-ului, fără să trebuiască să prinzi tasta potrivită la pornire. Din terminal, este `omarchy system firmware`.
 
-### Patru canale
-
-Un canal decide cât de proaspete sunt actualizările tale. Majoritatea oamenilor ar trebui să rămână pe stable.
-
-| Canal | Ce primești | Pentru cine este |
-| --- | --- | --- |
-| stable | [Versiunile oficiale](https://github.com/omacom/omarchy/releases/), plus [oglinda Arch Omarchy stabilă](https://github.com/omacom-io/omarchy-mirror), care rămâne cu o lună în urma celor mai recente pachete Arch, astfel încât noile incompatibilități să fie prinse înainte să-ți creeze probleme | Toată lumea. Instalările noi încep aici (edge pe Apple Silicon, unde poți alege stable din _Actualizare > Canal_). |
-| RC | Versiunea candidată pentru următoarea versiune majoră, pentru validarea finală | Oricine vrea să ajute la finisajele finale. Vino pe #omarchy-release-candidates pe Discord. |
-| edge | Cele mai recente build-uri de dezvoltare Omarchy și cele mai recente pachete Arch, de îndată ce devin disponibile | Persoane cu experiență în Linux, care știu cum să recupereze un sistem care are probleme și vor să ajute la depistarea timpurie a problemelor. |
-| dev | Omarchy legat direct de un checkout git al codului sursă din `~/omarchy`, combinat cu pachetele edge | Utilizatori Linux cu experiență care lucrează direct la Omarchy și sunt dispuși să tolereze stricăciuni. |
-
-Comută între canale folosind _Actualizare > Canal_ din meniul Omarchy sau `omarchy channel set <stable|rc|edge|dev>` în terminal, cu `omarchy channel current` ca să vezi unde ești.
-
 ### Schimbarea nucleelor
 
 Nucleul este inima Linuxului, partea care vorbește cu hardware-ul tău. Omarchy pornește cu propriul nucleu `linux-omarchy`, dar poți păstra altele instalate alături de el, cum ar fi nucleul standard Arch `linux` sau un build experimental pe care îl testezi.

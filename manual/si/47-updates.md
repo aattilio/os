@@ -31,19 +31,6 @@ Omarchy ම [Omarchy Package Repository](https://github.com/omacom-io/omarchy-pk
 
 ඔබට BIOS එකෙහිම සැකසුමක් වෙනස් කිරීමට අවශ්‍ය වූ විට, system menu එකෙහි (`Super + Escape`) `Alt` ඔබාගෙන සිටින්න, එවිට _Reboot_ යන්න _Reboot to BIOS_ බවට හැරේ. එය boot වන විට නිවැරදි key එක අල්ලා ගැනීමට සිදු නොවී, කෙලින්ම firmware setup එක වෙත restart වේ. Terminal එකෙන් එය `omarchy system firmware` වේ.
 
-### නාලිකා හතර
-
-ඔබේ යාවත්කාලීන කිරීම් කොතරම් නැවුම්ද යන්න තීරණය කරන්නේ නාලිකාවකි. බොහෝ දෙනා stable මතම රැඳී සිටිය යුතුය.
-
-| Channel | ඔබට ලැබෙන්නේ කුමක්ද | එය කා සඳහාද |
-| --- | --- | --- |
-| stable | [නිල නිකුතු](https://github.com/omacom/omarchy/releases/), තවද නව අනුකූලතා ගැටලු ඔබට ගැටලු ඇති කිරීමට පෙර හසු කර ගැනීම සඳහා නවතම Arch packages ට වඩා මාසයක් පිටුපසින් ධාවනය වන [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror) එක | සෑම දෙනාම. නව ස්ථාපනයන් මෙතැනින් ආරම්භ වේ (Apple Silicon මත edge, එහිදී ඔබට _Update > Channel_ යටතේ stable තෝරා ගත හැක). |
-| RC | අවසාන වලංගුකරණය සඳහා වන මීළඟ ප්‍රධාන නිකුතුවේ release candidate එක | අවසාන ඔප දැමීමට උදව් කිරීමට කැමති ඕනෑම අයෙක්. Discord හි #omarchy-release-candidates වෙත පැමිණ අප සමඟ එක් වන්න. |
-| edge | නවතම Omarchy development builds, සහ නවතම Arch packages ලබා ගත හැකි වූ වහාම | Linux පිළිබඳ අත්දැකීම් ඇති, ගැටලු ඇති පද්ධතියක් යථා තත්වයට පත් කරන ආකාරය දන්නා, සහ ගැටලු කලින් හඳුනා ගැනීමට උදව් කිරීමට කැමති අය. |
-| dev | edge packages සමඟ සංයුක්ත කර, `~/omarchy` හි ඇති source code හි git checkout එකකට කෙලින්ම සම්බන්ධ කළ Omarchy | Omarchy මත කෙලින්ම වැඩ කරන සහ බිඳවැටීම් ඉවසා සිටීමට කැමති පළපුරුදු Linux භාවිතා කරන්නන්. |
-
-Omarchy මෙනුවෙන් _Update > Channel_ භාවිත කර, නැතහොත් terminal එකෙහි `omarchy channel set <stable|rc|edge|dev>` භාවිත කර නාලිකා අතර මාරු වන්න, ඔබ සිටින්නේ කොතැනදැයි බැලීමට `omarchy channel current` භාවිත කරන්න.
-
 ### Kernels මාරු කිරීම
 
 Kernel එක යනු Linux හි හරයයි, ඔබේ hardware සමඟ කතා කරන කොටසයි. Omarchy එහිම `linux-omarchy` kernel එක boot කරයි, එහෙත් ඔබට සම්මත Arch `linux` kernel එක හෝ ඔබ පරීක්ෂා කරන පර්යේෂණාත්මක build එකක් වැනි අනෙකුත් ඒවා ඊට අසලින්ම ස්ථාපනය කර තබා ගත හැක.

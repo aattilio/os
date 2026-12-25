@@ -31,19 +31,6 @@ Je pakketten zijn niet het enige dat veroudert. Veel laptops en randapparaten le
 
 Als je een instelling in de BIOS zelf moet wijzigen, houd dan `Alt` ingedrukt in het systeemmenu (`Super + Escape`) en _Reboot_ verandert in _Reboot to BIOS_, waarmee je rechtstreeks herstart naar de firmware-instellingen zonder dat je bij het opstarten de juiste toets hoeft te raken. Vanuit de terminal is dat `omarchy system firmware`.
 
-### Vier kanalen
-
-Een kanaal bepaalt hoe vers je updates zijn. De meeste mensen kunnen het beste op stable blijven.
-
-| Kanaal | Wat je krijgt | Voor wie het is |
-| --- | --- | --- |
-| stable | De [officiële releases](https://github.com/omacom/omarchy/releases/), plus de [stabiele Omarchy Arch-mirror](https://github.com/omacom-io/omarchy-mirror), die één maand achterloopt op de nieuwste Arch-pakketten zodat nieuwe incompatibiliteiten worden opgemerkt voordat ze je problemen bezorgen | Iedereen. Nieuwe installaties beginnen hier (edge op Apple Silicon, waar je stable kunt kiezen onder _Update > Channel_). |
-| RC | De release candidate van de volgende grote release, voor de laatste validatie | Iedereen die wil helpen met de laatste afwerking. Kom gezellig langs in #omarchy-release-candidates op Discord. |
-| edge | De nieuwste ontwikkelbuilds van Omarchy, en de nieuwste Arch-pakketten zodra ze beschikbaar zijn | Mensen met ervaring met Linux die weten hoe ze een systeem met problemen herstellen, en die problemen vroeg willen helpen opsporen. |
-| dev | Omarchy direct gekoppeld aan een git-checkout van de broncode in `~/omarchy`, gecombineerd met de edge-pakketten | Ervaren Linux-gebruikers die rechtstreeks aan Omarchy werken en bereid zijn om te gaan met dingen die stukgaan. |
-
-Wissel tussen kanalen via _Update > Channel_ in het Omarchy-menu, of `omarchy channel set <stable|rc|edge|dev>` in de terminal, met `omarchy channel current` om te zien waar je zit.
-
 ### Wisselen van kernel
 
 De kernel is de kern van Linux, het deel dat met je hardware praat. Omarchy start met zijn eigen `linux-omarchy`-kernel, maar je kunt er andere naast geïnstalleerd houden, zoals de standaard Arch-kernel `linux` of een experimentele build die je aan het testen bent.

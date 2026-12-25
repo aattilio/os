@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "Csatorna"
-  },
   "update.config": {
     "label": "Konfiguráció",
     "title": "Visszaállítás alapra"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "Idő"
-  },
-  "update.channel.stable": {
-    "label": "Stabil"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "Játékeszközök",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "Dokkoló"
   },
   "update.process.browser": {
     "label": "Böngésző"

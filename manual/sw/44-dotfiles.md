@@ -31,7 +31,11 @@ Ukichafua usanidi wako, kuna viwango vitatu vya kutendua, kutoka kidogo hadi vik
 | --- | --- | --- |
 | Usanidi mmoja | _Update > Config_ katika menyu ya Omarchy | Hurejesha usanidi unaouchagua katika chaguo-msingi cha Omarchy |
 | Usanidi wote | `omarchy reinstall configs` | Hurejesha kila usanidi katika chaguo-msingi |
+<<<<<<< HEAD
 | Usanidi na vifurushi | `omarchy reinstall` | Husakinisha upya vifurushi vyote vya chaguo-msingi vya Omarchy, hukuweka kwenye chaneli thabiti (edge kwenye Apple Silicon), hushusha toleo la kifurushi chochote kilicho kipya kupita kiasi, na hurejesha faili zote za usanidi |
+=======
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Zote tatu huandika upya mabadiliko yako mwenyewe kwenye usanidi wanaourejesha, kwa hivyo nakili chochote unachotaka kuhifadhi kwanza.
 
@@ -83,8 +87,13 @@ Omarchy huwasha hooks katika nyakati chache, na unaweza kutundika scripts zako m
 | Tukio | Wakati linapoendeshwa |
 | ----- | ------------ |
 | `post-boot` | Mara tu baada ya desktop kuanza |
+<<<<<<< HEAD
 | `post-update` | Karibu na mwisho wa `omarchy update`, baada ya vifurushi, uhamishaji, na uanzishaji upya wa huduma, kabla ya zana za mise kusasishwa |
 | `pre-refresh-pacman` | Baada ya `omarchy refresh pacman` kusawazisha upya usanidi wa kifurushi, kabla ya kusasisha vifurushi; ubadilishaji wa chaneli huiendesha wakati wa hatua hiyo hiyo ya kuonyesha upya |
+=======
+| `post-update` | Karibu na mwisho wa `omarchy update`, baada ya vifurushi, uhamishaji, na kuwasha upya huduma, kabla ya zana za mise kusasishwa |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Baada ya mabadiliko ya mandhari (jina la mandhari katika `$1`) |
 | `font-set` | Baada ya mabadiliko ya fonti (jina la fonti katika `$1`) |
 | `battery-low` | Betri inapopungua (asilimia katika `$1`) |
@@ -98,4 +107,8 @@ Vidokezo viwili kwa ajili ya hooks za vifurushi:
 
 ### Kuhariri Omarchy yenyewe
 
+<<<<<<< HEAD
 Sikiliza, hii ni kompyuta yako. Unaweza kufanya chochote unachotaka nayo. Lakini ukisisitiza kubadilisha faili za ndani za Omarchy, usihariri `/usr/share/omarchy`. Badilisha uende kwenye chaneli ya dev kupitia _Update > Channel > Dev_ badala yake. Hiyo huunganisha Omarchy na git checkout ya msimbo wa chanzo katika `~/omarchy`, ambayo uko huru kuibadilisha kadri moyo wako unavyotaka. Hakuna mtu hapa wa kukuambia la kufanya!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

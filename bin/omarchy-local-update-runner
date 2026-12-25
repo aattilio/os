@@ -1,0 +1,446 @@
+#!/bin/bash -p
+# omarchy:summary=Apply a CI-tested downstream local revision with a full system update
+# omarchy:args=<full-commit-sha> [actions-workspace]
+# omarchy:hidden=true
+
+# The runner is a security-sensitive entrypoint. Direct execution uses bash -p;
+# an ordinary Bash launch without it is refused before any environment is read.
+if [[ $- != *p* ]]; then
+  echo "Refusing an unsafe Bash startup." >&2
+  exit 126
+fi
+
+set -euo pipefail
+
+for name in BASH_ENV ENV CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE \
+  GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES LD_PRELOAD LD_LIBRARY_PATH; do
+  unset "$name"
+done
+while IFS= read -r name; do
+  if [[ $name == BASH_FUNC_* ]]; then
+    unset "$name"
+  fi
+done < <(compgen -v)
+
+locked=0
+if [[ ${1:-} == "--locked" ]]; then
+  locked=1
+  shift
+fi
+
+if (( $# < 1 || $# > 2 )) || [[ ! $1 =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Usage: omarchy-local-update-runner <full-commit-sha> [actions-workspace]" >&2
+  exit 2
+fi
+
+sha=$1
+workspace=${2:-${GITHUB_WORKSPACE:-}}
+if [[ -z $workspace || ! -d $workspace ]]; then
+  echo "Error: a GitHub Actions workspace is required." >&2
+  exit 2
+fi
+source_path=${OMARCHY_SOURCE_PATH:-$workspace}
+if [[ ! -d $source_path ]]; then
+  echo "Error: the persistent local source checkout is required: $source_path" >&2
+  exit 2
+fi
+if [[ -z ${HOME:-} ]]; then
+  echo "Error: HOME is required for the update completion record." >&2
+  exit 2
+fi
+if [[ ! -x /usr/bin/pkexec ]]; then
+  echo "Error: /usr/bin/pkexec is required for the full system update." >&2
+  exit 2
+fi
+
+actions=false
+test_mode=0
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+  actions=true
+elif [[ ${OMARCHY_LOCAL_UPDATE_RUNNER_TEST:-0} == 1 ]] && (( EUID != 0 )); then
+  # The fixture mode is deliberately unprivileged. It can exercise orchestration
+  # with workspace stubs, but it can never select the real elevation adapter.
+  test_mode=1
+else
+  echo "Error: the production update runner requires GitHub Actions; local fixture mode must be explicit and unprivileged." >&2
+  exit 2
+fi
+# No caller or workspace Git environment is trusted before preflight or cleanup.
+while IFS= read -r name; do unset "$name"; done < <(compgen -v GIT_)
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_SSH_COMMAND=/usr/bin/ssh
+if [[ $actions == true ]]; then
+  export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+fi
+if [[ $actions == true ]]; then
+  # The persistent target and packaged runtime are fixed in Actions. A caller
+  # cannot redirect a privileged update to an arbitrary checkout or runtime.
+  if [[ $source_path != /omarchy || ${OMARCHY_PATH:-/usr/share/omarchy} != /usr/share/omarchy ]]; then
+    echo "Error: Actions updates require /omarchy and /usr/share/omarchy." >&2
+    exit 1
+  fi
+  for directory in /omarchy /usr/share/omarchy /usr/share/omarchy/bin; do
+    if [[ ! -d $directory || -L $directory ]] || [[ $(readlink -f -- "$directory") != "$directory" ]]; then
+      echo "Error: the Actions source and runtime must be real directories, not symlinks: $directory" >&2
+      exit 1
+    fi
+  done
+  if [[ $(stat -c %u -- /omarchy) != "$EUID" ||
+    $(stat -c %u -- /usr/share/omarchy) != 0 || $(stat -c %u -- /usr/share/omarchy/bin) != 0 ]]; then
+    echo "Error: the Actions source or packaged runtime has unsafe ownership." >&2
+    exit 1
+  fi
+fi
+export OMARCHY_SOURCE_PATH=$source_path
+export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+
+# Select packaged commands in Actions. Local test runs retain the workspace
+# fixtures; no Actions code from the verification checkout is put on PATH.
+if [[ $actions == true ]]; then
+  verify_command=/usr/bin/omarchy-local-update-verify
+  update_command=/usr/bin/omarchy-update
+  migrate_command=/usr/bin/omarchy-migrate
+  complete_command=/usr/bin/omarchy-local-update-complete
+  lock_command=/usr/bin/omarchy-update-lock
+  runner_command=/usr/bin/omarchy-local-update-runner
+  for file in "$verify_command" "$update_command" "$migrate_command" \
+    "$complete_command" "$lock_command" "$runner_command"; do
+    if [[ ! -f $file || -L $file || ! -x $file ]] ||
+      [[ $(stat -c %u -- "$file" 2>/dev/null) != 0 ]]; then
+      echo "Error: the packaged update command is not root-owned and executable: $file" >&2
+      exit 1
+    fi
+  done
+  trusted_path="/usr/bin:/bin:/usr/sbin:/sbin:$OMARCHY_PATH/bin"
+else
+  for command in omarchy-local-update-verify omarchy-update omarchy-migrate \
+    omarchy-local-update-complete omarchy-update-lock; do
+    if [[ ! -x $workspace/bin/$command ]]; then
+      echo "Error: the workspace does not provide $workspace/bin/$command." >&2
+      exit 2
+    fi
+  done
+  verify_command="$workspace/bin/omarchy-local-update-verify"
+  update_command="$workspace/bin/omarchy-update"
+  migrate_command="$workspace/bin/omarchy-migrate"
+  complete_command="$workspace/bin/omarchy-local-update-complete"
+  lock_command="$workspace/bin/omarchy-update-lock"
+  runner_command=$(readlink -f -- "$0")
+  trusted_path=${PATH:-/usr/local/bin:/usr/bin:/bin}
+fi
+command_path=$trusted_path
+if [[ $actions != true ]]; then
+  command_path="$workspace/bin:$trusted_path"
+fi
+
+git_bin=/usr/bin/git
+runner_git() {
+  local checkout=$1
+  shift
+  "$git_bin" -C "$checkout" \
+    -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.sshCommand=/usr/bin/ssh \
+    -c core.worktree="$checkout" -c core.bare=false "$@"
+}
+
+runner_config_safe() {
+  local checkout=$1 allow_partial=$2 config remote_url
+  config=$("$git_bin" -C "$checkout" config --local --list) || return 1
+  if grep -E '^(core\.(hooksPath|fsmonitor|sshCommand|worktree|alternateObjectDirectories)=|core\.bare=true|url\..*\.insteadOf=|include\.|includeIf\.)' <<<"$config"; then
+    return 1
+  fi
+  if grep -E '^extensions\.' <<<"$config" | grep -v '^extensions.partialclone='; then
+    return 1
+  fi
+  if (( ! allow_partial )); then
+    if grep -E '^(core\.repositoryformatversion=1|extensions\.|remote\..*\.(promisor|partialclonefilter)=)' <<<"$config"; then
+      return 1
+    fi
+  fi
+  if [[ $actions == true ]]; then
+    remote_url=$("$git_bin" -C "$checkout" config --local --get remote.origin.url) || return 1
+    [[ $remote_url == https://github.com/aattilio/os.git ||
+      $remote_url == https://github.com/aattilio/os ||
+      $remote_url == ssh://git@github.com/aattilio/os.git ||
+      $remote_url == git@github.com:aattilio/os.git ]] || return 1
+  fi
+}
+
+runner_prepare_repo() {
+  local checkout=$1 config
+  [[ -d $checkout/.git && ! -L $checkout/.git ]] || return 1
+  [[ ! -e $checkout/.git/objects/info/alternates && ! -e $checkout/.git/objects/info/http-alternates &&
+    ! -e $checkout/.git/info/grafts ]] || return 1
+  runner_config_safe "$checkout" 1 || return 1
+  config=$("$git_bin" -C "$checkout" config --local --list) || return 1
+  if grep -q -E '^(core\.repositoryformatversion=1|extensions\.|remote\..*\.(promisor|partialclonefilter)=)' <<<"$config" ||
+    [[ -e $checkout/.git/shallow ]]; then
+    if [[ -e $checkout/.git/shallow ]]; then
+      runner_git "$checkout" fetch --unshallow --refetch --no-tags --no-filter origin \
+        '+refs/heads/local:refs/remotes/origin/local' || return 1
+    else
+      runner_git "$checkout" fetch --refetch --no-tags --no-filter origin \
+        '+refs/heads/local:refs/remotes/origin/local' || return 1
+    fi
+    "$git_bin" -C "$checkout" config --local --unset-all remote.origin.promisor 2>/dev/null || true
+    "$git_bin" -C "$checkout" config --local --unset-all remote.origin.partialclonefilter 2>/dev/null || true
+    "$git_bin" -C "$checkout" config --local --unset-all extensions.partialclone 2>/dev/null || true
+    if [[ $("$git_bin" -C "$checkout" config --local --get core.repositoryformatversion 2>/dev/null || true) == 1 ]]; then
+      "$git_bin" -C "$checkout" config --local core.repositoryformatversion 0 || return 1
+    fi
+  fi
+  runner_config_safe "$checkout" 0
+}
+
+runner_check_repo() {
+  local checkout=$1
+  runner_prepare_repo "$checkout" || return 1
+  [[ ! -e $checkout/.git/objects/info/alternates && ! -e $checkout/.git/objects/info/http-alternates &&
+    ! -e $checkout/.git/shallow && ! -e $checkout/.git/info/grafts ]] || return 1
+  [[ -z $("$git_bin" -C "$checkout" for-each-ref --format='%(refname)' refs/replace/) ]] || return 1
+  "$git_bin" -C "$checkout" fsck --full --no-reflogs >/dev/null
+}
+
+# Verify the Actions checkout with absolute Git before executing any update
+# code. Ignored files are rejected too: a preserved bin/git or installer must
+# never be able to spoof the provenance or package checks.
+if ! runner_check_repo "$workspace"; then
+  echo "Error: the Actions checkout has unsafe Git configuration or object state." >&2
+  exit 1
+fi
+if ! actions_head=$(runner_git "$workspace" rev-parse --verify HEAD) ||
+  [[ $actions_head != "$sha" ]]; then
+  echo "Error: the Actions workspace is not at the requested revision $sha." >&2
+  exit 1
+fi
+if ! actions_status=$(runner_git "$workspace" status --porcelain --untracked-files=all --ignored --ignore-submodules=none); then
+  echo "Error: cannot inspect the Actions workspace." >&2
+  exit 1
+fi
+if [[ -n $actions_status ]]; then
+  echo "Error: the Actions workspace is not clean, including ignored files." >&2
+  exit 1
+fi
+if [[ -n $(runner_git "$workspace" submodule status) ]]; then
+  echo "Error: the Actions workspace contains submodules." >&2
+  exit 1
+fi
+
+# The persistent target must be a clean local branch that can fast-forward to
+# the exact tested revision. This check is independent of the Actions checkout.
+if ! runner_check_repo "$source_path"; then
+  echo "Error: the persistent source has unsafe Git configuration or object state." >&2
+  exit 1
+fi
+if ! target_head=$(runner_git "$source_path" rev-parse --verify HEAD) ||
+  ! target_branch=$(runner_git "$source_path" branch --show-current) ||
+  ! target_status=$(runner_git "$source_path" status --porcelain --untracked-files=all --ignored --ignore-submodules=none); then
+  echo "Error: cannot inspect the persistent local source checkout." >&2
+  exit 1
+fi
+if [[ $target_branch != local || -n $target_status ]]; then
+  echo "Error: the persistent source is not a clean local branch." >&2
+  exit 1
+fi
+if ! runner_git "$source_path" merge-base --is-ancestor "$target_head" "$sha"; then
+  echo "Error: the persistent source cannot fast-forward to $sha." >&2
+  exit 1
+fi
+if [[ -n $(runner_git "$source_path" submodule status) ]]; then
+  echo "Error: the persistent source contains submodules." >&2
+  exit 1
+fi
+
+adapter=${OMARCHY_UPDATE_PKEXEC_SUDO:-/usr/bin/omarchy-update-pkexec-sudo}
+if [[ ! -x $adapter ]]; then
+  echo "Error: the packaged pkexec sudo adapter is not executable: $adapter" >&2
+  exit 2
+fi
+if [[ $actions == true ]]; then
+  # CI success is not a privilege grant. The elevation boundary must already
+  # be installed root-owned; a workspace-provided adapter is never accepted.
+  if [[ $adapter != /usr/bin/omarchy-update-pkexec-sudo ]]; then
+    echo "Error: Actions updates require the packaged pkexec adapter." >&2
+    exit 1
+  fi
+  for file in /usr/bin/omarchy-update-pkexec-sudo \
+    /usr/bin/omarchy-update-pkexec-root \
+    /usr/bin/omarchy-update-root-worker \
+    /usr/share/polkit-1/actions/org.omarchy.update-pkexec-root.policy; do
+    if [[ ! -f $file || -L $file || ! -r $file ]] ||
+      [[ $(stat -c %u -- "$file" 2>/dev/null) != 0 ]]; then
+      echo "Error: the privileged update boundary is not installed root-owned: $file" >&2
+      exit 1
+    fi
+  done
+  if [[ ! -x /usr/bin/omarchy-update-pkexec-sudo || ! -x /usr/bin/omarchy-update-pkexec-root ||
+    ! -x /usr/bin/omarchy-update-root-worker ]]; then
+    echo "Error: the packaged pkexec helpers are not executable." >&2
+    exit 1
+  fi
+fi
+if (( test_mode )); then
+  canonical_adapter=$(readlink -f -- "$adapter")
+  canonical_workspace=$(readlink -f -- "$workspace")
+  [[ $canonical_adapter == "$canonical_workspace/"* &&
+    $canonical_adapter != /usr/bin/omarchy-update-pkexec-sudo &&
+    $canonical_adapter != /usr/bin/omarchy-update-pkexec-root ]] || {
+    echo "Error: unprivileged fixture mode requires an adapter inside its workspace." >&2
+    exit 1
+  }
+fi
+
+export OMARCHY_UPDATE_EXPECTED_LOCAL_SHA=$sha
+if [[ $actions == true ]]; then
+  export OMARCHY_UPDATE_PKEXEC=1
+  export OMARCHY_UPDATE_PKEXEC_SHIM=1
+  export OMARCHY_UPDATE_PACMAN_PKEXEC=1
+else
+  export OMARCHY_UPDATE_PKEXEC=0
+  export OMARCHY_UPDATE_PKEXEC_SHIM=0
+  export OMARCHY_UPDATE_PACMAN_PKEXEC=0
+fi
+export OMARCHY_UPDATE_PKEXEC_SUDO=$adapter
+export OMARCHY_UPDATE_UNATTENDED=1
+export OMARCHY_UPDATE_STRICT=1
+export OMARCHY_UPDATE_SKIP_COMPLETION_RECORD=1
+
+record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed"
+record_tmp=""
+shim_dir=""
+valid_shim_dir() {
+  [[ $1 == /tmp/omarchy-update-runner.* && -d $1 && ! -L $1 ]] &&
+    [[ $(stat -c %u -- "$1" 2>/dev/null) == "$EUID" ]] &&
+    [[ $(stat -c %a -- "$1" 2>/dev/null) == 700 ]] &&
+    [[ $(/usr/bin/find "$1" -mindepth 1 -maxdepth 1 -printf '%f\n' | /usr/bin/sort) == $'pkexec\nsudo' ]] &&
+    [[ -f $1/sudo && ! -L $1/sudo && $(stat -c %u -- "$1/sudo" 2>/dev/null) == "$EUID" &&
+      $(stat -c %a -- "$1/sudo" 2>/dev/null) == 700 ]] &&
+    [[ -L $1/pkexec && $(readlink -f -- "$1/pkexec") == /usr/bin/pkexec ]]
+}
+cleanup() {
+  status=$?
+  trap - EXIT
+  if [[ -n $record_tmp ]]; then
+    rm -f -- "$record_tmp"
+  fi
+  # The updater invalidates the old record only after its snapshot gate. The
+  # runner never deletes it during preflight, lock, authorization, or an early
+  # updater failure; a later failure therefore cannot leave a false success.
+  if [[ -n $shim_dir ]] && valid_shim_dir "$shim_dir"; then
+    rm -rf -- "$shim_dir"
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+
+if (( ! locked )); then
+  # Read-only preflight happens before invalidating the last-known-good record.
+  PATH="$command_path" "$verify_command" "$sha"
+
+  shim_dir=$(mktemp -d /tmp/omarchy-update-runner.XXXXXX)
+  cat >"$shim_dir/sudo" <<'SH'
+#!/bin/bash
+# Raw sudo is disabled in the strict update. Fixed operations call the
+# packaged adapter explicitly; untrusted subprocesses cannot elevate via PATH.
+echo "Error: raw sudo is disabled during the strict local update." >&2
+exit 1
+SH
+  chmod 0700 "$shim_dir/sudo"
+  ln -s /usr/bin/pkexec "$shim_dir/pkexec"
+
+  # Hold the normal update lock across the update and all final checks. The
+  # locked invocation inherits the lock descriptor and cannot start a second
+  # updater or publish after a concurrent manual update has changed state.
+  export OMARCHY_UPDATE_RUNNER_RECORD=$record
+  export OMARCHY_UPDATE_RUNNER_SHIM_DIR=$shim_dir
+  status=0
+  OMARCHY_UPDATE_RUNNER_LOCKED=1 \
+    PATH="$command_path" "$lock_command" run "$runner_command" --locked "$sha" "$workspace" || status=$?
+  exit "$status"
+fi
+
+# Locked mode is reachable only through the lock helper with its descriptor and
+# the parent's private state. It must never be used as a standalone bypass.
+if [[ ${OMARCHY_UPDATE_RUNNER_LOCKED:-0} != 1 || -z ${OMARCHY_UPDATE_LOCK_FD:-} ]]; then
+  echo "Error: the locked runner requires its parent lock and state." >&2
+  exit 1
+fi
+requested_shim=${OMARCHY_UPDATE_RUNNER_SHIM_DIR:-}
+if ! valid_shim_dir "$requested_shim"; then
+  echo "Error: the locked runner requires its private temporary shim directory." >&2
+  exit 1
+fi
+shim_dir=$requested_shim
+expected_record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed"
+if [[ ${OMARCHY_UPDATE_RUNNER_RECORD:-$expected_record} != "$expected_record" ]]; then
+  echo "Error: the locked runner record path does not match its parent." >&2
+  exit 1
+fi
+record=$expected_record
+if ! PATH="$command_path" "$lock_command" held; then
+  echo "Error: the local update lock is not held by this runner." >&2
+  exit 1
+fi
+
+# Authorization and lock acquisition happen before the updater's snapshot
+# gate. Do not invalidate the old record here: an early updater failure must
+# preserve the last-known-good state.
+if ! "$adapter" true; then
+  echo "Error: explicit update authorization failed; completion record preserved." >&2
+  exit 1
+fi
+if [[ $actions == true ]]; then
+  export PATH="$shim_dir:$trusted_path"
+else
+  export PATH="$shim_dir:$workspace/bin:$trusted_path"
+fi
+
+# Reuse the real update sequence: system packages first, then the exact source
+# fast-forward and runtime build, strict migrations, service restarts, optional
+# tool and AUR packages through the same pkexec boundary, and boot verification.
+"$update_command" -y
+
+# A successful updater has already invalidated the old record after its
+# snapshot gate. Enforce that invariant before independent final checks too.
+rm -f -- "$record"
+
+if ! runner_check_repo "$OMARCHY_SOURCE_PATH"; then
+  echo "Error: the updated source has unsafe Git configuration or object state." >&2
+  exit 1
+fi
+if ! actual=$(runner_git "$OMARCHY_SOURCE_PATH" rev-parse --verify HEAD) || [[ $actual != "$sha" ]]; then
+  echo "Error: the source did not reach the tested revision $sha." >&2
+  exit 1
+fi
+if ! source_status=$(runner_git "$OMARCHY_SOURCE_PATH" status --porcelain --untracked-files=all --ignored --ignore-submodules=none); then
+  echo "Error: cannot inspect the updated source checkout." >&2
+  exit 1
+fi
+if [[ -n $source_status ]]; then
+  echo "Error: the updated source checkout is not clean, including ignored files." >&2
+  exit 1
+fi
+if PATH="$command_path" "$migrate_command" --pending >/dev/null; then
+  echo "Error: migrations are still pending after the strict update." >&2
+  exit 1
+else
+  pending_status=$?
+  if (( pending_status != 1 )); then
+    exit "$pending_status"
+  fi
+fi
+
+# omarchy update returns success only after boot verification and the strict
+# optional-package checks. Publish the completion record only after an
+# independent source/package check against a staging file. A crash before the
+# rename leaves no canonical completion record, and the lock remains held until
+# this atomic rename is complete.
+mkdir -p -- "${record%/*}"
+record_tmp=$(mktemp "${record}.XXXXXX")
+printf '%s\n' "$sha" >"$record_tmp"
+if ! OMARCHY_LOCAL_UPDATE_RECORD="$record_tmp" PATH="$command_path" \
+  "$complete_command" "$sha"; then
+  echo "Error: the installed source or runtime packages do not match $sha." >&2
+  exit 1
+fi
+mv -fT -- "$record_tmp" "$record"
+record_tmp=""
+printf 'Updated and verified the full local system %s\n' "$sha"

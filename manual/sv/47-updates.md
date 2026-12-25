@@ -31,19 +31,6 @@ Dina paket är inte det enda som blir föråldrat. Många bärbara datorer och k
 
 När du behöver ändra en inställning i själva BIOS, håll ned `Alt` i systemmenyn (`Super + Escape`) så förvandlas _Starta om_ till _Starta om till BIOS_, som startar om direkt till firmware-inställningarna utan att du behöver pricka rätt tangent vid start. Från terminalen är det `omarchy system firmware`.
 
-### Fyra kanaler
-
-En kanal avgör hur färska dina uppdateringar är. De flesta bör stanna på stable.
-
-| Kanal | Vad du får | Vem den är för |
-| --- | --- | --- |
-| stable | De [officiella releaserna](https://github.com/omacom/omarchy/releases/), plus den [stabila Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), som ligger en månad efter de senaste Arch-paketen så att nya inkompatibiliteter hinner upptäckas innan de orsakar problem för dig | Alla. Nya installationer börjar här (edge på Apple Silicon, där du kan välja stable under _Uppdatera > Kanal_). |
-| RC | Release candidate för nästa större release, för slutlig validering | Alla som vill hjälpa till med den sista finputsningen. Kom och häng i #omarchy-release-candidates på Discord. |
-| edge | De senaste utvecklingsbyggena av Omarchy, och de senaste Arch-paketen så snart de finns tillgängliga | Personer med erfarenhet av Linux som vet hur man återställer ett system som har problem, och som vill hjälpa till att upptäcka problem tidigt. |
-| dev | Omarchy länkat direkt till en git-checkout av källkoden i `~/omarchy`, kombinerat med edge-paketen | Erfarna Linux-användare som arbetar direkt med Omarchy, och som är beredda att tolerera att saker går sönder. |
-
-Byt mellan kanaler med _Uppdatera > Kanal_ i Omarchy-menyn, eller `omarchy channel set <stable|rc|edge|dev>` i terminalen, med `omarchy channel current` för att se var du befinner dig.
-
 ### Byta kärna
 
 Kärnan är Linux kärna, den del som pratar med din hårdvara. Omarchy startar med sin egen `linux-omarchy`-kärna, men du kan ha andra installerade bredvid den, som Archs standardkärna `linux` eller ett experimentellt bygge som du testar.

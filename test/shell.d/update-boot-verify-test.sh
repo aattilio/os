@@ -49,6 +49,7 @@ run_update() {
   /usr/bin/cp "$tmp/$platform/bin/uname" "$SUDO_TEST_ROOT/bin/uname"
   status=0
   OMARCHY_PROC_ROOT="$tmp/$platform/proc" OMARCHY_LIFECYCLE_ROOT="$lifecycle" \
+    OMARCHY_UPDATE_STRICT="${OMARCHY_UPDATE_STRICT:-0}" \
     "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$tmp/out" 2>"$tmp/err" || status=$?
 }
 
@@ -72,6 +73,13 @@ for platform in x86 aarch64; do
   reboot_offered || fail "$platform: the reboot is offered" "$(cat "$SUDO_TEST_LOG")"
 done
 pass "x86 and plain aarch64 updates are unchanged: no boot check runs, nothing asks for root and the reboot is offered"
+
+OMARCHY_UPDATE_STRICT=1 run_update x86 "$tmp/failing"
+(( status != 0 )) || fail "a strict update accepted a platform with no boot verification"
+! reboot_offered || fail "a strict not-applicable boot check offered a reboot"
+grep -q 'No platform boot verification is registered' "$tmp/err" ||
+  fail "a strict not-applicable boot check has no diagnostic" "$(cat "$tmp/err")"
+pass "strict mode rejects a platform with no registered boot verification"
 
 # Apple: verify runs once the last package step, AUR, is done, under the
 # update's one authorization, before the reboot offer.
@@ -113,6 +121,11 @@ grep -q 'update-verify on aarch64-apple needs omarchy-mac-boot' "$tmp/err" && gr
   fail "apple without the boot package: the update says the boot files were not verified" "$(cat "$tmp/err")"
 ! grep -q 'omarchy-lifecycle-dispatch' "$SUDO_TEST_LOG" || fail "apple without the boot package: nothing asks for root"
 pass "apple: without the boot package the update warns that the boot files were not verified"
+
+OMARCHY_UPDATE_STRICT=1 run_update aarch64-apple "$tmp/none"
+(( status != 0 )) || fail "a strict update accepted an unverified boot chain"
+! reboot_offered || fail "a strict update offered a reboot without boot verification"
+pass "strict update mode rejects an unverified boot chain"
 
 # A boot package from before update-verify is one package update away.
 run_update aarch64-apple "$tmp/older"

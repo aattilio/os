@@ -31,19 +31,6 @@ Tvoji paketi niso edina stvar, ki zastara. Številni prenosniki in zunanje napra
 
 Ko moraš spremeniti nastavitev v samem BIOS-u, v sistemskem meniju (`Super + Escape`) drži `Alt` in _Ponovni zagon_ se bo spremenil v _Ponovni zagon v BIOS_, kar računalnik znova zažene naravnost v nastavitve vdelane programske opreme, ne da bi ti bilo treba ob zagonu ujeti pravo tipko. Iz terminala je to `omarchy system firmware`.
 
-### Štirje kanali
-
-Kanal določa, kako sveže so tvoje posodobitve. Večina ljudi naj ostane na stable.
-
-| Kanal | Kaj dobiš | Za koga je |
-| --- | --- | --- |
-| stable | [Uradne izdaje](https://github.com/omacom/omarchy/releases/) ter [stabilno Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), ki za najnovejšimi paketi Arch zaostaja en mesec, tako da se nove nezdružljivosti odkrijejo, preden ti povzročijo težave | Vsi. Nove namestitve se začnejo tukaj (edge na Apple Silicon, kjer lahko pod _Posodobitev > Kanal_ izbereš stable). |
-| RC | Kandidat za izdajo naslednje večje izdaje za končno preverjanje | Vsi, ki želijo pomagati pri končnem piljenju. Pridi se družit v #omarchy-release-candidates na Discordu. |
-| edge | Najnovejše razvojne gradnje Omarchy in najnovejši paketi Arch, takoj ko so na voljo | Ljudje z izkušnjami z Linuxom, ki znajo obnoviti sistem s težavami in želijo pomagati pri zgodnjem odkrivanju težav. |
-| dev | Omarchy, neposredno povezan z git izvodom izvorne kode v `~/omarchy`, v kombinaciji s paketi edge | Izkušeni uporabniki Linuxa, ki delajo neposredno na Omarchyju in so pripravljeni prenašati okvare. |
-
-Med kanali preklapljaš z _Posodobitev > Kanal_ v meniju Omarchy ali z `omarchy channel set <stable|rc|edge|dev>` v terminalu, s `omarchy channel current` pa preveriš, kje si.
-
 ### Preklapljanje jeder
 
 Jedro je srce Linuxa, del, ki komunicira s tvojo strojno opremo. Omarchy zaganja svoje jedro `linux-omarchy`, ob njem pa lahko imaš nameščena tudi druga, na primer privzeto jedro Arch `linux` ali poskusno gradnjo, ki jo preizkušaš.

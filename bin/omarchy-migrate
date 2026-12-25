@@ -1,20 +1,25 @@
 #!/bin/bash
 
 # omarchy:summary=Run pending Omarchy migrations.
-# omarchy:args=[--pending]
+# omarchy:args=[--pending] [--strict]
 
 set -euo pipefail
 
 mode="run"
+strict=0
 
 usage() {
-  echo "Usage: omarchy-migrate [--pending]"
+  echo "Usage: omarchy-migrate [--pending] [--strict]"
 }
 
 while (($#)); do
   case "$1" in
     --pending|--check)
       mode="pending"
+      shift
+      ;;
+    --strict)
+      strict=1
       shift
       ;;
     -h|--help)
@@ -27,6 +32,15 @@ while (($#)); do
       ;;
   esac
 done
+
+if [[ $mode == "pending" && $strict == 1 ]]; then
+  echo "Error: --strict cannot be combined with --pending." >&2
+  exit 2
+fi
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && $mode != pending ]]; then
+  echo "Error: migrations are not permitted through the fixed pkexec update boundary; run them interactively." >&2
+  exit 1
+fi
 
 OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
 STATE_DIR="${OMARCHY_MIGRATION_STATE:-$HOME/.local/state/omarchy/migrations}"
@@ -77,6 +91,9 @@ wait_for_pacman_transaction() {
   done
 
   echo "$(omarchy-i18n update.migrationsDeferred)"
+  if (( strict )); then
+    exit 1
+  fi
   exit 0
 }
 
@@ -85,7 +102,8 @@ wait_for_pacman_transaction
 # An older omarchy-update stays in memory across pacman -Syu when a package
 # upgrade revokes a temporary passwordless sudo grant, so re-authenticate once
 # here before running pending migrations.
-if [[ ${OMARCHY_UPDATE_LOGGED:-} == "1" ]] && [[ -n $(pending_migrations) ]] && ! sudo -n true 2>/dev/null; then
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} != 1 && ${OMARCHY_UPDATE_LOGGED:-} == "1" ]] &&
+  [[ -n $(pending_migrations) ]] && ! sudo -n true 2>/dev/null; then
   sudo true || exit 1
 fi
 
@@ -106,6 +124,9 @@ while IFS=$'\t' read -r name file marker <&3; do
     # pending and holds back the rest of the queue, but the update goes on.
     if (( status == 75 )); then
       echo "$(omarchy-i18n update.migrationDeferred "${name%.sh}")"
+      if (( strict )); then
+        exit 1
+      fi
       deferred=1
       break
     elif (( status != 0 )); then

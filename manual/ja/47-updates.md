@@ -31,19 +31,6 @@ Omarchy 自体は、[Omarchy Package Repository](https://github.com/omacom-io/om
 
 BIOS 自体の設定を変更する必要がある場合は、システムメニュー（`Super + Escape`）で `Alt` を押し続けると、_再起動_ が _BIOS へ再起動_ に変わり、起動時に適切なキーを押すタイミングを狙わなくても、ファームウェア設定へ直接再起動できる。ターミナルからは `omarchy system firmware` である。
 
-### 4 つのチャンネル
-
-チャンネルによって、アップデートがどのくらい新しいものになるかが決まる。ほとんどの人は stable のままにしておくべきだ。
-
-| チャンネル | 得られるもの | 向いている人 |
-| --- | --- | --- |
-| stable | [公式リリース](https://github.com/omacom/omarchy/releases/) と、最新の Arch パッケージから 1 か月遅れて追随する [stable Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror)。これにより、新しい非互換性が問題を引き起こす前に検出される | 全員。新しいインストールはここから始まる（Apple Silicon では edge で、_アップデート > チャンネル_ で stable を選べる）。 |
-| RC | 最終検証のための、次期メジャーリリースのリリース候補 | 最終的な仕上げを手伝いたい人なら誰でも。Discord の #omarchy-release-candidates にぜひ参加してほしい。 |
-| edge | 最新の Omarchy 開発ビルドと、利用可能になり次第提供される最新の Arch パッケージ | Linux の経験があり、問題が発生したシステムを復旧する方法を知っていて、問題を早期に発見する手伝いをしたい人。 |
-| dev | `~/omarchy` にあるソースコードの git チェックアウトに直接リンクされた Omarchy と、edge パッケージの組み合わせ | Omarchy の開発に直接取り組んでいて、破損を許容できる経験豊富な Linux ユーザー。 |
-
-チャンネルの切り替えは、Omarchy メニューの _アップデート > チャンネル_ から行うか、ターミナルで `omarchy channel set <stable|rc|edge|dev>` を実行する。現在のチャンネルは `omarchy channel current` で確認できる。
-
 ### カーネルの切り替え
 
 カーネルは Linux の中核であり、ハードウェアとやり取りする部分である。Omarchy は独自の `linux-omarchy` カーネルで起動するが、Arch 標準の `linux` カーネルや、テスト中の実験的ビルドなど、他のカーネルを並べてインストールしておくこともできる。

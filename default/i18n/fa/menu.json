@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "کانال"
-  },
   "update.config": {
     "label": "پیکربندی",
     "title": "بازنشانی به پیش‌فرض"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "زمان"
-  },
-  "update.channel.stable": {
-    "label": "پایدار"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "ابزارهای بازی",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "داک"
   },
   "update.process.browser": {
     "label": "مرورگر"

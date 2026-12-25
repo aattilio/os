@@ -192,13 +192,13 @@ ci_check() {
   CI_RESPONSE="$test_tmp/ci-response" PATH="$stub_bin:$PATH" \
     bash "$ROOT/bin/omarchy-local-ci-passed" "$ci_sha" >/dev/null 2>&1
 }
-printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
 ci_check || fail "a successful run for the exact published commit passes"
-printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"in_progress","conclusion":null},{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" "$ci_sha" >"$test_tmp/ci-response"
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"in_progress","conclusion":null},{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" "$ci_sha" >"$test_tmp/ci-response"
 if ci_check; then
   fail "a newer unfinished CI run cannot be masked by an older success"
 fi
-printf '{"workflow_runs":[{"head_sha":"2222222222222222222222222222222222222222","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' >"$test_tmp/ci-response"
+printf '{"workflow_runs":[{"head_sha":"2222222222222222222222222222222222222222","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"completed","conclusion":"success"}]}\n' >"$test_tmp/ci-response"
 if ci_check; then
   fail "a successful CI run for another commit cannot approve this commit"
 fi
@@ -206,7 +206,11 @@ printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"other","event":"push",
 if ci_check; then
   fail "a successful CI run on another branch cannot approve local"
 fi
-printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"other/os","fork":false},"event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
+if ci_check; then
+  fail "a run from another repository cannot approve the canonical local revision"
+fi
+printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"local","head_repository":{"full_name":"aattilio/os","fork":true},"event":"push","status":"completed","conclusion":"success"}]}\n' "$ci_sha" >"$test_tmp/ci-response"
 if CI_FETCH_FAIL=1 ci_check; then
   fail "a failed CI fetch cannot approve an update"
 fi
@@ -389,7 +393,7 @@ git -C "$test_tmp/consumer" remote add upstream "$test_tmp/published.git"
 git -C "$test_tmp/consumer" fetch --quiet upstream upstream
 git -C "$test_tmp/consumer" symbolic-ref refs/remotes/upstream/HEAD refs/remotes/upstream/upstream
 count=$(git -C "$test_tmp/consumer" rev-list --count HEAD)
-sha=$(git -C "$test_tmp/consumer" rev-parse --short HEAD)
+sha=$(git -C "$test_tmp/consumer" rev-parse HEAD)
 installed_version="dev.local.$count.$sha-1"
 
 set +e

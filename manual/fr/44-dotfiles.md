@@ -29,9 +29,15 @@ Si vous mettez le bazar dans votre configuration, il y a trois niveaux d'annulat
 
 | Quoi | Comment | Ce que ça fait |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Une configuration | _Update > Config_ dans le menu Omarchy | Réinitialise la configuration que vous choisissez à la valeur par défaut d'Omarchy |
 | Toutes les configurations | `omarchy reinstall configs` | Réinitialise chaque configuration à sa valeur par défaut |
 | Configurations et paquets | `omarchy reinstall` | Réinstalle tous les paquets Omarchy par défaut, vous place sur le canal stable (edge sur Apple Silicon), rétrograde les paquets trop récents, et réinitialise tous les fichiers de configuration |
+=======
+| Une configuration | _Update > Config_ dans le menu Omarchy | Réinitialise la configuration que vous choisissez à la valeur par défaut de Omarchy |
+| Toutes les configurations | `omarchy reinstall configs` | Réinitialise chaque configuration à la valeur par défaut |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Les trois écrasent vos propres modifications sur les configurations qu'ils réinitialisent, donc copiez d'abord tout ce que vous voulez garder.
 
@@ -84,7 +90,11 @@ Omarchy déclenche des hooks à quelques moments précis, et vous pouvez y accro
 | ----- | ------------ |
 | `post-boot` | Juste après le démarrage du bureau |
 | `post-update` | Vers la fin de `omarchy update`, après les paquets, les migrations et les redémarrages de services, avant la mise à jour des outils mise |
+<<<<<<< HEAD
 | `pre-refresh-pacman` | Après que `omarchy refresh pacman` a resynchronisé la configuration des paquets, avant qu'il mette les paquets à jour ; un changement de canal l'exécute pendant cette même étape de rafraîchissement |
+=======
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Après un changement de thème (nom du thème dans `$1`) |
 | `font-set` | Après un changement de police (nom de la police dans `$1`) |
 | `battery-low` | Quand la batterie devient faible (pourcentage dans `$1`) |
@@ -98,4 +108,8 @@ Deux remarques pour les hooks de paquets :
 
 ### Bidouiller Omarchy lui-même
 
+<<<<<<< HEAD
 Écoutez, c'est votre ordinateur. Vous pouvez en faire ce que vous voulez. Mais si vous insistez pour modifier les fichiers internes d'Omarchy, ne modifiez pas `/usr/share/omarchy`. Passez plutôt au canal dev via _Update > Channel > Dev_. Cela relie Omarchy à un checkout git du code source dans `~/omarchy`, que vous êtes libre de modifier à votre guise. Il n'y a personne ici pour vous dire quoi faire !
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

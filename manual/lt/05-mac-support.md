@@ -23,7 +23,7 @@ Ji veikia šiuose Mac kompiuteriuose:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 ir naujesni Mac kol kas nepalaikomi. M4 palaikymas testuojamas edge kanale ir bus kitas. Diegimo programa patikrina jūsų Mac prieš ką nors keisdama.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Bet kuriame Apple Silicon Mac, įskaitant M4 ir naujesnius, galite paleisti Omarchy virtualioje mašinoje naudodami [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Išjunkite, tada laikykite nuspaudę maitinimo mygtuką, kol pasirodys paleidimo
 ### Verta žinoti
 
 - M1 ir M2 MacBook kompiuteriuose pažadinkite iš miego atidarę dangtį arba paspaudę maitinimo mygtuką.
-- Nauji diegimai prasideda edge [kanale](47-updates.md#four-channels). Yra stabilus kanalas, kaip ir kiekviename kitame Omarchy kompiuteryje: perjunkite Omarchy meniu skiltyje _Update > Channel_.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Užmigdymas ir Secure Boot Apple Silicon Mac kompiuteriuose negalimi.
 - Klausimai ar problemos: klauskite [Discord](https://discord.gg/tXFUdasqhY).
 
-[Diegimo programos README](https://github.com/omacom/omarchy-mac-installer#readme) aprašomi leidimų kanalai, diegimo programos atnaujinimas ir Omarchy pašalinimas.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac kompiuteriai
 

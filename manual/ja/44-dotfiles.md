@@ -29,9 +29,15 @@ Omarchy のほぼすべてはプレーンテキストファイルで設定され
 
 | 対象 | 方法 | 何をするか |
 | --- | --- | --- |
+<<<<<<< HEAD
 | 設定 1 つ | Omarchy メニューの _Update > Config_ | 選択した設定を Omarchy のデフォルトにリセットします |
 | すべての設定 | `omarchy reinstall configs` | すべての設定をデフォルトにリセットします |
 | 設定とパッケージ | `omarchy reinstall` | デフォルトの Omarchy パッケージをすべて再インストールし、stable チャンネルに切り替え（Apple Silicon では edge）、新しすぎるパッケージをダウングレードし、すべての設定ファイルをリセットします |
+=======
+| 設定1つ | Omarchy メニューの _Update > Config_ | 選んだ設定を Omarchy のデフォルトに戻す |
+| すべての設定 | `omarchy reinstall configs` | すべての設定をデフォルトに戻す |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 いずれも、リセットされる設定に対するあなた自身の変更を上書きします。保持したいものは先にコピーしておいてください。
 
@@ -84,7 +90,11 @@ Omarchy はいくつかのタイミングでフックを発火させ、そこに
 | ----- | ------------ |
 | `post-boot` | デスクトップが起動した直後 |
 | `post-update` | `omarchy update` の終わり近く、パッケージ、マイグレーション、サービスの再起動の後、mise ツールが更新される前 |
+<<<<<<< HEAD
 | `pre-refresh-pacman` | `omarchy refresh pacman` がパッケージ設定を再同期した後、パッケージを更新する前。チャンネルの切り替えでも、同じ refresh ステップの中で実行されます |
+=======
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | テーマ変更の後（テーマ名は `$1`） |
 | `font-set` | フォント変更の後（フォント名は `$1`） |
 | `battery-low` | バッテリーが少なくなったとき（パーセンテージは `$1`） |
@@ -98,4 +108,8 @@ Omarchy はいくつかのタイミングでフックを発火させ、そこに
 
 ### Omarchy 自体をハックする
 
+<<<<<<< HEAD
 いいですか、これはあなたのコンピューターです。好きなようにできます。しかし、どうしても Omarchy の内部ファイルを変更したいというのであれば、`/usr/share/omarchy` を編集しないでください。代わりに _Update > Channel > Dev_ から dev チャンネルに切り替えてください。それにより Omarchy が `~/omarchy` にあるソースコードの git チェックアウトにリンクされ、心ゆくまで自由に変更できるようになります。ここであなたに指図する人間なんて誰もいません！
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

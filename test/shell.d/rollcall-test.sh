@@ -104,7 +104,7 @@ cat >"$stub_bin/omarchy-hw-vm" <<'SH'
 [[ -n ${VM:-} ]]
 SH
 
-for name in omarchy-version omarchy-version-channel omarchy-hw-platform lscpu; do
+for name in omarchy-version omarchy-hw-platform lscpu; do
   printf '#!/bin/bash\necho stub\n' >"$stub_bin/$name"
 done
 chmod +x "$stub_bin"/*

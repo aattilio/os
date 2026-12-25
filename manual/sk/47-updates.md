@@ -31,19 +31,6 @@ Vaše balíky nie sú to jediné, čo zastaráva. Mnohé notebooky a periférie 
 
 Keď potrebujete zmeniť nastavenie v samotnom BIOSe, podržte `Alt` v systémovom menu (`Super + Escape`) a _Reboot_ sa zmení na _Reboot to BIOS_, čo reštartuje priamo do nastavenia firmvéru bez toho, aby ste museli pri štarte trafiť správnu klávesu. Z terminálu je to `omarchy system firmware`.
 
-### Štyri kanály
-
-Kanál rozhoduje o tom, aké čerstvé sú vaše aktualizácie. Väčšina ľudí by mala zostať na stable.
-
-| Kanál | Čo dostanete | Pre koho je určený |
-| --- | --- | --- |
-| stable | [Oficiálne vydania](https://github.com/omacom/omarchy/releases/) plus [stabilný Omarchy Arch Mirror](https://github.com/omacom-io/omarchy-mirror), ktorý beží jeden mesiac za najnovšími balíkmi Archu, takže nové nekompatibility sa zachytia skôr, než vám spôsobia problémy | Pre každého. Nové inštalácie začínajú tu (na Apple Silicon edge, kde si môžete vybrať stable pod _Update > Channel_). |
-| RC | Kandidát na vydanie ďalšej veľkej verzie na finálne overenie | Pre každého, kto chce pomôcť s finálnym ladením. Príďte pokecať do #omarchy-release-candidates na Discorde. |
-| edge | Najnovšie vývojové zostavenia Omarchy a najnovšie balíky Archu, hneď ako sú k dispozícii | Pre ľudí skúsených s Linuxom, ktorí vedia obnoviť systém s problémami a chcú pomôcť včas odhaliť problémy. |
-| dev | Omarchy prepojený priamo s git checkoutom zdrojového kódu v `~/omarchy` v kombinácii s balíkmi edge | Pre skúsených používateľov Linuxu, ktorí pracujú priamo na Omarchy a sú ochotní tolerovať rozbitie. |
-
-Medzi kanálmi prepínajte pomocou _Update > Channel_ z menu Omarchy alebo `omarchy channel set <stable|rc|edge|dev>` v termináli, pričom `omarchy channel current` vám ukáže, kde ste.
-
 ### Prepínanie jadier
 
 Jadro je srdcom Linuxu, časťou, ktorá komunikuje s vaším hardvérom. Omarchy štartuje vlastné jadro `linux-omarchy`, ale môžete mať vedľa neho nainštalované aj iné, napríklad štandardné jadro Archu `linux` alebo experimentálne zostavenie, ktoré testujete.

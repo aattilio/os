@@ -31,19 +31,6 @@ Eskiradigan narsa faqat paketlaringiz emas. Ko‘plab noutbuklar va periferiya q
 
 BIOS ning o‘zida biror sozlamani o‘zgartirish kerak bo‘lganda, tizim menyusida (`Super + Escape`) `Alt` ni bosib turing, shunda _Qayta ishga tushirish_ _BIOS ga qayta ishga tushirish_ ga aylanadi; bu yuklanish paytida kerakli tugmani tutib olishga urinmasdan to‘g‘ridan-to‘g‘ri mikrodastur sozlamalariga qayta ishga tushiradi. Terminaldan bu — `omarchy system firmware`.
 
-### To‘rtta kanal
-
-Kanal yangilanishlaringiz qanchalik yangi bo‘lishini belgilaydi. Ko‘pchilik stable da qolishi kerak.
-
-| Kanal | Nimalar olasiz | Kimlar uchun |
-| --- | --- | --- |
-| stable | [Rasmiy relizlar](https://github.com/omacom/omarchy/releases/), shuningdek [barqaror Omarchy Arch mirror](https://github.com/omacom-io/omarchy-mirror); u eng so‘nggi Arch paketlaridan bir oy orqada qoladi, toki yangi nomuvofiqliklar sizga muammo tug‘dirishidan oldin aniqlansin | Hamma uchun. Yangi o‘rnatishlar shu yerdan boshlanadi (Apple Silicon da edge, u yerda _Yangilash > Kanal_ ostida stable ni tanlashingiz mumkin). |
-| RC | Keyingi asosiy relizning reliz nomzodi, yakuniy tekshiruv uchun | Yakuniy sayqallashda yordam berishni istagan har kim uchun. Discord dagi #omarchy-release-candidates ga kelib qo‘shiling. |
-| edge | Omarchy ning eng so‘nggi ishlab chiqish buildlari va eng so‘nggi Arch paketlari mavjud bo‘lishi bilanoq | Linux bo‘yicha tajribali, muammoga uchragan tizimni tiklashni biladigan va muammolarni erta aniqlashga yordam bermoqchi bo‘lgan odamlar uchun. |
-| dev | Omarchy `~/omarchy` dagi manba kodining git nusxasiga to‘g‘ridan-to‘g‘ri ulangan, edge paketlari bilan birgalikda | Omarchy ustida to‘g‘ridan-to‘g‘ri ishlaydigan va buzilishlarga chidashga tayyor tajribali Linux foydalanuvchilari uchun. |
-
-Kanallar o‘rtasida Omarchy menyusidagi _Yangilash > Kanal_ orqali yoki terminalda `omarchy channel set <stable|rc|edge|dev>` bilan almashing, qayerda ekaningizni ko‘rish uchun `omarchy channel current` dan foydalaning.
-
 ### Yadrolarni almashtirish
 
 Yadro — Linux ning yadrosi, qurilmangiz bilan gaplashadigan qismi. Omarchy o‘zining `linux-omarchy` yadrosini yuklaydi, lekin boshqalarini ham uning yonida o‘rnatib qo‘yishingiz mumkin, masalan standart Arch `linux` yadrosi yoki siz sinab ko‘rayotgan eksperimental build.

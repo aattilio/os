@@ -47,15 +47,24 @@ jobs:
       SITE: https://nightly.omarchy.org
       PREBUILT_QEMU_IMAGE: ghcr.io/omacom/omarchy-ci-qemu:latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: src/omarchy
           persist-credentials: false
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: omacom/omarchy-pkgs
+          repository: aattilio/omarchy-pkgs
+          ref: feat/omarchy-cpp-replacements
           path: src/omarchy-pkgs
+          fetch-depth: 0
           persist-credentials: false
+      - name: Pin package recipes to the downstream revision
+        run: |
+          set -euo pipefail
+          pin=$(<src/omarchy/default/omarchy/local-packaging.ref)
+          [[ $pin =~ ^[0-9a-f]{40}$ ]]
+          git -C src/omarchy-pkgs fetch --quiet origin feat/omarchy-cpp-replacements
+          git -C src/omarchy-pkgs checkout --detach "$pin"
 
       # Fetch the current release VM image and pull the prebuilt QEMU container
       # concurrently. On Namespace runners with a bundled cache volume, the
@@ -213,7 +222,7 @@ jobs:
       # the failing files' output into the job log. GitHub's artifact service
       # can fail on its own, so the upload never changes the verdict and
       # never holds the job for long.
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         continue-on-error: true
         timeout-minutes: 2
@@ -229,7 +238,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: github/gh-actions-lock@verify/v0.5.1
+      - uses: github/gh-actions-lock@5fa07d19c267d19e29f4341f10fdf7f516375038

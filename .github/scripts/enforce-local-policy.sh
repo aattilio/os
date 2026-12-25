@@ -79,29 +79,46 @@ for toggle in (root / "default/hypr/toggles").glob("dock-*.lua"):
 menu = root / "default/omarchy/omarchy-menu.jsonc"
 if menu.exists():
     lines = menu.read_text(encoding="utf-8").splitlines(keepends=True)
-    for index, line in enumerate(lines):
-        if not re.match(r'\s*"update\.channel(?:\.[^"]+)?"\s*:', line):
-            continue
-        match = re.fullmatch(r'(\s*)"([^"]+)":\s*(\{.*\})(,?)(\n?)', line)
-        if not match:
-            raise SystemExit(f"Cannot enforce channel menu policy in {menu}: {line.strip()}")
-        indent, key, value, comma, newline = match.groups()
-        entry = json.loads(value)
-        if entry.get("when") != "false":
-            entry["when"] = "false"
-            lines[index] = f'{indent}"{key}": {json.dumps(entry, ensure_ascii=False, separators=(",", ":"))}{comma}{newline}'
+    # The downstream has no release-channel rows at all, rather than hidden
+    # rows that would still leave channel commands and translations behind.
+    lines = [
+        line for line in lines
+        if not re.match(r'\s*"update\.channel(?:\.[^"]+)?"\s*:', line)
+    ]
     updated = "".join(lines)
     if updated != menu.read_text(encoding="utf-8"):
         menu.write_text(updated, encoding="utf-8")
 
-# The local menu no longer declares dock strings; leaving them behind would
-# fail the i18n orphan check after every sync.
+# The local menu no longer declares dock or channel strings; leaving them
+# behind would fail the i18n orphan check after every sync.
 for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
     data = json.loads(catalog.read_text(encoding="utf-8"))
-    trimmed = {k: v for k, v in data.items() if not k.startswith("appearance.dock")}
+    trimmed = {
+        k: v for k, v in data.items()
+        if not k.startswith("appearance.dock") and not k.startswith("update.channel") and
+        not k.startswith("update.config.dock")
+    }
     if trimmed != data:
         catalog.write_text(
             json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+
+# Prune the corresponding manifest units too, so a later translation sync does
+# not resurrect deleted channel or dock rows as pending work.
+manifest_path = root / "default/i18n/translation-manifest.json"
+if manifest_path.exists():
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    changed = False
+    for units in manifest.values():
+        if not isinstance(units, dict):
+            continue
+        for unit in list(units):
+            if unit.startswith("menu:update.channel") or unit.startswith("menu:update.config.dock"):
+                del units[unit]
+                changed = True
+    if changed:
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
 
 # A local-wins menu merge and an upstream catalog merge can select different

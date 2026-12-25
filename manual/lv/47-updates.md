@@ -31,19 +31,6 @@ Tavas pakotnes nav vienīgais, kas noveco. Daudzi klēpjdatori un perifērijas i
 
 Kad tev pašā BIOS jāmaina kāds iestatījums, turi nospiestu `Alt` sistēmas izvēlnē (`Super + Escape`), un _Reboot_ pārvēršas par _Reboot to BIOS_, kas restartē tieši aparātprogrammatūras iestatījumos, bez vajadzības startēšanas laikā noķert pareizo taustiņu. No termināļa tas ir `omarchy system firmware`.
 
-### Četri kanāli
-
-Kanāls nosaka, cik svaigi ir tavi atjauninājumi. Lielākajai daļai cilvēku vajadzētu palikt pie stable.
-
-| Kanāls | Ko tu saņem | Kam tas paredzēts |
-| --- | --- | --- |
-| stable | [Oficiālos laidienus](https://github.com/omacom/omarchy/releases/), kā arī [stabilo Omarchy Arch spoguli](https://github.com/omacom-io/omarchy-mirror), kas atpaliek par vienu mēnesi no jaunākajām Arch pakotnēm, lai jaunās nesaderības tiktu pamanītas, pirms tās tev sagādā problēmas | Ikvienam. Jaunas instalācijas sākas šeit (edge uz Apple Silicon, kur tu vari izvēlēties stable sadaļā _Update > Channel_). |
-| RC | Nākamā lielā laidiena kandidātlaidienu galīgajai pārbaudei | Ikvienam, kurš vēlas palīdzēt ar pēdējo pulēšanu. Nāc pabūt #omarchy-release-candidates kanālā Discord. |
-| edge | Jaunākos Omarchy izstrādes būvējumus un jaunākās Arch pakotnes, tiklīdz tās ir pieejamas | Pieredzējušiem Linux lietotājiem, kuri zina, kā atjaunot sistēmu, kurai ir problēmas, un vēlas palīdzēt laikus pamanīt problēmas. |
-| dev | Omarchy, kas tieši saistīts ar avota koda git kopiju mapē `~/omarchy`, apvienojumā ar edge pakotnēm | Pieredzējušiem Linux lietotājiem, kuri darbojas tieši pie Omarchy un ir gatavi paciest, ka kaut kas salūst. |
-
-Pārslēdzies starp kanāliem, izmantojot _Update > Channel_ Omarchy izvēlnē vai `omarchy channel set <stable|rc|edge|dev>` terminālī, ar `omarchy channel current`, lai redzētu, kur tu atrodies.
-
 ### Kodolu pārslēgšana
 
 Kodols ir Linux sirds, tā daļa, kas runā ar tavu aparatūru. Omarchy startējas ar savu `linux-omarchy` kodolu, bet tu vari turēt blakus instalētus citus, piemēram, standarta Arch `linux` kodolu vai eksperimentālu būvējumu, ko tu testē.

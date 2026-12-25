@@ -1,0 +1,237 @@
+#!/bin/bash -p
+# omarchy:summary=Fixed root operations for the post-CI local update
+# omarchy:hidden=true
+
+# This is a security-sensitive entrypoint. bash -p prevents BASH_ENV and
+# exported-function startup injection before any operation is selected.
+if [[ $- != *p* ]] || (( EUID != 0 )); then
+  echo "Refusing an unsafe root worker launch." >&2
+  exit 126
+fi
+
+set -euo pipefail
+IFS=$' \t\n'
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/usr/share/omarchy/bin
+export HOME=/root USER=root LOGNAME=root SHELL=/bin/bash
+export OMARCHY_PATH=/usr/share/omarchy
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0
+
+for name in BASH_ENV ENV CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE \
+  GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG_COUNT \
+  GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 LD_PRELOAD LD_LIBRARY_PATH; do
+  unset "$name"
+done
+
+reject() {
+  echo "Error: $1" >&2
+  exit 2
+}
+
+operation=${1:-}
+(( $# > 0 )) && shift
+
+case $operation in
+  authorize|prune|system-upgrade|keyring|snapshot|apple-graphics|boot|first-update|orphans)
+    (( $# == 0 )) || reject "$operation takes no arguments"
+    ;;
+  local-runtime)
+    (( $# == 1 )) && [[ $1 =~ ^[0-9a-f]{40}$ ]] ||
+      reject "local-runtime requires exactly one full commit SHA"
+    ;;
+  *)
+    reject "unknown fixed update operation: $operation"
+    ;;
+esac
+
+# The fixed scripts below run with root's fixed environment. Their sudo
+# function is direct only because EUID is root and the script itself is
+# root-owned; no caller-provided command or environment crosses this wrapper.
+run_fixed_script() {
+  local script=$1
+  shift
+  /usr/bin/bash -p -c '
+    _omarchy_script=$1
+    shift
+    sudo() {
+      if [[ ${1:-} == -n ]]; then shift; fi
+      "$@"
+    }
+    source "$_omarchy_script" "$@"
+  ' omarchy-root-script "$script" "$@"
+}
+
+export_snapshot() {
+  local repository=$1 revision=$2 destination=$3 tree=$4
+  mkdir -p -- "$destination"
+  /usr/bin/git --git-dir="$repository" ls-tree -r -z "$revision" >"$tree"
+  local entry mode path
+  while IFS= read -r -d '' entry; do
+    mode=${entry%% *}
+    path=${entry#*$'\t'}
+    [[ $mode != 160000 && ${path##*/} != .gitattributes ]] ||
+      reject "runtime snapshots do not support submodules or .gitattributes: $path"
+    [[ $path != /* && $path != .. && $path != ../* && $path != */../* && $path != */.. ]] ||
+      reject "unsafe path in canonical snapshot: $path"
+  done <"$tree"
+  GIT_ATTR_NOSYSTEM=1 /usr/bin/git --git-dir="$repository" \
+    -c core.attributesFile=/dev/null archive "$revision" |
+    /usr/bin/tar -xf - -C "$destination"
+}
+
+build_local_runtime() {
+  local sha=$1
+  /usr/bin/omarchy-local-ci-passed "$sha"
+
+  local source_repo recipe_repo source_dir recipe_dir
+  work=$(/usr/bin/mktemp -d /var/lib/omarchy/local-runtime.XXXXXX)
+  /usr/bin/chmod 0711 "$work"
+  trap '/usr/bin/rm -rf -- "$work"' EXIT
+  source_repo=$work/source.git
+  recipe_repo=$work/recipe.git
+  source_dir=$work/source
+  recipe_dir=$work/recipe
+  /usr/bin/git init --quiet --bare --template= "$source_repo"
+  /usr/bin/git init --quiet --bare --template= "$recipe_repo"
+
+  # Fetch only from the canonical repositories. The expected SHA is checked
+  # against both CI and the current published local tip before any archive or
+  # package recipe is read.
+  /usr/bin/git --git-dir="$source_repo" fetch --quiet --no-tags \
+    https://github.com/aattilio/os.git '+refs/heads/local:refs/remotes/origin/local'
+  local published
+  published=$(/usr/bin/git --git-dir="$source_repo" rev-parse refs/remotes/origin/local)
+  [[ $published == "$sha" ]] || reject "the published local tip is not the tested revision $sha"
+  /usr/bin/git --git-dir="$source_repo" cat-file -e "$sha^{commit}"
+  /usr/bin/git --git-dir="$source_repo" fsck --full --no-reflogs
+  [[ ! -e $source_repo/objects/info/alternates && ! -e $source_repo/shallow &&
+    ! -e $source_repo/info/grafts ]] || reject "the source object store is not self-contained"
+  [[ -z $(/usr/bin/git --git-dir="$source_repo" for-each-ref --format='%(refname)' refs/replace/) ]] ||
+    reject "the source object store contains replace refs"
+  export_snapshot "$source_repo" "$sha" "$source_dir" "$work/source-tree"
+
+  local package_ref
+  package_ref=$(<"$source_dir/default/omarchy/local-packaging.ref")
+  if [[ ! $package_ref =~ ^[0-9a-f]{40}$ ]]; then
+    reject "invalid local packaging revision"
+  fi
+  /usr/bin/git --git-dir="$recipe_repo" fetch --quiet --no-tags \
+    https://github.com/aattilio/omarchy-pkgs.git \
+    '+refs/heads/feat/omarchy-cpp-replacements:refs/remotes/origin/feat/omarchy-cpp-replacements'
+  /usr/bin/git --git-dir="$recipe_repo" cat-file -e "$package_ref^{commit}"
+  /usr/bin/git --git-dir="$recipe_repo" merge-base --is-ancestor "$package_ref" \
+    refs/remotes/origin/feat/omarchy-cpp-replacements
+  /usr/bin/git --git-dir="$recipe_repo" fsck --full --no-reflogs
+  [[ ! -e $recipe_repo/objects/info/alternates && ! -e $recipe_repo/shallow &&
+    ! -e $recipe_repo/info/grafts ]] || reject "the recipe object store is not self-contained"
+  [[ -z $(/usr/bin/git --git-dir="$recipe_repo" for-each-ref --format='%(refname)' refs/replace/) ]] ||
+    reject "the recipe object store contains replace refs"
+  export_snapshot "$recipe_repo" "$package_ref" "$recipe_dir" "$work/recipe-tree"
+
+  local build_uid build_gid
+  build_uid=$(/usr/bin/id -u nobody)
+  build_gid=$(/usr/bin/id -g nobody)
+  [[ $build_uid =~ ^[0-9]+$ && $build_gid =~ ^[0-9]+$ ]] || reject "cannot identify the unprivileged build user"
+  local build_root=$work/build
+  mkdir -p -- "$build_root/home"
+  /usr/bin/chown "$build_uid:$build_gid" "$build_root" "$build_root/home"
+  /usr/bin/chmod 0700 "$build_root" "$build_root/home"
+
+  local count pkgver pkg recipe_source recipe_dir_for_build
+  count=$(/usr/bin/git --git-dir="$source_repo" rev-list --count "$sha")
+  pkgver="dev.local.$count.$sha"
+  local -a packages=()
+  for pkg in omarchy-settings-dev omarchy-dev; do
+    recipe_source=$recipe_dir/pkgbuilds/$pkg
+    recipe_dir_for_build=$build_root/$pkg
+    [[ -d $recipe_source ]] || reject "missing packaging recipe for $pkg"
+    /usr/bin/cp -a -- "$recipe_source" "$recipe_dir_for_build"
+    /usr/bin/chown -R "$build_uid:$build_gid" "$recipe_dir_for_build"
+    (
+      cd "$recipe_dir_for_build"
+      /usr/bin/setpriv --reuid "$build_uid" --regid "$build_gid" --clear-groups \
+        /usr/bin/env -i PATH=/usr/bin:/bin HOME="$build_root/home" LC_ALL=C LANG=C \
+        OMARCHY_SRC="$source_dir" /usr/bin/sed -i "s/^pkgver=.*/pkgver=$pkgver/" PKGBUILD
+
+      # A separate process group lets the root worker reap any children left
+      # by a build before it trusts the resulting archive. The build environment
+      # contains neither the pkexec adapter nor any Omarchy update variable.
+      /usr/bin/setsid /usr/bin/setpriv --reuid "$build_uid" --regid "$build_gid" --clear-groups \
+        /usr/bin/env -i PATH=/usr/bin:/bin HOME="$build_root/home" LC_ALL=C LANG=C \
+        OMARCHY_SRC="$source_dir" /usr/bin/makepkg --nodeps --noconfirm --cleanbuild &
+      local build_pid=$! build_status=0
+      wait "$build_pid" || build_status=$?
+      kill -KILL -- "-$build_pid" 2>/dev/null || true
+      (( build_status == 0 )) || exit "$build_status"
+    )
+  done
+
+  # No build user can write the staging directory after this point. Package
+  # paths are checked as singly linked regular files and copied into a
+  # root-owned directory before pacman sees them.
+  /usr/bin/chown -R root:root "$build_root"
+  /usr/bin/chmod -R go-rwx "$build_root"
+  local package_dir=$work/packages
+  mkdir -p -- "$package_dir"
+  /usr/bin/chmod 0700 "$package_dir"
+  for pkg in omarchy-settings-dev omarchy-dev; do
+    local -a candidates=()
+    mapfile -t candidates < <(/usr/bin/find "$build_root/$pkg" -maxdepth 1 -type f \
+      -name "$pkg-*.pkg.tar.*" ! -name '*.sig' -print)
+    (( ${#candidates[@]} == 1 )) || reject "expected exactly one built $pkg archive"
+    local package=${candidates[0]}
+    [[ -f $package && ! -L $package && $(/usr/bin/stat -c %h -- "$package") == 1 ]] ||
+      reject "unsafe built package archive: $package"
+    local info name version
+    info=$(/usr/bin/pacman -Qip "$package" 2>/dev/null) || reject "cannot read built package metadata"
+    name=$(awk '$1 == "Name" { print $3; exit }' <<<"$info")
+    version=$(awk '$1 == "Version" { print $3; exit }' <<<"$info")
+    [[ $name == "$pkg" && $version == "$pkgver" ]] ||
+      reject "built package identity does not match $pkg $pkgver"
+    /usr/bin/cp --no-dereference -- "$package" "$package_dir/"
+    packages+=("$package_dir/${package##*/}")
+  done
+  (cd "$package_dir" && /usr/bin/sha256sum -- "${packages[@]##*/}" >SHA256SUMS)
+  /usr/bin/pacman -U --noconfirm --ask 4 "${packages[@]}"
+}
+
+case $operation in
+  authorize)
+    ;;
+  prune)
+    /usr/bin/paccache -rk2
+    ;;
+  system-upgrade)
+    args=(-Syu --noconfirm --overwrite '/usr/share/omarchy/*')
+    if /usr/bin/pacman -Q pinta >/dev/null 2>&1; then
+      args+=(--needed dotnet-runtime-10.0)
+    fi
+    /usr/bin/pacman "${args[@]}"
+    ;;
+  keyring)
+    run_fixed_script /usr/bin/omarchy-update-keyring
+    ;;
+  snapshot)
+    run_fixed_script /usr/bin/omarchy-snapshot create
+    ;;
+  apple-graphics)
+    run_fixed_script /usr/bin/omarchy-update-apple-graphics
+    ;;
+  boot)
+    /usr/bin/omarchy-lifecycle-dispatch update-verify
+    ;;
+  first-update)
+    /usr/bin/install -D -m 0644 /dev/null /var/lib/omarchy/first-update
+    ;;
+  orphans)
+    mapfile -t orphan_packages < <(/usr/bin/pacman -Qtdq 2>/dev/null || true)
+    for pkg in "${orphan_packages[@]}"; do
+      [[ $pkg =~ ^[a-zA-Z0-9][a-zA-Z0-9@._+-]*$ ]] || reject "unsafe orphan package name"
+    done
+    if (( ${#orphan_packages[@]} )); then
+      /usr/bin/pacman -Rns --noconfirm -- "${orphan_packages[@]}"
+    fi
+    ;;
+  local-runtime)
+    build_local_runtime "$1"
+    ;;
+esac

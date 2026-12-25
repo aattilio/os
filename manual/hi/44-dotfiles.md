@@ -29,9 +29,15 @@ Omarchy के बारे में लगभग सब कुछ plain text �
 
 | क्या | कैसे | यह क्या करता है |
 | --- | --- | --- |
+<<<<<<< HEAD
 | एक config | Omarchy menu में _Update > Config_ | आपके द्वारा चुनी गई config को Omarchy के default पर reset करती है |
 | सभी configs | `omarchy reinstall configs` | हर config को default पर reset करती है |
 | Configs और packages | `omarchy reinstall` | सभी default Omarchy packages को reinstall करती है, आपको stable channel पर डालती है (Apple Silicon पर edge), जो भी packages बहुत नए हैं उन्हें downgrade करती है, और सभी configuration फ़ाइलों को reset करती है |
+=======
+| एक config | Omarchy मेनू में _Update > Config_ | आपके द्वारा चुनी गई config को Omarchy के default पर reset करता है |
+| सभी configs | `omarchy reinstall configs` | हर config को default पर reset करता है |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 ये तीनों उन configs में किए गए आपके अपने बदलावों को overwrite कर देती हैं जिन्हें ये reset करती हैं, इसलिए जो कुछ भी आप रखना चाहते हैं उसे पहले copy कर लें।
 
@@ -83,8 +89,13 @@ Omarchy कुछ चुनिंदा मौकों पर hooks fire कर
 | Event | यह कब चलती है |
 | ----- | ------------ |
 | `post-boot` | Desktop शुरू होने के ठीक बाद |
+<<<<<<< HEAD
 | `post-update` | `omarchy update` के अंत के आसपास, packages, migrations और service restarts के बाद, mise tools update होने से पहले |
 | `pre-refresh-pacman` | `omarchy refresh pacman` द्वारा package config को फिर से sync करने के बाद, उसके packages update करने से पहले; channel switch उसी refresh step के दौरान इसे चलाती है |
+=======
+| `post-update` | `omarchy update` के अंत के करीब, पैकेजों, migrations, और service restarts के बाद, mise tools अपडेट होने से पहले |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Theme बदलने के बाद (theme का नाम `$1` में) |
 | `font-set` | Font बदलने के बाद (font का नाम `$1` में) |
 | `battery-low` | जब battery कम हो जाती है (percentage `$1` में) |
@@ -98,4 +109,8 @@ Package hooks के लिए दो notes:
 
 ### खुद Omarchy पर hacking करना
 
+<<<<<<< HEAD
 देखिए, यह आपका computer है। आप इसके साथ जो चाहें कर सकते हैं। लेकिन अगर आप आंतरिक Omarchy फ़ाइलों को बदलने पर ज़िद करते हैं, तो `/usr/share/omarchy` को edit न करें। इसके बजाय _Update > Channel > Dev_ के ज़रिए dev channel पर switch करें। यह Omarchy को `~/omarchy` में source code के git checkout से link करती है, जिसे आप जी भरकर बदलने के लिए स्वतंत्र हैं। यहाँ आपको यह बताने वाला कोई नहीं है कि क्या करना है!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

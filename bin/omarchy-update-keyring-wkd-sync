@@ -64,6 +64,15 @@ pause_keyring_wkd_sync() {
 
 resume_keyring_wkd_sync() {
   (( wkd_sync_timer_paused )) || return 0
+  if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+    # pkexec has no sudo timestamp to probe. Use the explicit adapter for the
+    # real start operation and never turn a failed probe into authorization.
+    if [[ -n ${OMARCHY_UPDATE_PKEXEC_SUDO:-} && -x $OMARCHY_UPDATE_PKEXEC_SUDO ]] &&
+      "$OMARCHY_UPDATE_PKEXEC_SUDO" systemctl start "$wkd_sync_timer"; then
+      wkd_sync_timer_paused=0
+    fi
+    return 0
+  fi
   sudo -n true 2>/dev/null || return 0
   if sudo -n systemctl start "$wkd_sync_timer"; then
     wkd_sync_timer_paused=0

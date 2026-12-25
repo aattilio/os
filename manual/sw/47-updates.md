@@ -31,19 +31,6 @@ Vifurushi vyako siyo pekee vinavyopitwa na wakati. Kompyuta nyingi za mkononi na
 
 Unapohitaji kubadilisha mpangilio katika BIOS yenyewe, shikilia `Alt` katika menyu ya mfumo (`Super + Escape`) na _Washa Upya_ hubadilika kuwa _Washa Upya hadi BIOS_, ambayo huwasha upya moja kwa moja hadi kwenye usanidi wa firmware bila kulazimika kuwahi kitufe sahihi wakati wa kuwasha. Kutoka kwenye terminali, ni `omarchy system firmware`.
 
-### Chaneli nne
-
-Chaneli huamua jinsi masasisho yako yalivyo mapya. Watu wengi wanapaswa kubaki kwenye stable.
-
-| Chaneli | Unachopata | Ni kwa ajili ya nani |
-| --- | --- | --- |
-| stable | [Matoleo rasmi](https://github.com/omacom/omarchy/releases/), pamoja na [kioo cha Omarchy Arch cha stable](https://github.com/omacom-io/omarchy-mirror), ambacho kiko mwezi mmoja nyuma ya vifurushi vipya zaidi vya Arch hivyo kutopatana kuku mpya kunagunduliwa kabla hakujakuletea matatizo | Kila mtu. Usakinishaji mpya huanzia hapa (edge kwenye Apple Silicon, ambapo unaweza kuchagua stable chini ya _Sasisha > Chaneli_). |
-| RC | Toleo la mgombea la toleo kuu lijalo, kwa uthibitishaji wa mwisho | Mtu yeyote anayetaka kusaidia katika uboreshaji wa mwisho. Njoo ujumuike nasi katika #omarchy-release-candidates kwenye Discord. |
-| edge | Miundo mipya zaidi ya maendeleo ya Omarchy, na vifurushi vipya zaidi vya Arch mara tu vinapopatikana | Watu wenye uzoefu wa Linux wanaojua jinsi ya kuokoa mfumo wenye matatizo, na wanaotaka kusaidia kuona matatizo mapema. |
-| dev | Omarchy iliyounganishwa moja kwa moja na git checkout ya msimbo wa chanzo katika `~/omarchy`, pamoja na vifurushi vya edge | Watumiaji wenye uzoefu wa Linux wanaofanya kazi moja kwa moja kwenye Omarchy, na walio tayari kuvumilia uharibifu. |
-
-Badilisha kati ya chaneli kwa kutumia _Sasisha > Chaneli_ kutoka menyu ya Omarchy, au `omarchy channel set <stable|rc|edge|dev>` katika terminali, ukitumia `omarchy channel current` kuona ulipo.
-
 ### Kubadilisha kernel
 
 Kernel ni kiini cha Linux, sehemu inayowasiliana na maunzi yako. Omarchy huwasha kernel yake yenyewe ya `linux-omarchy`, lakini unaweza kuweka nyingine zilizosakinishwa kando yake, kama kernel ya kawaida ya Arch `linux` au muundo wa majaribio unaoujaribu.

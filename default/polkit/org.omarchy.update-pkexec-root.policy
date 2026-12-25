@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  The post-CI full-system updater elevates only through this root-owned helper.
+  Every privileged operation requires explicit administrator authentication;
+  there is no passwordless-sudo or active-session bypass. The helper sets a
+  fixed system PATH, accepts only an update-command allowlist, and rejects
+  arbitrary shell commands and caller-selected runtime paths.
+-->
+<policyconfig>
+  <vendor>Omarchy</vendor>
+  <vendor_url>https://omarchy.org</vendor_url>
+  <action id="org.omarchy.update-pkexec-root">
+    <description>Update the local Omarchy system</description>
+    <message>Authorize the tested local Omarchy system update</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/omarchy-update-pkexec-root</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">run</annotate>
+  </action>
+</policyconfig>

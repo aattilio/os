@@ -23,7 +23,7 @@ See töötab neil Macidel:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 ja uuemaid Mace veel ei toetata. M4 tuge testitakse edge-kanalil ja see tuleb järgmisena. Installer kontrollib sinu Maci enne, kui see midagi muudab.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Igal Apple Silicon Macil, sealhulgas M4 ja uuematel, saad Omarchy käitada virtuaalmasinas rakendusega [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Lülita välja, seejärel hoia toitenuppu all, kuni ilmuvad käivitusvalikud, ja
 ### Hea teada
 
 - M1 ja M2 MacBookidel ärata unerežiimist kaane avamise või toitenupu vajutamisega.
-- Uued installid alustavad edge-[kanalil](47-updates.md#four-channels). Stabiilne kanal on olemas nagu igal teisel Omarchy masinal: vaheta Omarchy menüüs jaotuses _Update > Channel_.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Talveuni ja Secure Boot pole Apple Silicon Macidel saadaval.
 - Küsimused või probleemid: küsi [Discordis](https://discord.gg/tXFUdasqhY).
 
-[Installeri README](https://github.com/omacom/omarchy-mac-installer#readme) käsitleb väljalaskekanaleid, installeri uuendamist ja Omarchy eemaldamist.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Inteli Macid
 

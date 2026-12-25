@@ -29,9 +29,15 @@ Ak si v konfigurácii narobíte neporiadok, existujú tri úrovne vrátenia, od 
 
 | Čo | Ako | Čo to urobí |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Jedna konfigurácia | _Update > Config_ v menu Omarchy | Obnoví vybranú konfiguráciu na predvolenú hodnotu Omarchy |
 | Všetky konfigurácie | `omarchy reinstall configs` | Obnoví každú konfiguráciu na predvolenú hodnotu |
 | Konfigurácie a balíky | `omarchy reinstall` | Preinštaluje všetky predvolené balíky Omarchy, prepne vás na stable kanál (edge na Apple Silicon), zníži verziu všetkých balíkov, ktoré sú príliš nové, a obnoví všetky konfiguračné súbory |
+=======
+| Jedna konfigurácia | _Aktualizácia > Konfigurácia_ v menu Omarchy | Obnoví konfiguráciu, ktorú si vyberieš, na predvolené nastavenie Omarchy |
+| Všetky konfigurácie | `omarchy reinstall configs` | Obnoví každú konfiguráciu na predvolené nastavenie |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Všetky tri prepíšu vaše vlastné zmeny v konfiguráciách, ktoré obnovujú, takže si najprv skopírujte všetko, čo si chcete ponechať.
 
@@ -84,7 +90,11 @@ Omarchy spúšťa hooky v niekoľkých okamihoch a môžete na ne zavesiť vlast
 | ----- | ------------ |
 | `post-boot` | Hneď po spustení desktopu |
 | `post-update` | Ku koncu `omarchy update`, po balíkoch, migráciách a reštartoch služieb, pred aktualizáciou nástrojov mise |
+<<<<<<< HEAD
 | `pre-refresh-pacman` | Po tom, ako `omarchy refresh pacman` znova zosynchronizuje konfiguráciu balíkov, pred aktualizáciou balíkov; prepnutie kanála ho spustí počas toho istého kroku obnovy |
+=======
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `theme-set` | Po zmene témy (názov témy v `$1`) |
 | `font-set` | Po zmene písma (názov písma v `$1`) |
 | `battery-low` | Keď je batéria slabá (percento v `$1`) |
@@ -98,4 +108,8 @@ Dve poznámky k hookom balíkov:
 
 ### Hackovanie samotného Omarchy
 
+<<<<<<< HEAD
 Pozrite, toto je váš počítač. Môžete si s ním robiť, čo chcete. Ale ak trváte na zmene interných súborov Omarchy, neupravujte `/usr/share/omarchy`. Prepnite namiesto toho na dev kanál cez _Update > Channel > Dev_. Tým sa Omarchy prepojí s git checkoutom zdrojového kódu v `~/omarchy`, ktorý môžete meniť podľa ľubovôle. Nikto tu nie je, kto by vám hovoril, čo máte robiť!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

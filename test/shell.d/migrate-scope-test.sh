@@ -112,6 +112,21 @@ grep -qx waiting "$deferred_calls" || fail "migration runner started the waiting
 [[ ! -s $dismissals ]] || fail "a waiting migration keeps the pending-migrations reminder"
 pass "migration runner defers a migration that exits 75"
 
+: >"$deferred_calls"
+if TEST_CALLS="$deferred_calls" run_migrate "$deferred_home" "$deferred_root" --strict >"$test_tmp/strict-deferred.out" 2>&1; then
+  fail "strict migration mode accepts a deferred migration"
+fi
+grep -qx waiting "$deferred_calls" || fail "strict mode did not start the waiting migration"
+! grep -qx later "$deferred_calls" || fail "strict mode ran migrations after a deferral"
+[[ ! -e $deferred_home/.local/state/omarchy/migrations/100-waiting.sh ]] ||
+  fail "strict mode marked a deferred migration complete"
+pass "strict migration mode fails instead of deferring completion"
+
+if run_migrate "$deferred_home" "$deferred_root" --pending --strict >"$test_tmp/strict-pending.out" 2>&1; then
+  fail "strict mode accepts an invalid pending combination"
+fi
+pass "strict migration mode rejects an invalid pending combination"
+
 stdin_root="$test_tmp/stdin-omarchy"
 stdin_home="$test_tmp/stdin-home"
 stdin_calls="$test_tmp/stdin-calls"
@@ -201,3 +216,17 @@ grep -Fxq -- "-n true" "$sudo_log" || fail "omarchy-migrate did not check cached
 grep -Fxq -- "true" "$sudo_log" || fail "omarchy-migrate did not re-authenticate when update sudo expired" "$(cat "$sudo_log")"
 grep -Fxq "ran-migration" "$sudo_calls" || fail "omarchy-migrate did not run pending migration after re-auth" "$(cat "$sudo_calls")"
 pass "omarchy-migrate re-authenticates before pending migrations when update sudo expired"
+
+rm -f "$sudo_home/.local/state/omarchy/migrations/100-needs-sudo.sh"
+: >"$sudo_log"
+: >"$sudo_calls"
+if OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_LOGGED=1 TEST_SUDO_FAIL=1 TEST_SUDO_LOG="$sudo_log" \
+  PATH="$sudo_bin:$stub_bin:$ROOT/bin:$PATH" HOME="$sudo_home" OMARCHY_PATH="$sudo_root" \
+  TEST_EXPECTED_OMARCHY_PATH="$sudo_root" TEST_CALLS="$sudo_calls" TEST_DISMISSALS="$dismissals" \
+  "$ROOT/bin/omarchy-migrate" >"$test_tmp/sudo-pkexec.out" 2>&1; then
+  fail "pkexec migration execution was accepted"
+fi
+grep -q 'migrations are not permitted through the fixed pkexec update boundary' "$test_tmp/sudo-pkexec.out" ||
+  fail "pkexec migration mode did not fail closed" "$(cat "$test_tmp/sudo-pkexec.out")"
+[[ ! -s $sudo_log && ! -s $sudo_calls ]] || fail "a rejected pkexec migration ran privileged work"
+pass "pkexec migration execution is rejected instead of delegating arbitrary argv"

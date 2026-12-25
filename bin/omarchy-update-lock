@@ -10,13 +10,13 @@ lock_dir="${XDG_RUNTIME_DIR:-/tmp/omarchy-$EUID}"
 lock_path="$lock_dir/omarchy-update.lock"
 
 ensure_lock_dir() {
-  if [[ -z ${XDG_RUNTIME_DIR:-} ]]; then
+  if [[ -z ${XDG_RUNTIME_DIR:-} && ! -e $lock_dir ]]; then
     mkdir -m 700 -- "$lock_dir" 2>/dev/null || true
-    if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir ]]; then
-      chmod 700 -- "$lock_dir" 2>/dev/null || true
-    fi
   fi
 
+  # Never chmod a pre-existing permissive directory: that could expose or
+  # pre-place a lock before tightening it. Only a directory created here gets
+  # its mode set; every existing directory must already be private.
   if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir && $(stat -c %a -- "$lock_dir" 2>/dev/null || true) == "700" ]]; then
     return 0
   fi

@@ -347,7 +347,9 @@ was already applying in the visible update terminal.
 pending migrations. It does not need `--force`; migrations happen when state
 files are missing. `omarchy update` runs `omarchy-migrate` after the package
 transaction in the already-visible update terminal, then runs
-`omarchy-hook post-update`.
+`omarchy-hook post-update`. The post-CI full-system runner uses `--strict`, so
+a pacman-lock timeout or a migration returning `EX_TEMPFAIL` fails the update
+instead of being treated as a completed migration run.
 
 ## First-run (`omarchy-provision-first-run`)
 

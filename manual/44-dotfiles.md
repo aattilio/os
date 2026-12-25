@@ -31,7 +31,7 @@ If you make a mess of your configuration, there are three levels of undo, from m
 | --- | --- | --- |
 | One config | _Update > Config_ in the Omarchy menu | Resets the config you pick to Omarchy's default |
 | All configs | `omarchy reinstall configs` | Resets every config to the default |
-| Configs and packages | `omarchy reinstall` | Reinstalls all the default Omarchy packages, puts you on the stable channel (edge on Apple Silicon), downgrades any packages that are too new, and resets all the configuration files |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
 
 All three overwrite your own changes to the configs they reset, so copy anything you want to keep first.
 
@@ -84,7 +84,7 @@ Omarchy fires hooks at a handful of moments, and you can hang your own scripts o
 | ----- | ------------ |
 | `post-boot` | Right after the desktop has started |
 | `post-update` | Near the end of `omarchy update`, after packages, migrations, and service restarts, before mise tools are updated |
-| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages; a channel switch runs it during that same refresh step |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
 | `theme-set` | After a theme change (theme name in `$1`) |
 | `font-set` | After a font change (font name in `$1`) |
 | `battery-low` | When the battery gets low (percentage in `$1`) |
@@ -98,4 +98,4 @@ Two notes for the package hooks:
 
 ### Hacking on Omarchy itself
 
-Look, this is your computer. You can do whatever you want with it. But if you insist on changing the internal Omarchy files, don't edit `/usr/share/omarchy`. Switch to the dev channel via _Update > Channel > Dev_ instead. That links Omarchy to a git checkout of the source code in `~/omarchy`, which you're free to change to your heart's content. Ain't nobody here to tell you what to do!
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.

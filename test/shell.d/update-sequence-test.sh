@@ -14,6 +14,12 @@ sed -i \
   -e "s#/run/systemd/system#$test_tmp/run/systemd/system#g" \
   "$SUDO_TEST_ROOT/bin/omarchy-update-keyring-wkd-sync"
 stub_bin="$SUDO_TEST_ROOT/bin"
+sed -i "s#/usr/bin/omarchy-update-pkexec-sudo#$stub_bin/omarchy-update-pkexec-sudo#g" \
+  "$SUDO_TEST_ROOT/bin/omarchy-update"
+pkexec_shim="$test_tmp/pkexec-shim"
+mkdir -p "$pkexec_shim"
+ln -sfn "$stub_bin/omarchy-update-pkexec-sudo" "$pkexec_shim/sudo"
+ln -sfn /usr/bin/pkexec "$pkexec_shim/pkexec"
 
 # Every step omarchy-update runs, recorded in order with the unattended flag it
 # was handed. One of them can be told to fail. omarchy-update-available is here
@@ -55,8 +61,17 @@ step=${0##*/}
 if [[ ( $step == "omarchy-migrate" || $step == "omarchy-update-aur-pkgs" ) && ${1:-} == "--pending" ]]; then
   step+=":--pending"
 fi
+if [[ $step == "omarchy-migrate" && ${1:-} == "--strict" ]]; then
+  step+=" --strict"
+fi
 printf '%s unattended=%s\n' "$step" "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
 [[ $step != "omarchy-migrate:--pending" || ${NO_PENDING:-} != 1 ]] || exit 1
+if [[ $step == "omarchy-update-aur-pkgs:--pending" ]]; then
+  exit "${AUR_PENDING_STATUS:-0}"
+fi
+if [[ $step == "omarchy-snapshot" && -n ${SNAPSHOT_STATUS:-} ]]; then
+  exit "$SNAPSHOT_STATUS"
+fi
 if [[ ${0##*/} == "omarchy-update-orphan-pkgs" ]]; then
   printf '%s\n' "$@" >"$STEP_LOG.orphan-args"
 fi
@@ -76,12 +91,21 @@ ln -sfn /usr/bin/cp "$stub_bin/cp"
 # itself under; the stubbed lock reports itself already held.
 run_update() {
   : >"$test_tmp/steps"
+  update_path="$stub_bin:$PATH"
+  if [[ ${OMARCHY_TEST_PKEXEC_SHIM:-0} == 1 ]]; then
+    update_path="$pkexec_shim:$update_path"
+  fi
   STEP_LOG="$test_tmp/steps" \
     FAILING_STEP="${FAILING_STEP:-}" \
+    SNAPSHOT_STATUS="${SNAPSHOT_STATUS:-}" \
     XDG_STATE_HOME="$test_tmp/state" \
     OMARCHY_UPDATE_LOGGED=1 \
+    OMARCHY_UPDATE_PKEXEC="${OMARCHY_UPDATE_PKEXEC:-0}" \
+    OMARCHY_UPDATE_PKEXEC_SHIM="${OMARCHY_UPDATE_PKEXEC_SHIM:-0}" \
+    OMARCHY_UPDATE_PKEXEC_SUDO="${OMARCHY_UPDATE_PKEXEC_SUDO:-}" \
+    OMARCHY_UPDATE_STRICT="${OMARCHY_UPDATE_STRICT:-0}" \
     OMARCHY_SOURCE_PATH="${OMARCHY_TEST_SOURCE_PATH:-}" \
-    PATH="$stub_bin:$PATH" \
+    PATH="$update_path" \
     "$SUDO_TEST_ROOT/bin/omarchy-update" "$@" >"$test_tmp/out" 2>"$test_tmp/err"
 }
 
@@ -198,6 +222,52 @@ fi
 [[ ! -e $record ]] || fail "an ordinary local update retained a stale completion record"
 pass "only a complete pinned update records its revision"
 
+printf '%s\n' "$local_sha" >"$record"
+if OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" \
+  OMARCHY_UPDATE_STRICT=1 FAILING_STEP=omarchy-snapshot run_update -y; then
+  fail "a strict update accepted a missing or failed snapshot"
+fi
+[[ $(cat "$record") == "$local_sha" ]] ||
+  fail "a pre-mutation snapshot failure destroyed the last-known-good record"
+! grep -q '^omarchy-update-system-pkgs ' "$test_tmp/steps" ||
+  fail "a strict snapshot failure reached package mutation"
+grep -q 'system snapshot is required for a strict update' "$test_tmp/err" ||
+  fail "a strict snapshot failure has no diagnostic" "$(cat "$test_tmp/err")"
+pass "a strict snapshot failure preserves the record and stops before packages"
+
+SNAPSHOT_STATUS=127 OMARCHY_TEST_SOURCE_PATH="$local_source" \
+  OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" run_update -y ||
+  fail "an ordinary update rejected the deliberate missing-Snapper status"
+grep -q '^omarchy-update-system-pkgs ' "$test_tmp/steps" ||
+  fail "an ordinary missing-Snapper update stopped before packages"
+[[ $(cat "$record") == "$local_sha" ]] || fail "an ordinary missing-Snapper update did not record its successful revision"
+pass "an ordinary update keeps the missing-Snapper 127 path"
+
+cat >"$stub_bin/omarchy-update-pkexec-sudo" <<'STUB'
+#!/bin/bash
+printf 'pkexec-adapter %s\n' "$*" >>"$STEP_LOG"
+[[ ${1:-} != "-n" ]] || exit 1
+STUB
+chmod +x "$stub_bin/omarchy-update-pkexec-sudo"
+rm -f "$record"
+if OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_PKEXEC_SHIM=1 \
+  OMARCHY_UPDATE_PKEXEC_SUDO="$stub_bin/omarchy-update-pkexec-sudo" \
+  OMARCHY_UPDATE_STRICT=1 OMARCHY_UPDATE_SKIP_COMPLETION_RECORD=1 \
+  OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" \
+  run_update -y; then
+  fail "strict pkexec completed while migrations and optional work were deferred"
+fi
+grep -q '^pkexec-adapter true$' "$test_tmp/steps" ||
+  fail "pkexec update mode did not use its explicit authorization adapter" "$(cat "$test_tmp/steps")"
+for operation in prune snapshot keyring system-upgrade local-runtime apple-graphics boot; do
+  grep -q "^pkexec-adapter $operation" "$test_tmp/steps" ||
+    fail "strict pkexec did not use the fixed $operation operation" "$(cat "$test_tmp/steps")"
+done
+grep -q 'pending migrations require interactive completion' "$test_tmp/err" ||
+  fail "strict pkexec did not explain deferred migrations" "$(cat "$test_tmp/err")"
+[[ ! -e $record ]] || fail "a deferred completion record was written by the update"
+pass "strict pkexec uses fixed operations and defers unsafe work"
+
 OMARCHY_TEST_SOURCE_PATH="$local_source" run_update -y || fail "an update reinstalls the package-backed local runtime"
 diff <(expected_steps "" omarchy-restart-shell local) <(steps_run) >"$test_tmp/order" ||
   fail "an update reinstalls local after system packages and before migrations" "$(cat "$test_tmp/order")\n$(cat "$test_tmp/err")"
@@ -302,6 +372,33 @@ diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
   fail "a failed mise update skips later update steps" "$(cat "$test_tmp/order")"
 grep -q "omarchy update mise" "$test_tmp/err" || fail "the tool update failure has no retry guidance"
 pass "a mise failure still finishes the update, offers a reboot and explains how to retry"
+
+if OMARCHY_UPDATE_STRICT=1 FAILING_STEP=omarchy-update-mise run_update -y; then
+  fail "a strict update accepted a failed optional tool update"
+fi
+grep -q 'strict update has migration, optional-package, or keyring failures' "$test_tmp/err" ||
+  fail "a strict optional-package failure has no completion diagnostic" "$(cat "$test_tmp/err")"
+pass "strict update mode rejects optional-package failure before completion"
+
+if OMARCHY_TEST_SOURCE_PATH="$local_source" OMARCHY_UPDATE_EXPECTED_LOCAL_SHA="$local_sha" \
+  OMARCHY_UPDATE_STRICT=1 FAILING_STEP='omarchy-migrate --strict' run_update -y; then
+  fail "a strict update accepted a failed migration"
+fi
+grep -q '^omarchy-update-boot ' "$test_tmp/steps" ||
+  fail "a strict migration failure skipped boot verification" "$(cat "$test_tmp/steps")"
+[[ ! -e $record ]] || fail "a strict migration failure published a completion record"
+grep -q 'migrations failed; boot verification will still run' "$test_tmp/err" ||
+  fail "a strict migration failure has no deferred-completion diagnostic" "$(cat "$test_tmp/err")"
+pass "a strict migration failure still verifies boot but withholds completion"
+
+if OMARCHY_UPDATE_STRICT=1 AUR_PENDING_STATUS=2 run_update -y; then
+  fail "a strict update accepted an AUR discovery error"
+fi
+grep -q '^omarchy-update-boot ' "$test_tmp/steps" ||
+  fail "a strict AUR discovery error skipped boot verification" "$(cat "$test_tmp/steps")"
+grep -q 'could not determine whether AUR packages need updating' "$test_tmp/err" ||
+  fail "a strict AUR discovery error has no diagnostic" "$(cat "$test_tmp/err")"
+pass "a strict AUR discovery error still verifies boot but withholds completion"
 
 FAILING_STEP=omarchy-update-aur-pkgs run_update -y || fail "a failed AUR update prevents system update completion"
 diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
@@ -437,6 +534,20 @@ pass "update pauses active wkd-sync timer around package steps, waits for onesho
 
 : >"$wkd_log"
 rm -f "$wkd_state"
+if WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
+  OMARCHY_TEST_PKEXEC_SHIM=1 OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_PKEXEC_SHIM=1 \
+  OMARCHY_UPDATE_PKEXEC_SUDO="$stub_bin/omarchy-update-pkexec-sudo" OMARCHY_UPDATE_STRICT=0 \
+  run_update -y; then
+  fail "non-strict pkexec was accepted outside the fixed-operation boundary"
+fi
+grep -q 'pkexec update mode requires strict fixed-operation mode' "$test_tmp/err" ||
+  fail "non-strict pkexec did not fail closed" "$(cat "$test_tmp/err")"
+! grep -q '^pkexec-adapter -n' "$test_tmp/steps" ||
+  fail "a rejected pkexec update used a noninteractive sudo probe" "$(cat "$test_tmp/steps")"
+pass "non-strict pkexec is rejected instead of forwarding raw commands"
+
+: >"$wkd_log"
+rm -f "$wkd_state"
 WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=0 WKD_SERVICE_MODE=auto-restart \
   run_update -y || fail "update cancels a pending wkd-sync auto-restart safely"
 grep -qx 'systemctl stop archlinux-keyring-wkd-sync.service' "$wkd_log" ||
@@ -492,6 +603,11 @@ git -C "$package_checkout" commit -qam newer
 git clone -q --bare "$package_checkout" "$dev_install/pkg-published.git"
 git config --file "$dev_install/gitconfig" \
   "url.file://$dev_install/pkg-published.git.insteadOf" "https://github.com/aattilio/omarchy-pkgs.git"
+# The installer isolates global Git config; provide the fixture's URL rewrite
+# through Git's explicit environment config instead.
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.file://$dev_install/pkg-published.git.insteadOf"
+export GIT_CONFIG_VALUE_0="https://github.com/aattilio/omarchy-pkgs.git"
 printf 'unpublished recipe\n' >"$package_checkout/pkgbuilds/omarchy-dev/PKGBUILD"
 mkdir -p "$source_checkout/bin" "$source_checkout/default/omarchy"
 cp "$ROOT/bin/omarchy-local-source-remote" "$source_checkout/bin/"
@@ -534,6 +650,10 @@ cat >"$dev_bin/pkexec" <<'STUB'
 printf '%s\n' "$*" >>"$PKEXEC_LOG"
 STUB
 chmod +x "$dev_bin/"*
+sed -e "s#/usr/bin/pkexec#$dev_bin/pkexec#g" \
+  -e "s#/usr/bin/omarchy-update-pkexec-sudo#$dev_bin/omarchy-update-pkexec-sudo#g" \
+  "$ROOT/bin/omarchy-update-dev-install" >"$dev_bin/omarchy-update-dev-install"
+chmod +x "$dev_bin/omarchy-update-dev-install"
 PKEXEC_LOG="$pkexec_log" \
   POLKIT_LOG="$dev_install/polkit.log" \
   MAKEPKG_LOG="$dev_install/makepkg.log" \
@@ -541,7 +661,7 @@ PKEXEC_LOG="$pkexec_log" \
   HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" \
   PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/out" 2>&1 ||
   fail "the local runtime installer builds both dev packages" "$(cat "$dev_install/out")"
 [[ $(wc -l <"$pkexec_log") == 1 ]] || fail "the local runtime installer uses one transaction for both dev packages"
 IFS= read -r command <"$pkexec_log"
@@ -567,7 +687,7 @@ mapfile -t dev_versions < <(cut -d= -f2- "$dev_install/makepkg.log")
 [[ ${dev_versions[0]} == "${dev_versions[1]}" ]] ||
   fail "settings and runtime use the same dev source version" "${dev_versions[*]}"
 expected_count=$(git -C "$source_checkout" rev-list --count HEAD)
-expected_sha=$(git -C "$source_checkout" rev-parse --short HEAD)
+expected_sha=$(git -C "$source_checkout" rev-parse HEAD)
 [[ ${dev_versions[0]} == "dev.local.$expected_count.$expected_sha" ]] ||
   fail "dev pkgver carries the numeric commit count and source SHA" "${dev_versions[0]}"
 [[ $(vercmp dev.local.zzzz "${dev_versions[0]}") == "-1" ]] ||
@@ -578,7 +698,7 @@ if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
   MAKEPKG_MUTATE_SOURCE="$source_checkout" \
   GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/concurrent-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/concurrent-out" 2>&1; then
   fail "a source change during the build must stop installation"
 fi
 grep -q "local source changed during the runtime build" "$dev_install/concurrent-out" ||
@@ -598,7 +718,7 @@ if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
   MAKEPKG_PUBLISH_TIP="$tip_checkout" \
   GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/new-tip-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/new-tip-out" 2>&1; then
   fail "a published tip change during the build must stop installation"
 fi
 grep -q "published local advanced during the runtime build" "$dev_install/new-tip-out" ||
@@ -614,7 +734,7 @@ git -C "$source_checkout" push -q aattilio local
 if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
   GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/attributes-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/attributes-out" 2>&1; then
   fail "a source with unsupported export attributes must not be built"
 fi
 grep -q "do not support submodules or .gitattributes" "$dev_install/attributes-out" ||
@@ -633,7 +753,7 @@ git -C "$source_checkout" push -q aattilio local
 if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
   GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
   OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/submodule-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/submodule-out" 2>&1; then
   fail "a source with an unsupported submodule must not be built"
 fi
 grep -q "do not support submodules or .gitattributes" "$dev_install/submodule-out" ||
@@ -652,7 +772,7 @@ for invalid_ref in "not-a-commit" "0000000000000000000000000000000000000000"; do
   if PKEXEC_LOG="$pkexec_log" MAKEPKG_LOG="$dev_install/makepkg.log" \
     GIT_CONFIG_GLOBAL="$dev_install/gitconfig" HOME="$dev_home" \
     OMARCHY_SOURCE_PATH="$source_checkout" PATH="$dev_bin:$PATH" \
-    "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/pin-out" 2>&1; then
+    "$dev_bin/omarchy-update-dev-install" >"$dev_install/pin-out" 2>&1; then
     fail "an invalid or unpublished packaging revision must stop the runtime build"
   fi
 done
@@ -680,18 +800,18 @@ export GIT_FIXTURE_REMOTE="$guard_remote"
 git -C "$guard_source" fetch -q aattilio
 git -C "$guard_source" switch -q -c private
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
   fail "the local runtime installer accepts a different branch"
 fi
 git -C "$guard_source" switch -q local
 git -C "$guard_source" remote remove aattilio
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
   fail "the local runtime installer accepts a checkout without a downstream remote"
 fi
 git -C "$guard_source" remote add aattilio "$guard_remote"
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
   fail "the local runtime installer accepts an unrelated remote named aattilio"
 fi
 grep -q "cannot find the downstream" "$dev_install/guard-out" ||
@@ -700,7 +820,7 @@ git -C "$guard_source" remote set-url aattilio ssh://git@github.com/aattilio/os.
 printf 'private\n' >>"$guard_source/README"
 git -C "$guard_source" commit -qam private
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
   fail "the local runtime installer accepts an ahead source checkout"
 fi
 grep -q "not at its published" "$dev_install/guard-out" ||
@@ -708,7 +828,7 @@ grep -q "not at its published" "$dev_install/guard-out" ||
 git -C "$guard_source" reset -q --hard aattilio/local
 printf 'dirty\n' >>"$guard_source/README"
 if HOME="$dev_home" OMARCHY_SOURCE_PATH="$guard_source" PATH="$dev_bin:$PATH" \
-  "$ROOT/bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
+  "$dev_bin/omarchy-update-dev-install" >"$dev_install/guard-out" 2>&1; then
   fail "the local runtime installer accepts a dirty source checkout"
 fi
 grep -q "dirty checkout" "$dev_install/guard-out" ||

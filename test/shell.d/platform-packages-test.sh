@@ -449,8 +449,7 @@ fi
 [[ $(wc -l <"$RELEASE_TEST_LOG") == "1" ]] || fail "an unavailable source cannot queue an unverified retry"
 pass "failed ISO publication retries only when the local workflows changed"
 
-# Reinstall requests the platform's default channel explicitly; a failed refresh
-# stops the reinstall.
+# Reinstall uses the single local repository; a failed refresh stops the reinstall.
 reinstall_on() {
   local platform=$1
   export STUB_LOG="$work/channel.log"
@@ -460,17 +459,16 @@ reinstall_on() {
 }
 for platform in x86 aarch64 aarch64-apple; do
   reinstall_on "$platform" || fail "$platform: reinstall completes" "$(cat "$work/channel.out")"
-  expected_channel=edge
-  [[ $(head -n 1 "$STUB_LOG") == "refresh $expected_channel" ]] || fail "$platform: reinstall refreshes on $expected_channel" "$(cat "$STUB_LOG")"
+  [[ $(head -n 1 "$STUB_LOG") == "refresh " ]] || fail "$platform: reinstall refreshes the local repository" "$(cat "$STUB_LOG")"
   expected="-Syu --noconfirm --ask 4 --needed $(tr '\n' ' ' <"$work/$platform.packages")"
   [[ $(tail -n 1 "$STUB_LOG") == "${expected% }" ]] || fail "$platform: reinstall installs the platform's set"
 done
-pass "omarchy-reinstall-pkgs explicitly refreshes the platform's default channel"
+pass "omarchy-reinstall-pkgs refreshes the single local repository"
 
 if REFRESH_FAILS=1 reinstall_on aarch64; then
   fail "reinstall stops when the refresh fails"
 fi
-[[ $(cat "$STUB_LOG") == "refresh edge" ]] || fail "reinstall runs nothing after a failed refresh" "$(cat "$STUB_LOG")"
+[[ $(cat "$STUB_LOG") == "refresh " ]] || fail "reinstall runs nothing after a failed refresh" "$(cat "$STUB_LOG")"
 pass "omarchy-reinstall-pkgs stops when the refresh fails"
 
 mkdir -p "$work/local-source/bin"
@@ -489,7 +487,7 @@ export STUB_LOG="$work/local-reinstall.log"
 OMARCHY_SOURCE_PATH="$work/local-source" OMARCHY_PROC_ROOT="$work/x86/proc" \
   PATH="$work/stubs:$work/x86/bin:$ROOT/bin:$PATH" omarchy-reinstall-pkgs ||
   fail "downstream reinstall fails" "$(cat "$STUB_LOG")"
-[[ $(head -n 2 "$STUB_LOG") == $'sync local\nrefresh edge' && $(tail -n 1 "$STUB_LOG") == "install local runtime" ]] ||
+[[ $(head -n 2 "$STUB_LOG") == $'sync local\nrefresh ' && $(tail -n 1 "$STUB_LOG") == "install local runtime" ]] ||
   fail "downstream reinstall syncs before packages and restores the local runtime last" "$(cat "$STUB_LOG")"
 [[ $(grep -c -- '--ignore omarchy-dev,omarchy-settings-dev' "$STUB_LOG") == "2" ]] ||
   fail "downstream reinstall does not preserve the runtime during package transactions" "$(cat "$STUB_LOG")"

@@ -10,6 +10,15 @@ function_body() {
   awk -v name="$1" '$0 == name "() {" { inside = 1; next } inside && $0 == "}" { exit } inside' "$upgrade_to_quattro"
 }
 
+grep -Fqx "mirror_server='https://mirror.omarchy.org/\$repo/os/\$arch'" "$upgrade_to_quattro" ||
+  fail "Omarchy 4 upgrade uses the local Arch mirror"
+grep -Fqx "package_server='https://pkgs.omarchy.org/edge/\$arch'" "$upgrade_to_quattro" ||
+  fail "Omarchy 4 upgrade uses the local package mirror"
+if grep -Eq 'normalize_channel|detect_installed_channel|channel_override' "$upgrade_to_quattro"; then
+  fail "Omarchy 4 upgrade still selects a release channel"
+fi
+pass "Omarchy 4 upgrade has one fixed package source"
+
 root_path_count=$(awk '/^root_path=/{ count++ } END { print count + 0 }' "$upgrade_to_quattro")
 (( root_path_count == 1 )) || fail "Omarchy 4 upgrade defines exactly one root command path"
 grep -Fx 'root_path=/usr/share/omarchy/bin:/usr/local/bin:/usr/bin:/bin' "$upgrade_to_quattro" >/dev/null ||
@@ -225,8 +234,8 @@ runs_before() {
   [[ -n $first && -n $second ]] && (( first < second ))
 }
 # The snapshot is the way back, so it comes before the first package change.
-runs_before create_pre_upgrade_snapshot configure_pacman_channel ||
-  fail "the upgrade snapshots before it changes the package channel" "$steps"
+runs_before create_pre_upgrade_snapshot configure_pacman_repositories ||
+  fail "the upgrade snapshots before it changes the package repositories" "$steps"
 # The new kernel's boot entries are written during the package install, from a
 # cmdline that must already name root=; checked again once Limine is rewritten.
 runs_before preserve_kernel_cmdline_root install_omarchy_quattro_packages ||
@@ -254,6 +263,7 @@ chmod +x "$repair_bin/omarchy-realtime-repair"
 package_root_path=$repair_bin
 exercise_package_install() {
   local repair_status=$1
+  local dev_packages=${2:-0}
 
   : >"$package_calls"
   (
@@ -265,7 +275,7 @@ exercise_package_install() {
       echo "$*" >>"$package_calls"
       [[ $* != *omarchy-realtime-repair* ]] || return "$repair_status"
     }
-    use_dev_packages=0
+    use_dev_packages=$dev_packages
     root_path=$package_root_path
     eval "install_omarchy_quattro_packages() { $packages_body
 }"
@@ -278,6 +288,13 @@ awk '/pacman -Syu/ { syu = NR } /omarchy-realtime-repair/ { repair = NR } /(^| )
   END { exit !(syu && repair && syu < repair && repair < first) }' "$package_calls" ||
   fail "Omarchy 4 upgrade repairs realtime budgets after installing omarchy and before the base list" "$(cat "$package_calls")"
 pass "Omarchy 4 upgrade repairs realtime budgets after installing omarchy and before the base list"
+
+grep -Fqx 'use_dev_packages=${OMARCHY_UPGRADE_DEV:-1}' "$upgrade_to_quattro" ||
+  fail "the downstream upgrader does not default to dev packages"
+exercise_package_install 0 1 || fail "Omarchy 4 downstream upgrade fails with dev packages"
+grep -q 'omarchy-settings-dev' "$package_calls" && grep -q 'omarchy-dev' "$package_calls" ||
+  fail "the downstream default does not install the local dev runtime" "$(cat "$package_calls")"
+pass "the downstream default selects omarchy-dev and omarchy-settings-dev"
 
 if exercise_package_install 1; then
   fail "Omarchy 4 upgrade stops when the realtime repair fails"

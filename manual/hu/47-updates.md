@@ -31,19 +31,6 @@ Nem csak a csomagjaid avulnak el. Sok laptop és periféria a Linux Vendor Firmw
 
 Amikor magában a BIOS-ban kell módosítanod egy beállítást, tartsd nyomva az `Alt` billentyűt a rendszermenüben (`Super + Escape`), és a _Reboot_ pont _Reboot to BIOS_ ponttá változik, amely egyenesen a firmware-beállításba indít újra, anélkül hogy el kellene kapnod a megfelelő billentyűt indításkor. Terminálból ez az `omarchy system firmware`.
 
-### Négy csatorna
-
-Egy csatorna dönti el, mennyire frissek a frissítéseid. A legtöbb embernek érdemes a stable csatornán maradnia.
-
-| Csatorna | Mit kapsz | Kinek való |
-| --- | --- | --- |
-| stable | A [hivatalos kiadásokat](https://github.com/omacom/omarchy/releases/), plusz a [stabil Omarchy Arch tükröt](https://github.com/omacom-io/omarchy-mirror), amely egy hónappal a legújabb Arch csomagok mögött jár, így az új inkompatibilitások még azelőtt kiderülnek, hogy problémát okoznának neked | Mindenkinek. Az új telepítések itt indulnak (Apple Silicon esetén edge csatornán, ahol a stable az _Update > Channel_ alatt választható). |
-| RC | A következő fő kiadás kiadásra jelölt változata, végső ellenőrzésre | Bárkinek, aki segíteni szeretne a végső simításokban. Gyere, lógj velünk a Discord #omarchy-release-candidates csatornáján. |
-| edge | A legújabb Omarchy fejlesztői buildeket, és a legújabb Arch csomagokat, amint elérhetővé válnak | Tapasztalt Linux-felhasználóknak, akik tudják, hogyan kell helyreállítani egy problémás rendszert, és korán segíteni szeretnének a hibák kiszúrásában. |
-| dev | Az Omarchy-t közvetlenül a forráskód `~/omarchy` mappában lévő git checkoutjához kapcsolva, az edge csomagokkal kombinálva | Tapasztalt Linux-felhasználóknak, akik közvetlenül az Omarchy-n dolgoznak, és hajlandók elviselni a töréseket. |
-
-Válts a csatornák között az Omarchy menü _Update > Channel_ pontjával, vagy terminálban az `omarchy channel set <stable|rc|edge|dev>` paranccsal, az `omarchy channel current` pedig megmutatja, hol vagy éppen.
-
 ### Kernelváltás
 
 A kernel a Linux magja, az a rész, amely a hardvereddel beszél. Az Omarchy a saját `linux-omarchy` kernelével indul, de mellette másokat is telepítve tarthatsz, például a gyári Arch `linux` kernelt vagy egy kísérleti buildet, amelyet éppen tesztelsz.

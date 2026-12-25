@@ -23,7 +23,7 @@ Apple Silicon용 Omarchy는 공식 Omacom 솔루션입니다. macOS 옆에 설�
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 및 그보다 새로운 Mac은 아직 지원되지 않습니다. M4 지원은 edge 채널에서 테스트 중이며 다음으로 제공됩니다. 설치 프로그램은 아무것도 변경하기 전에 사용자의 Mac을 확인합니다.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 M4 및 그보다 새로운 모델을 포함하여 모든 Apple Silicon Mac에서는 [Try Omarchy](https://github.com/omacom/try-omarchy)를 이용해 가상 머신에서 Omarchy를 실행할 수 있습니다.
 
@@ -56,11 +56,11 @@ macOS에서 설치합니다. macOS는 디스크에 그대로 남으며 USB 드�
 ### 알아두면 좋은 점
 
 - M1 및 M2 MacBook에서는 덮개를 열거나 전원 버튼을 눌러 절전 모드에서 깨우세요.
-- 새 설치는 edge [채널](47-updates.md#four-channels)에서 시작합니다. 다른 모든 Omarchy 머신과 마찬가지로 stable 채널이 있습니다: Omarchy 메뉴의 _Update > Channel_에서 전환하세요.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Apple Silicon Mac에서는 최대 절전 모드와 Secure Boot를 사용할 수 없습니다.
 - 질문이나 문제가 있나요: [Discord](https://discord.gg/tXFUdasqhY)에서 물어보세요.
 
-[설치 프로그램의 README](https://github.com/omacom/omarchy-mac-installer#readme)에서는 릴리스 채널, 설치 프로그램 업데이트, Omarchy 제거를 다룹니다.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac
 

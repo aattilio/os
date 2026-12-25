@@ -19,19 +19,18 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
   chmod 0700 "$local_installer"
 fi
 
-# Set the package repository to the platform's default channel
+# Validate the platform and use the single downstream local repository.
 source "$OMARCHY_PATH/install/helpers/pacman.sh"
 platform=$(omarchy-hw-platform)
+omarchy_pacman_default "$platform" >/dev/null
 if [[ -n $local_installer ]]; then
-  channel=edge
   runtime_ignore=(--ignore omarchy-dev,omarchy-settings-dev)
 else
-  channel=$(omarchy_pacman_default_channel "$platform")
   runtime_ignore=()
 fi
-omarchy-refresh-pacman "$channel"
+omarchy-refresh-pacman
 
-# Downgrade any packages to that channel's setup
+# Downgrade any packages to the local repository setup
 omarchy-update-pacman -Suu --noconfirm "${runtime_ignore[@]}"
 
 # Ensure this platform's default packages are installed

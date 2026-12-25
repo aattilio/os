@@ -13,7 +13,7 @@ fi
 
 sha=$1
 checkout=$OMARCHY_SOURCE_PATH
-record="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed"
+record=${OMARCHY_LOCAL_UPDATE_RECORD:-${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/local-update-completed}
 if [[ ! -e $record ]]; then
   exit 1
 fi
@@ -43,10 +43,10 @@ settings=0
 runtime=0
 while read -r name version extra; do
   [[ $name == "omarchy-settings-dev" || $name == "omarchy-dev" ]] || continue
-  if [[ -n ${extra:-} || ! $version =~ ^dev\.local\.([0-9]+)\.([0-9a-f]{7,40})-[0-9]+(\.[0-9]+)*$ ]]; then
+  if [[ -n ${extra:-} || ! $version =~ ^dev\.local\.([0-9]+)\.([0-9a-f]{40})-[0-9]+(\.[0-9]+)*$ ]]; then
     exit 1
   fi
-  [[ ${BASH_REMATCH[1]} == "$count" && $sha == "${BASH_REMATCH[2]}"* ]] || exit 1
+  [[ ${BASH_REMATCH[1]} == "$count" && ${BASH_REMATCH[2]} == "$sha" ]] || exit 1
   if [[ $name == "omarchy-settings-dev" ]]; then
     settings=1
   else

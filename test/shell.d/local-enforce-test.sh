@@ -12,6 +12,7 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/default/nautilus-python/extensions" "$repo/default/themed" \
   "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
   "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/default/i18n/en" \
+  "$repo/default/pacman" "$repo/default/regions/cn/pacman" \
   "$repo/scripts" "$repo/.github/local-policy"
 cp "$ROOT/scripts/i18n-sync.py" "$repo/scripts/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
@@ -25,7 +26,11 @@ touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
   "$repo/test/shell.d/fixtures/dock-menu/shell.qml" \
   "$repo/test/shell.d/ollama-apple-install-test.sh" \
   "$repo/themes/tokyo-night/preview.png" "$repo/default/omarchy/theme-preview.png" \
-  "$repo/bin/omarchy-theme-preview-generate"
+  "$repo/bin/omarchy-theme-preview-generate" \
+  "$repo/bin/omarchy-channel-set" \
+  "$repo/default/pacman/pacman-stable.conf" \
+  "$repo/default/regions/cn/pacman/omarchy-edge.prepend" \
+  "$repo/test/shell.d/channel-test.sh"
 printf 'o.window("foo", { float = true })\n' >"$repo/default/hypr/apps/foo.lua"
 printf 'o.window("bar", { idle_inhibit = "always" })\n' >"$repo/default/hypr/windows.lua"
 cat >"$repo/default/hypr/workspace-modes.lua" <<'LUA'
@@ -53,12 +58,12 @@ printf 'extra-removed-package\n' >>"$repo/install/omarchy-base.packages"
 
 bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo" "$extra_policy"
 
-node - "$repo/default/omarchy/omarchy-menu.jsonc" <<'JS' || fail "sync hides upstream channel menu entries"
+node - "$repo/default/omarchy/omarchy-menu.jsonc" <<'JS' || fail "sync removes upstream channel menu entries"
 const menu = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"))
-if (menu["update.channel"].when !== "false" || menu["update.channel.stable"].when !== "false") process.exit(1)
+if (menu["update.channel"] || menu["update.channel.stable"]) process.exit(1)
 JS
-jq -e '."update.channel".label == "Channel" and ."update.channel.stable".label == "Stable"' "$repo/default/i18n/en/menu.json" >/dev/null ||
-  fail "sync regenerates English labels from the merged menu"
+jq -e '.root.label == "Go" and (has("update.channel") | not)' "$repo/default/i18n/en/menu.json" >/dev/null ||
+  fail "sync regenerates English labels without channel rows"
 [[ ! -e $repo/shell/plugins/dock ]] || fail "dock plugin should be removed"
 [[ ! -e $repo/bin/omarchy-dock ]] || fail "omarchy-dock should be removed"
 [[ ! -e $repo/bin/omarchy-refresh-dock ]] || fail "omarchy-refresh-dock should be removed"
@@ -84,6 +89,10 @@ grep -qx "new-upstream-arm-app" "$repo/install/omarchy-aarch64.packages" || fail
 [[ ! -e $repo/themes/tokyo-night/preview.png ]] || fail "theme preview glob should stay removed"
 [[ ! -e $repo/default/omarchy/theme-preview.png ]] || fail "theme preview fallback should stay removed"
 [[ ! -e $repo/bin/omarchy-theme-preview-generate ]] || fail "image preview generator should stay removed"
+[[ ! -e $repo/bin/omarchy-channel-set ]] || fail "channel command should stay removed"
+[[ ! -e $repo/default/pacman/pacman-stable.conf ]] || fail "old pacman template should stay removed"
+[[ ! -e $repo/default/regions/cn/pacman/omarchy-edge.prepend ]] || fail "old regional template should stay removed"
+[[ ! -e $repo/test/shell.d/channel-test.sh ]] || fail "channel test should stay removed"
 ! grep -qx "extra-removed-package" "$repo/install/omarchy-base.packages" || fail "extra sync package should stay removed"
 
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---

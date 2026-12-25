@@ -29,9 +29,15 @@ Omarchy හි සෑම දෙයක්ම පාහේ සරල පෙළ ග
 
 | කුමක්ද | කෙසේද | එය කරන්නේ කුමක්ද |
 | --- | --- | --- |
+<<<<<<< HEAD
 | එක් වින්‍යාසයක් | Omarchy මෙනුවේ _Update > Config_ | ඔබ තෝරන වින්‍යාසය Omarchy හි සුපුරුදු සැකසුමට නැවත සකසයි |
 | සියලුම වින්‍යාස | `omarchy reinstall configs` | සෑම වින්‍යාසයක්ම සුපුරුදු සැකසුමට නැවත සකසයි |
 | වින්‍යාස සහ පැකේජ | `omarchy reinstall` | සියලුම සුපුරුදු Omarchy පැකේජ නැවත ස්ථාපනය කරයි, ඔබව stable නාලිකාවට දමයි (Apple Silicon හි edge), ඕනෑවට වඩා අලුත් ඕනෑම පැකේජ පහත හෙලයි, සහ සියලුම වින්‍යාස ගොනු නැවත සකසයි |
+=======
+| වින්‍යාසයක් එකක් | Omarchy මෙනුවේ _Update > Config_ | ඔබ තෝරන වින්‍යාසය Omarchy හි පෙරනිමියට නැවත සකසයි |
+| සියලුම වින්‍යාසයන් | `omarchy reinstall configs` | සෑම වින්‍යාසයක්ම පෙරනිමියට නැවත සකසයි |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 තුනම ඒවා නැවත සකසන වින්‍යාස වලට ඔබ කළ වෙනස්කම් උඩින් ලියයි, එබැවින් ඔබට තබා ගැනීමට අවශ්‍ය ඕනෑම දෙයක් පළමුව පිටපත් කරන්න.
 
@@ -82,11 +88,19 @@ Omarchy අවස්ථා කිහිපයකදී hooks ක්‍රිය�
 
 | සිදුවීම | එය ධාවනය වන්නේ කවදාද |
 | ----- | ------------ |
+<<<<<<< HEAD
 | `post-boot` | desktop එක ආරම්භ වූ වහාම පසුව |
 | `post-update` | `omarchy update` අවසානය ආසන්නයේ, පැකේජ, සංක්‍රමණ, සහ සේවා නැවත ආරම්භ කිරීමෙන් පසුව, mise මෙවලම් යාවත්කාලීන කිරීමට පෙර |
 | `pre-refresh-pacman` | `omarchy refresh pacman` පැකේජ වින්‍යාසය නැවත සමමුහුර්ත කිරීමෙන් පසුව, එය පැකේජ යාවත්කාලීන කිරීමට පෙර; නාලිකා මාරුවක් එම refresh පියවරම අතරතුර එය ධාවනය කරයි |
 | `theme-set` | තේමා වෙනස්කමකින් පසුව (තේමා නාමය `$1` හි) |
 | `font-set` | අකුරු වෙනස්කමකින් පසුව (අකුරු නාමය `$1` හි) |
+=======
+| `post-boot` | Desktop එක ආරම්භ වූ වහාම |
+| `post-update` | `omarchy update` අවසානයට ආසන්නයේ, පැකේජ, සංක්‍රමණ, සහ සේවා නැවත ආරම්භ කිරීමෙන් පසු, mise මෙවලම් යාවත්කාලීන කිරීමට පෙර |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+| `theme-set` | තේමාව වෙනස් කිරීමෙන් පසු (තේමාවේ නම `$1` හි) |
+| `font-set` | අකුරු මුහුණත වෙනස් කිරීමෙන් පසු (අකුරු මුහුණතේ නම `$1` හි) |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 | `battery-low` | බැටරිය අඩු වන විට (ප්‍රතිශතය `$1` හි) |
 
 එම එක් එක් directory එකෙහිම hook එකක හැඩය පෙන්වන `.sample` ගොනුවක් දැනටමත් තිබේ. එය වැඩට ගැනීමට නමෙන් `.sample` ඉවත් කරන්න. ඔබ වෙනත් තැනක ලියා ඇති script එකක් ස්ථාපනය කිරීමට, `omarchy hook install post-boot ~/my-hook` භාවිතා කරන්න, එය එය ඇතුළට පිටපත් කර ක්‍රියාත්මක කළ හැකි කරයි.
@@ -98,4 +112,8 @@ Omarchy අවස්ථා කිහිපයකදී hooks ක්‍රිය�
 
 ### Omarchy එකම hack කිරීම
 
+<<<<<<< HEAD
 බලන්න, මේක ඔබේ පරිගණකයයි. ඔබට එය සමඟ අවශ්‍ය ඕනෑම දෙයක් කළ හැක. නමුත් ඔබ අභ්‍යන්තර Omarchy ගොනු වෙනස් කිරීමට බල කරන්නේ නම්, `/usr/share/omarchy` සංස්කරණය නොකරන්න. ඒ වෙනුවට _Update > Channel > Dev_ හරහා dev නාලිකාවට මාරු වන්න. එය Omarchy, `~/omarchy` තුළ ඇති මුල් කේතයේ git checkout එකකට සම්බන්ධ කරයි, එය ඔබේ සිතේ හැටියට නිදහසේ වෙනස් කළ හැක. මෙතන ඔබට කරන්න ඕන දේ කියන්න කවුරුත් නෑ!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

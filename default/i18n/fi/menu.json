@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "Kanava"
-  },
   "update.config": {
     "label": "Määritykset",
     "title": "Palauta oletukseksi"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "Aika"
-  },
-  "update.channel.stable": {
-    "label": "Vakaa"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "Pelityökalut",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "Telakka"
   },
   "update.process.browser": {
     "label": "Selain"

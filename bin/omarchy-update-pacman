@@ -22,11 +22,30 @@ if [[ -n ${LC_ALL:-} ]]; then
   env_args+=(LC_ALL="$LC_ALL")
 fi
 
+if (( EUID == 0 )); then
+  # Fixed root workers call this script directly. Never recursively enter sudo
+  # or the user-space pkexec adapter from the privileged side.
+  exec /usr/bin/env "${env_args[@]}" "${scope[@]}" /usr/bin/pacman "$@"
+fi
+
 if [[ ${OMARCHY_UPDATE_PACMAN_PKEXEC:-0} == "1" ]] && (( EUID != 0 )); then
+  if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+    echo "Error: raw pacman forwarding is disabled; use the fixed system-upgrade operation." >&2
+    exit 1
+  fi
   cmd=(/usr/bin/env "${env_args[@]}" "${scope[@]}" pacman "$@")
   omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
     "Omarchy needs to update system packages"
-  exec pkexec --keep-cwd "${cmd[@]}"
+  if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+    # The runner's explicit adapter keeps this transaction inside the custom
+    # root-owned command and environment boundary.
+    [[ ${OMARCHY_UPDATE_PKEXEC_SUDO:-} == /usr/bin/omarchy-update-pkexec-sudo && -x $OMARCHY_UPDATE_PKEXEC_SUDO ]] || {
+      echo "Error: pkexec package updates require the packaged sudo adapter." >&2
+      exit 1
+    }
+    exec "$OMARCHY_UPDATE_PKEXEC_SUDO" "${cmd[@]}"
+  fi
+  exec /usr/bin/pkexec --keep-cwd "${cmd[@]}"
 else
   exec sudo env "${env_args[@]}" "${scope[@]}" pacman "$@"
 fi

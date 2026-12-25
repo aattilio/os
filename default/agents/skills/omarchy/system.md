@@ -88,7 +88,6 @@ Always update with `omarchy update`, never `pacman -Syu` or `yay -Syu`: Omarchy'
 ```bash
 omarchy update                        # Snapshot, packages, migrations, config updates
 omarchy snapshot create               # Or: omarchy snapshot restore
-omarchy channel set <stable|rc|edge>  # Which Omarchy release stream to follow
 omarchy kernel [list|set <kernel>]    # Kernel Limine boots by default
 omarchy update firmware
 omarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)

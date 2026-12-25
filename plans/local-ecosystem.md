@@ -1,5 +1,7 @@
 # Local downstream ecosystem
 
+The root index and dated cross-repository inventory are in [`../MILESTONE.md`](../MILESTONE.md) and [`ecosystem-inventory.md`](ecosystem-inventory.md). This document remains the detailed downstream plan, not a competing root backlog.
+
 This plan keeps `aattilio/os:local` as the only published downstream line. Upstream Omarchy and the account's Omacom pull requests flow into `local`; local patches and removals are then enforced again instead of being lost in a merge. The persistent runtime checkout is a consumer of that published branch, not a second line of private merges.
 
 ## Grand milestone — Omarchy local ecosystem 1.0
@@ -37,7 +39,7 @@ This is the evidence-backed backlog for the milestone, not a claim that every po
 - `/omarchy` tracks the published `local` ref exactly. It fast-forwards only; it never creates an upstream merge or a policy commit of its own.
 - Conflicting edits keep the local side. Paths and packages listed in `.github/local-policy/` stay removed after every upstream or PR merge.
 - Hyprland remains the one supported window manager; the default desktop remains pure-scrolling with no dock, glass, compositor titlebars, floating terminal, or floating application menu.
-- `omarchy-dev` and `omarchy-settings-dev` are built from the same clean `/omarchy` HEAD as `dev.local.<commit-count>.<sha>`. The numeric commit count keeps pacman upgrades ordered; the channel remains `dev`.
+- `omarchy-dev` and `omarchy-settings-dev` are built from the same clean `/omarchy` HEAD as `dev.local.<commit-count>.<full-sha>`. The numeric commit count keeps pacman upgrades ordered; there is no selectable release channel, and the published `local` branch is the only downstream source.
 - Migrations are idempotent and remain the mechanism for repairing existing user state; Git ancestry is repaired by the update flow, not by migrations.
 - Graphical acceptance and screenshots run only in a disposable VM. The live desktop is never captured.
 

@@ -31,19 +31,6 @@ Omarchy 本身以普通的 pacman 软件包形式安装（pacman 是 Arch 的包
 
 当你需要更改 BIOS 本身中的某项设置时，在系统菜单（`Super + Escape`）中按住 `Alt`，_重启_ 就会变成 _重启到 BIOS_，它会直接重启进入固件设置，无需在开机时抢按正确的按键。在终端中，则是 `omarchy system firmware`。
 
-### 四个通道
-
-通道决定了你的更新有多新。大多数人应该留在 stable 上。
-
-| 通道 | 你会得到什么 | 适合谁 |
-| --- | --- | --- |
-| stable | [正式发布版本](https://github.com/omacom/omarchy/releases/)，加上[稳定的 Omarchy Arch 镜像](https://github.com/omacom-io/omarchy-mirror)，它比最新的 Arch 软件包晚一个月，这样新的不兼容问题在给你造成麻烦之前就会被发现 | 所有人。新安装从这里开始（Apple Silicon 上为 edge，你可以在 _更新 > 通道_ 下选择 stable）。 |
-| RC | 下一个主要版本的发布候选版，用于最终验证 | 任何想帮忙做最后打磨的人。来 Discord 的 #omarchy-release-candidates 频道一起聊吧。 |
-| edge | 最新的 Omarchy 开发构建，以及一发布就能用上的最新 Arch 软件包 | 熟悉 Linux、知道如何恢复出问题的系统，并想帮忙尽早发现问题的人。 |
-| dev | Omarchy 直接链接到 `~/omarchy` 中源代码的 git 检出，并搭配 edge 软件包 | 直接参与 Omarchy 开发、且愿意容忍损坏的经验丰富的 Linux 用户。 |
-
-使用 Omarchy 菜单中的 _更新 > 通道_ 在通道之间切换，或在终端中运行 `omarchy channel set <stable|rc|edge|dev>`，用 `omarchy channel current` 查看你当前在哪里。
-
 ### 切换内核
 
 内核是 Linux 的核心，是与你的硬件打交道的那部分。Omarchy 引导它自己的 `linux-omarchy` 内核，但你可以在它旁边保留安装其他内核，比如原装的 Arch `linux` 内核，或你正在测试的实验性构建。

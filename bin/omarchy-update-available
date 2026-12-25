@@ -70,7 +70,7 @@ fi
 # one or both installed packages still contain an older runtime.
 if [[ -n ${OMARCHY_SOURCE_PATH:-} && -n ${downstream_remote:-} ]]; then
   if source_count=$(git -C "$dev_checkout" rev-list --count HEAD) &&
-    source_sha=$(git -C "$dev_checkout" rev-parse --short HEAD) &&
+    source_sha=$(git -C "$dev_checkout" rev-parse HEAD) &&
     [[ $(git -C "$dev_checkout" branch --show-current) == "local" ]]; then
     expected_version="dev.local.$source_count.$source_sha"
     for runtime_package in omarchy-dev omarchy-settings-dev; do

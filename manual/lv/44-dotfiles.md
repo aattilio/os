@@ -31,7 +31,11 @@ Ja sajauc savu konfigurāciju, ir trīs atsaukšanas līmeņi, no saudzīga līd
 | --- | --- | --- |
 | Viena konfigurācija | _Update > Config_ Omarchy izvēlnē | Atiestata tevis izvēlēto konfigurāciju uz Omarchy noklusējumu |
 | Visas konfigurācijas | `omarchy reinstall configs` | Atiestata katru konfigurāciju uz noklusējumu |
+<<<<<<< HEAD
 | Konfigurācijas un pakotnes | `omarchy reinstall` | Pārinstalē visas noklusējuma Omarchy pakotnes, pārslēdz tevi uz stable kanālu (edge uz Apple Silicon), pazemina visas pakotnes, kas ir pārāk jaunas, un atiestata visus konfigurācijas failus |
+=======
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Visi trīs pārraksta tavas izmaiņas konfigurācijās, ko tie atiestata, tāpēc vispirms nokopē visu, ko vēlies saglabāt.
 
@@ -82,12 +86,21 @@ Omarchy izšauj āķus dažos brīžos, un tu vari tiem piekārt savus skriptus.
 
 | Event | When it runs |
 | ----- | ------------ |
+<<<<<<< HEAD
 | `post-boot` | Uzreiz pēc darbvirsmas palaišanas |
 | `post-update` | Tuvojoties `omarchy update` beigām, pēc pakotnēm, migrācijām un pakalpojumu restartēšanas, pirms tiek atjaunināti mise rīki |
 | `pre-refresh-pacman` | Pēc tam, kad `omarchy refresh pacman` atkārtoti sinhronizē pakotņu konfigurāciju, pirms tā atjaunina pakotnes; kanāla maiņa to palaiž tajā pašā atsvaidzināšanas solī |
 | `theme-set` | Pēc motīva maiņas (motīva nosaukums `$1`) |
 | `font-set` | Pēc fonta maiņas (fonta nosaukums `$1`) |
 | `battery-low` | Kad akumulators kļūst zems (procenti `$1`) |
+=======
+| `post-boot` | Tūlīt pēc darbvirsmas startēšanas |
+| `post-update` | `omarchy update` beigu tuvumā, pēc pakotnēm, migrācijām un pakalpojumu restartēšanas, pirms mise rīki tiek atjaunināti |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+| `theme-set` | Pēc motīva maiņas (motīva nosaukums ir `$1`) |
+| `font-set` | Pēc fonta maiņas (fonta nosaukums ir `$1`) |
+| `battery-low` | Kad akumulators kļūst zems (procenti ir `$1`) |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Katrai no šīm direktorijām jau ir `.sample` fails, kas parāda āķa formu. Noņem `.sample` no nosaukuma, lai liktu tam strādāt. Lai instalētu skriptu, ko esi uzrakstījis citur, izmanto `omarchy hook install post-boot ~/my-hook`, kas to iekopē un padara izpildāmu.
 
@@ -98,4 +111,8 @@ Divas piezīmes pakotņu āķiem:
 
 ### Pašas Omarchy modificēšana
 
+<<<<<<< HEAD
 Klausies, šis ir tavs dators. Tu ar to vari darīt, ko vien vēlies. Bet ja tu uzstāj uz iekšējo Omarchy failu maiņu, neredigē `/usr/share/omarchy`. Tā vietā pārslēdzies uz dev kanālu caur _Update > Channel > Dev_. Tas saista Omarchy ar pirmkoda git izrakstu `~/omarchy`, ko vari mainīt pēc sirds patikas. Te neviens tev neteiks priekšā, ko darīt!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

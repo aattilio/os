@@ -23,7 +23,7 @@
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Τα Mac με M4 και νεότερα δεν υποστηρίζονται ακόμη. Η υποστήριξη για M4 βρίσκεται σε δοκιμή στο κανάλι edge και έρχεται στη συνέχεια. Το πρόγραμμα εγκατάστασης ελέγχει το Mac σας πριν αλλάξει οτιδήποτε.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Σε οποιοδήποτε Mac με Apple Silicon, συμπεριλαμβανομένων των M4 και νεότερων, μπορείτε να τρέξετε το Omarchy σε μια εικονική μηχανή με το [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@
 ### Καλό να γνωρίζετε
 
 - Σε MacBook με M1 και M2, ξυπνήστε τη συσκευή από την αναστολή λειτουργίας ανοίγοντας το καπάκι ή πατώντας το κουμπί λειτουργίας.
-- Οι νέες εγκαταστάσεις ξεκινούν στο edge [κανάλι](47-updates.md#four-channels). Υπάρχει ένα σταθερό κανάλι όπως σε κάθε άλλο μηχάνημα με Omarchy: κάντε την αλλαγή στο _Update > Channel_ στο μενού του Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Η αδρανοποίηση και το Secure Boot δεν είναι διαθέσιμα σε Mac με Apple Silicon.
 - Ερωτήσεις ή προβλήματα: ρωτήστε στο [Discord](https://discord.gg/tXFUdasqhY).
 
-Το [README του προγράμματος εγκατάστασης](https://github.com/omacom/omarchy-mac-installer#readme) καλύπτει τα κανάλια εκδόσεων, την ενημέρωση του προγράμματος εγκατάστασης και την αφαίρεση του Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Mac με Intel
 

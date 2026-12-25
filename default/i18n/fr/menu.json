@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "Canal"
-  },
   "update.config": {
     "label": "Configuration",
     "title": "Réinitialiser par défaut"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "Heure"
-  },
-  "update.channel.stable": {
-    "label": "Stable"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "Dev"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "Outils de jeu",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "Dock"
   },
   "update.process.browser": {
     "label": "Navigateur"

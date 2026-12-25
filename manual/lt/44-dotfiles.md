@@ -29,9 +29,15 @@ Jei sugadinsite savo konfigūraciją, yra trys anuliavimo lygiai – nuo švelna
 
 | Kas | Kaip | Ką tai daro |
 | --- | --- | --- |
+<<<<<<< HEAD
 | Viena konfigūracija | _Atnaujinimas > Konfigūracija_ Omarchy meniu | Atkuria jūsų pasirinktą konfigūraciją į Omarchy numatytąją |
 | Visos konfigūracijos | `omarchy reinstall configs` | Atkuria kiekvieną konfigūraciją į numatytąją |
 | Konfigūracijos ir paketai | `omarchy reinstall` | Iš naujo įdiegia visus numatytuosius Omarchy paketus, perjungia jus į stabilų kanalą (edge Apple Silicon įrenginiuose), pažemina visus per naujus paketus ir atkuria visus konfigūracijos failus |
+=======
+| Viena konfigūracija | _Atnaujinimas > Konfigūracija_ „Omarchy“ meniu | Grąžina pasirinktą konfigūraciją į „Omarchy“ numatytąją |
+| Visos konfigūracijos | `omarchy reinstall configs` | Grąžina kiekvieną konfigūraciją į numatytąją |
+| Configs and packages | `omarchy reinstall` | Reinstalls the default Omarchy packages from the local source, downgrades any packages that are too new, and resets all the configuration files |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Visi trys perrašo jūsų pačių pakeitimus atkuriamose konfigūracijose, todėl pirmiausia nukopijuokite viską, ką norite išsaugoti.
 
@@ -82,12 +88,21 @@ Omarchy suaktyvina hook'us keliais momentais, o jūs galite prie jų prikabinti 
 
 | Įvykis | Kada jis paleidžiamas |
 | ----- | ------------ |
+<<<<<<< HEAD
 | `post-boot` | Iš karto paleidus darbalaukį |
 | `post-update` | Arti `omarchy update` pabaigos, po paketų, migracijų ir paslaugų perkrovimų, prieš atnaujinant mise įrankius |
 | `pre-refresh-pacman` | Po to, kai `omarchy refresh pacman` iš naujo sinchronizuoja paketų konfigūraciją, prieš jam atnaujinant paketus; perjungiant kanalą jis paleidžiamas to paties atnaujinimo žingsnio metu |
 | `theme-set` | Pakeitus temą (temos pavadinimas `$1`) |
 | `font-set` | Pakeitus šriftą (šrifto pavadinimas `$1`) |
 | `battery-low` | Kai akumuliatoriaus įkrova tampa maža (procentinė dalis `$1`) |
+=======
+| `post-boot` | Iškart po to, kai darbalaukis paleidžiamas |
+| `post-update` | Beveik `omarchy update` pabaigoje, po paketų, migracijų ir paslaugų paleidimo iš naujo, prieš atnaujinant mise įrankius |
+| `pre-refresh-pacman` | After `omarchy refresh pacman` re-syncs the package config, before it updates packages |
+| `theme-set` | Po temos pakeitimo (temos pavadinimas yra `$1`) |
+| `font-set` | Po šrifto pakeitimo (šrifto pavadinimas yra `$1`) |
+| `battery-low` | Kai akumuliatorius išsenka (procentinė dalis yra `$1`) |
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)
 
 Kiekviename iš tų katalogų jau yra `.sample` failas, rodantis hook'o formą. Pašalinkite `.sample` iš pavadinimo, kad jis pradėtų veikti. Norėdami įdiegti scenarijų, kurį parašėte kitur, naudokite `omarchy hook install post-boot ~/my-hook` – ji jį nukopijuos ir padarys vykdomąjį.
 
@@ -98,4 +113,8 @@ Dvi pastabos dėl paketų hook'ų:
 
 ### Pačios Omarchy modifikavimas
 
+<<<<<<< HEAD
 Klausykite, tai jūsų kompiuteris. Galite su juo daryti ką tik norite. Bet jei būtinai norite keisti vidinius Omarchy failus, neredaguokite `/usr/share/omarchy`. Vietoj to perjunkite į dev kanalą per _Atnaujinimas > Kanalas > Dev_. Taip Omarchy susiejama su git šaltinio kodo kopija `~/omarchy`, kurią galite keisti kiek tik širdis geidžia. Niekas čia jums nenurodinės, ką daryti!
+=======
+Look, this is your computer. If you need to change Omarchy's internals, use a separate development checkout and set `OMARCHY_SOURCE_PATH` to it; don't edit `/usr/share/omarchy` directly. `omarchy update` rebuilds the local runtime from that checkout.
+>>>>>>> b5f4d43aa9 (Consolidate to single local channel and add local update runner)

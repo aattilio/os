@@ -854,9 +854,6 @@
   "update.omarchy": {
     "label": "Omarchy"
   },
-  "update.channel": {
-    "label": "頻道"
-  },
   "update.config": {
     "label": "設定",
     "title": "重設為預設"
@@ -876,18 +873,6 @@
   },
   "update.time": {
     "label": "時間"
-  },
-  "update.channel.stable": {
-    "label": "穩定版"
-  },
-  "update.channel.rc": {
-    "label": "RC"
-  },
-  "update.channel.edge": {
-    "label": "Edge"
-  },
-  "update.channel.dev": {
-    "label": "開發版"
   },
   "update.process.hyprsunset": {
     "label": "Hyprsunset"
@@ -1362,9 +1347,6 @@
   "remove.gaming.tools": {
     "label": "遊戲工具",
     "description": "MangoHud, Gamescope, GameMode"
-  },
-  "update.config.dock": {
-    "label": "Dock"
   },
   "update.process.browser": {
     "label": "瀏覽器"

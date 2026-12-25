@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# The local channel's updates are source-driven: omarchy update merges
-# upstream and aattilio/local into the persistent checkout, then rebuilds the
-# runtime from it (docs/local-runtime.md). Without the checkout, a machine
+# The local source's updates are source-driven: omarchy update fast-forwards
+# the persistent checkout to the published aattilio/os:local ref, then rebuilds
+# the runtime from it (docs/local-runtime.md). Without the checkout, a machine
 # installed from the local ISO falls back to upstream's packaged runtime and
 # silently loses every local change on the first upgrade. Seed the checkout
 # and point /etc/omarchy.conf at it.

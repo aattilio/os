@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # omarchy:summary=Upgrade a legacy Omarchy install to the package-backed Omarchy quattro layout.
-# omarchy:args=[--yes] [--reboot] [--dev] [--channel stable|rc|edge] [--user USER]
+# omarchy:args=[--yes] [--reboot] [--dev] [--user USER]
 # omarchy:examples=omarchy upgrade to quattro | omarchy upgrade to quattro --dev
 # omarchy:requires-sudo=true
 
@@ -9,7 +9,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: omarchy-upgrade-to-quattro [--yes] [--reboot] [--dev] [--channel stable|rc|edge] [--user USER]
+Usage: omarchy-upgrade-to-quattro [--yes] [--reboot] [--dev] [--user USER]
 
 Upgrade any pre-quattro Omarchy install to the package-backed Omarchy quattro layout.
 This script is intentionally self-contained so it can be shipped as a command
@@ -18,8 +18,7 @@ in Omarchy 3.8.x or run directly with curl | bash on older systems.
 Options:
   -y, --yes                 Do not prompt before upgrading
   --reboot                  Reboot automatically after a successful upgrade
-  --dev                     Use dev packages [omarchy-dev / omarchy-settings-dev] (uses edge channel)
-  --channel stable|rc|edge  Override the default stable Omarchy package channel
+  --dev                     Use dev packages [omarchy-dev / omarchy-settings-dev] (the downstream default)
   --user USER               User account to refresh after package install
   -h, --help                Show this help
 USAGE
@@ -38,44 +37,19 @@ fail() {
   exit 1
 }
 
-normalize_channel() {
-  case "${1:-}" in
-    stable|master|main) echo stable ;;
-    rc) echo rc ;;
-    edge|dev) echo edge ;;
-    *) return 1 ;;
-  esac
-}
-
-valid_channel() {
-  normalize_channel "$1" >/dev/null 2>&1
-}
-
-# The channel the legacy install is already on, read the way
-# omarchy-version-channel reads it. Order matters: mirror.omarchy.org is a
-# substring of both of the others.
-detect_installed_channel() {
-  [[ -f /etc/pacman.d/mirrorlist ]] || return 1
-
-  if grep -q 'https://stable-mirror.omarchy.org/' /etc/pacman.d/mirrorlist; then
-    echo stable
-  elif grep -q 'https://rc-mirror.omarchy.org/' /etc/pacman.d/mirrorlist; then
-    echo rc
-  elif grep -q 'https://mirror.omarchy.org/' /etc/pacman.d/mirrorlist; then
-    echo edge
-  else
-    return 1
-  fi
-}
-
-channel_override="${OMARCHY_UPGRADE_CHANNEL:-}"
-channel_override_cli=0
+# This downstream upgrader always uses the single local package mirror.
+# OMARCHY_UPGRADE_CHANNEL and --channel are intentionally not supported.
+if [[ -n ${OMARCHY_UPGRADE_CHANNEL:-} ]]; then
+  fail "Channel selection has been removed; this install uses only the downstream local source."
+fi
 target_user="${OMARCHY_INSTALL_USER:-}"
 yes=0
 auto_reboot=0
 boot_cmdline_unsafe=0
 kernel_cmdline_root_checked=0
-use_dev_packages=${OMARCHY_UPGRADE_DEV:-0}
+# This downstream upgrader installs the published local runtime by default;
+# legacy edge/rc installs must not silently fall back to release packages.
+use_dev_packages=${OMARCHY_UPGRADE_DEV:-1}
 
 while (($#)); do
   case "$1" in
@@ -92,9 +66,7 @@ while (($#)); do
       shift
       ;;
     --channel)
-      channel_override="${2:-}"
-      channel_override_cli=1
-      shift 2
+      fail "Channel selection has been removed; this install uses only the downstream local source."
       ;;
     --user)
       target_user="${2:-}"
@@ -111,42 +83,15 @@ while (($#)); do
 done
 
 case "$use_dev_packages" in
-  1|true|yes|on) use_dev_packages=1 ;;
-  0|false|no|off|"") use_dev_packages=0 ;;
+  1|true|yes|on|"") use_dev_packages=1 ;;
+  0|false|no|off) use_dev_packages=0 ;;
   *) fail "Invalid OMARCHY_UPGRADE_DEV value '$use_dev_packages'. Use 1/0, true/false, or pass --dev." ;;
 esac
 
-# Land on the Quattro equivalent of wherever the machine already is, unless the
-# caller said otherwise. Stable machines get the production packages off the
-# stable channel. rc and edge machines stay on their own mirror, but take the
-# dev packages, because that is where Quattro lives until it ships.
-if [[ -z $channel_override ]] && (( ! use_dev_packages )); then
-  case "$(detect_installed_channel || true)" in
-    stable) channel_override=stable ;;
-    rc) channel_override=rc use_dev_packages=1 ;;
-    edge) channel_override=edge use_dev_packages=1 ;;
-  esac
-fi
-
-if (( use_dev_packages )); then
-  # The dev packages are only published to the edge package repo, which the rc
-  # and edge channels both point at; only stable is incompatible. rc keeps its
-  # own Arch mirror either way.
-  if [[ -n $channel_override ]]; then
-    if ! valid_channel "$channel_override"; then
-      fail "Invalid channel '$channel_override'. Use stable, rc, or edge."
-    fi
-    if [[ $(normalize_channel "$channel_override") == stable ]]; then
-      fail "--dev needs the edge package repo; use --channel rc or --channel edge."
-    fi
-  else
-    channel_override=edge
-  fi
-fi
-
-if { [[ -n $channel_override ]] || (( channel_override_cli )); } && ! valid_channel "$channel_override"; then
-  fail "Invalid channel '$channel_override'. Use stable, rc, or edge."
-fi
+# There is exactly one downstream package source. --dev changes only the
+# package names; it never selects another repository or release stream.
+mirror_server='https://mirror.omarchy.org/$repo/os/$arch'
+package_server='https://pkgs.omarchy.org/edge/$arch'
 
 if ! command -v pacman >/dev/null 2>&1; then
   fail "This upgrade is only supported on Arch/Omarchy systems with pacman."
@@ -315,23 +260,6 @@ discover_hyprland_signature() {
   printf '%s\n' "${candidates[0]}"
 }
 
-channel=$(normalize_channel "${channel_override:-stable}")
-
-case "$channel" in
-  stable)
-    mirror_server='https://stable-mirror.omarchy.org/$repo/os/$arch'
-    package_server='https://pkgs.omarchy.org/stable/$arch'
-    ;;
-  rc)
-    mirror_server='https://rc-mirror.omarchy.org/$repo/os/$arch'
-    package_server='https://pkgs.omarchy.org/edge/$arch'
-    ;;
-  edge)
-    mirror_server='https://mirror.omarchy.org/$repo/os/$arch'
-    package_server='https://pkgs.omarchy.org/edge/$arch'
-    ;;
-esac
-
 if (( ! yes )); then
   printf '\033[2J\033[3J\033[H' >/dev/tty
   cat <<EOF
@@ -390,8 +318,8 @@ fi
 
 backup_suffix=$(date +%Y%m%d%H%M%S)
 
-configure_pacman_channel() {
-  log "Configuring Omarchy pacman repositories ($channel)"
+configure_pacman_repositories() {
+  log "Configuring the downstream local Omarchy package repositories"
 
   as_root install -d -m 0755 /etc/pacman.d
   if [[ -f /etc/pacman.d/mirrorlist ]]; then
@@ -405,8 +333,8 @@ configure_pacman_channel() {
 
   as_root cp -f /etc/pacman.conf "/etc/pacman.conf.omarchy-upgrade-to-quattro.$backup_suffix.bak"
 
-  # Replace the normal Omarchy package repository. Dev package mode uses the
-  # edge channel and resolves omarchy-dev / omarchy-settings-dev from [omarchy].
+  # Replace the normal Omarchy package repository. Dev package mode resolves
+  # omarchy-dev / omarchy-settings-dev from the local [omarchy] mirror.
   local tmp
 
   tmp=$(mktemp)
@@ -446,7 +374,7 @@ install_keyrings() {
   # database's checksum and abort --noconfirm transactions as "corrupted".
   as_root find /var/cache/pacman/pkg -maxdepth 1 -name 'omarchy-*' -delete 2>/dev/null || true
 
-  # -Syy forces the database download. configure_pacman_channel just repointed
+  # -Syy forces the database download. configure_pacman_repositories just repointed
   # the mirrors, and a plain -Sy keeps the legacy database whenever the new
   # server's copy isn't newer, leaving stale checksums that no amount of
   # re-downloading can satisfy.
@@ -699,7 +627,7 @@ configure_snapper_policy() {
 }
 
 configure_lock_authentication() {
-  # The upgrade runs against whatever the channel currently ships, which can
+  # The upgrade runs against whatever the local source currently ships, which can
   # still predate the rename of omarchy-setup-lock to omarchy-apply-lock.
   local apply_lock="" candidate
   for candidate in /usr/share/omarchy/bin/omarchy-{apply,setup}-lock; do
@@ -1393,7 +1321,7 @@ should_enable_autologin() {
 }
 
 # SDDM's login as before greetd, autologin included. The omarchy package of a
-# channel without greetd ships its theme, 10-theme.conf and 10-wayland.conf.
+# local package set without greetd ships its theme, 10-theme.conf and 10-wayland.conf.
 normalize_sddm_login() {
   local login_user="$1"
 
@@ -1454,7 +1382,7 @@ normalize_login() {
   should_enable_autologin && autologin=(--autologin)
 
   # greetd replaces SDDM once its configuration is written, as the splash
-  # migration does it. Without greetd on the channel, or if the switch fails,
+  # migration does it. Without greetd in the local package set, or if the switch fails,
   # SDDM stays, for that migration to switch once it can. Neither is stopped,
   # so this session survives until the reboot.
   if package_installed_exact greetd &&
@@ -1463,7 +1391,7 @@ normalize_login() {
     as_root systemctl disable sddm.service >/dev/null 2>&1 || true
     as_root rm -f /etc/sddm.conf.d/autologin.conf /etc/sddm.conf.d/99-omarchy-login.conf
   else
-    warn "greetd is not on this channel yet or could not be set up; SDDM stays the login screen."
+    warn "greetd is not in the local package set yet or could not be set up; SDDM stays the login screen."
     normalize_sddm_login "$login_user"
   fi
 }
@@ -1495,7 +1423,7 @@ apply_system_transition() {
   # root-equivalent, so it is opt-in now (Setup > Security > Sudoless Docker);
   # re-granting it on upgrade would silently undo that default for everyone.
 
-  # A channel's base list may still pick the stock power-profiles-daemon, whose
+  # The local base list may still pick the stock power-profiles-daemon, whose
   # powerprofilesctl runs mise's python3; the Omarchy build ships it fixed.
   if [[ -f /usr/bin/powerprofilesctl ]]; then
     as_root sed -i '/env python3/ c\#!/bin/python3' /usr/bin/powerprofilesctl || true
@@ -2342,7 +2270,7 @@ if command -v xdg-mime >/dev/null 2>&1; then
 fi
 
 # This script is fetched from the branch and runs against whatever packaged
-# tree the channel currently serves, so the packaged tree can be older than the
+# tree the local source currently serves, so the packaged tree can be older than the
 # script. The completion markers are written directly rather than through
 # omarchy-done, because a command missing from an older build would abort the
 # upgrade two thirds of the way through.
@@ -2469,7 +2397,7 @@ upgrade_started=1
 # popups in the running session.
 suppress_hyprland_config_reload
 create_pre_upgrade_snapshot
-configure_pacman_channel
+configure_pacman_repositories
 install_keyrings
 remove_legacy_installer_package
 remove_legacy_limine_configs

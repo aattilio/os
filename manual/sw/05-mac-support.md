@@ -23,7 +23,7 @@ Inaendeshwa kwenye Mac hizi:
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-Mac za M4 na mpya zaidi bado haziungwi mkono. Usaidizi wa M4 unajaribiwa kwenye channel ya edge na unakuja baadaye. Kisakinishi hukagua Mac yako kabla hakijabadilisha chochote.
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 Kwenye Mac yoyote ya Apple Silicon, ikiwa ni pamoja na M4 na mpya zaidi, unaweza kuendesha Omarchy kwenye mashine pepe ukitumia [Try Omarchy](https://github.com/omacom/try-omarchy).
 
@@ -56,11 +56,11 @@ Izime, kisha shikilia kitufe cha kuwasha hadi chaguo za kuwasha zionekane na uch
 ### Mambo ya kujua
 
 - Kwenye MacBook za M1 na M2, iamshwe kutoka usingizini kwa kufungua kifuniko au kubonyeza kitufe cha kuwasha.
-- Usakinishaji mpya huanza kwenye [channel](47-updates.md#four-channels) ya edge. Kuna channel thabiti kama kwenye kila mashine nyingine ya Omarchy: ibadilishe chini ya _Update > Channel_ katika menyu ya Omarchy.
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Hibernation na Secure Boot hazipatikani kwenye Mac za Apple Silicon.
 - Maswali au matatizo: uliza katika [Discord](https://discord.gg/tXFUdasqhY).
 
-[README ya kisakinishi](https://github.com/omacom/omarchy-mac-installer#readme) inaeleza kuhusu channel za matoleo, kusasisha kisakinishi na kuondoa Omarchy.
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Mac za Intel
 

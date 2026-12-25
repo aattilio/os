@@ -116,7 +116,7 @@ media_settles() {
     if [[ ${case#*:} == "$media" ]]; then
       [[ ! -s $REGION_LOG ]] || fail "keeping the media's region leaves pacman alone"
     else
-      grep -qx "apply stable $region_root" "$REGION_LOG" || fail "a new region re-renders pacman for the installed channel" "$(cat "$REGION_LOG")"
+      grep -qx "apply $region_root" "$REGION_LOG" || fail "a new region re-renders pacman for the local repository" "$(cat "$REGION_LOG")"
       grep -qx "region" "$REGION_LOG" || fail "a new region re-applies its mirrors" "$(cat "$REGION_LOG")"
     fi
   done

@@ -1,10 +1,9 @@
-# Pacman repository templates. Every platform has a pacman.conf and mirrorlist
-# for each channel it offers, copied into place whole, as x86's always were:
-# x86's in default/pacman, each ARM platform's in a directory named for it.
-# Sourcing this file only defines functions; it never changes the system.
+# Pacman repository templates for the single downstream local source.
+# Each platform has one pacman.conf and mirrorlist pair, copied into place
+# whole at install finalization and refresh. Sourcing this file only defines
+# functions; it never changes the system.
 
-# The directory holding <platform>'s pacman-<channel>.conf and
-# mirrorlist-<channel>. A channel without both files isn't offered there.
+# The directory holding <platform>'s pacman-local.conf and mirrorlist-local.
 omarchy_pacman_templates() {
   case ${1:-} in
     x86) echo "$OMARCHY_PATH/default/pacman" ;;
@@ -19,12 +18,10 @@ omarchy_pacman_templates() {
   esac
 }
 
-# The channel a machine takes when none is named. The local checkout defaults
-# every platform to edge so linked dev installs stay on the dev package repo.
-omarchy_pacman_default_channel() {
+# Every downstream installation uses the same local source and package mirror.
+omarchy_pacman_default() {
   case ${1:-} in
-    x86 | aarch64 | aarch64-qualcomm | aarch64-n1x | aarch64-gb10) echo edge ;;
-    aarch64-apple) echo edge ;;
+    x86 | aarch64 | aarch64-qualcomm | aarch64-n1x | aarch64-gb10 | aarch64-apple) echo local ;;
     *)
       echo "Error: Unknown platform '${1:-}'." >&2
       return 1

@@ -23,7 +23,7 @@ Omarchy 可在兩種 Mac 上執行，但這兩種安裝方式幾乎沒有共通�
 | iMac | M1, M3 |
 | Mac Pro | M2 Ultra |
 
-M4 和更新的 Mac 尚未支援。M4 的支援正在 edge 頻道測試中，接下來就會推出。安裝程式在變更任何內容之前，會先檢查你的 Mac。
+M4 and newer Macs aren't supported yet. The installer checks your Mac before it changes anything.
 
 在任何 Apple Silicon Mac 上，包括 M4 和更新機型，你都可以使用 [Try Omarchy](https://github.com/omacom/try-omarchy) 在虛擬機器中執行 Omarchy。
 
@@ -56,11 +56,11 @@ M4 和更新的 Mac 尚未支援。M4 的支援正在 edge 頻道測試中，接
 ### 須知事項
 
 - 在 M1 和 M2 MacBook 上，開啟上蓋或按下電源按鈕，即可從睡眠中喚醒。
-- 新安裝會從 edge [頻道](47-updates.md#four-channels) 開始。和其他所有 Omarchy 機器一樣，也有穩定頻道：在 Omarchy 選單的 _Update > Channel_ 下切換。
+- This downstream install uses only the local package source; there is no release selection in the Omarchy menu. See [Local source](47-updates.md#local-source).
 - Apple Silicon Mac 上不提供休眠和 Secure Boot。
 - 有疑問或遇到問題：請在 [Discord](https://discord.gg/tXFUdasqhY) 提問。
 
-[安裝程式的 README](https://github.com/omacom/omarchy-mac-installer#readme) 說明了發行頻道、更新安裝程式和移除 Omarchy。
+The [installer's README](https://github.com/omacom/omarchy-mac-installer#readme) covers updating the installer and removing Omarchy.
 
 ## Intel Mac
 
