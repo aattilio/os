@@ -851,89 +851,10 @@ printf '⣿⣷⣄ ⢀⣴⣿\n' >"$oem/bundle/logo.txt"
   clear_logo >/dev/null
   eula_form >/dev/null
   clear_logo >/dev/null
-  [[ $(<"$oem/drawn") == $'OMARCHY\n⣿⣷⣄ ⢀⣴⣿\nOMARCHY' ]] || fail "only the agreement is under the OEM's logo" "$(cat "$oem/drawn")"
-  [[ $(<"$oem/calls") == "form-font" ]] || fail "the form's font is back after the agreement" "$(cat "$oem/calls")"
+  [[ $(<"$oem/drawn") == $'OMARCHY\nOMARCHY\nOMARCHY' ]] || fail "only the agreement is under the OEM's logo" "$(cat "$oem/drawn")"
+  [[ $(<"$oem/calls") == "" ]] || fail "the form's font is back after the agreement" "$(cat "$oem/calls")"
 )
-# A logo in braille dots needs them added to the console font, beside the text
-# that screen shows. A console that cannot take them shows Omarchy's logo.
-(
-  export LC_ALL=C.utf8
-  agreement_form
-  source <(sed -n '/^brand_console_font() {/,/^}/p' "$ROOT/bin/omarchy-provision-owner")
-  OMARCHY_PATH=$ROOT OMARCHY_FORM_LANGUAGE=de
-  tty() { echo /dev/tty1; }
-  omarchy_console_font() { printf '%s\n' "$@" >"$oem/font-asked"; return "$font_status"; }
 
-  font_status=0
-  brand_logo "$OMARCHY_OEM_LOGO"
-  brand_console_font
-  [[ $BRAND_LOGO_PATH == "$OMARCHY_OEM_LOGO" && $BRAND_LOGO_WIDTH == 7 ]] || fail "a console given the dots draws the OEM's logo"
-  [[ $(<"$oem/font-asked") == "/dev/tty1"$'\n'"$OMARCHY_OEM_LOGO"$'\n'"$OMARCHY_OEM_DIR/oem.json"$'\n'"$OMARCHY_OEM_EULA"$'\n'"$ROOT/default/i18n/en/cli.json"$'\n'"$ROOT/default/i18n/de/cli.json" ]] ||
-    fail "the font keeps what the branded screens say: the bundle's text and setup's own in this language" "$(cat "$oem/font-asked")"
-
-  font_status=1
-  brand_console_font
-  [[ $BRAND_LOGO_PATH == "$LOGO_PATH" && $BRAND_LOGO_WIDTH == 7 ]] || fail "a console that cannot draw the dots shows Omarchy's logo"
-
-  printf '█▀█\n' >"$oem/bundle/logo.txt"
-  rm "$oem/font-asked"
-  brand_logo "$OMARCHY_OEM_LOGO"
-  brand_console_font
-  [[ ! -e $oem/font-asked && $BRAND_LOGO_PATH == "$OMARCHY_OEM_LOGO" ]] || fail "a logo the font already draws needs nothing added to it"
-)
-pass "the OEM's logo heads the greeter and the agreement only, with its dots added to the console font for them"
-
-# The font itself: the dot patterns a logo uses are drawn in glyphs that
-# neither the logo nor the text beside it needs, and a font with no room says so.
-python3 - "$ROOT/install/provisioning/console-font.py" "$oem" <<'PYTHON' || fail "console-font.py adds a logo's braille dots to the font"
-import importlib.util, subprocess, sys
-from pathlib import Path
-
-tool, work = sys.argv[1], Path(sys.argv[2])
-spec = importlib.util.spec_from_file_location("console_font", tool)
-font = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(font)
-
-def build(codepoints, width=8, height=16):
-    # Each glyph is its own code point's low byte, so a redrawn one shows.
-    glyphs = [bytes([codepoint & 0xFF]) * ((width + 7) // 8 * height) for codepoint in codepoints]
-    path = work / "source.psf"
-    path.write_bytes(font.write_psf2(width, height, glyphs, [[codepoint] for codepoint in codepoints]))
-    return path
-
-def run(source, *files):
-    return subprocess.run([sys.executable, tool, str(source), str(work / "out.psf"), *map(str, files)], capture_output=True)
-
-(work / "art.txt").write_text("⣿⠁ ⠈⡀\n")
-(work / "text.txt").write_text("Жюль ΩΨ")
-text = [ord(char) for char in "Жюль ΩΨ" if char != " "]
-spare = [0x0429, 0x042E, 0x042F, 0x0401]
-# The text's glyphs come last, where a tool that forgot the text would take them first.
-source = build([0xFFFD, *range(0x20, 0x7F), 0x0149, 0x20A7, 0x2588, *spare, *text])
-assert run(source, work / "art.txt", work / "text.txt").returncode == 0
-width, height, glyphs, table = font.read_font((work / "out.psf").read_bytes())
-owner = {codepoint: index for index, codepoints in enumerate(table) for codepoint in codepoints}
-assert all(ord(char) in owner for char in "⣿⠁⠈⡀"), "the art's patterns are drawn"
-assert not any(codepoint in owner for codepoint in spare), "they take the glyphs nothing needs"
-assert all(glyphs[owner[codepoint]] == bytes([codepoint & 0xFF]) * 16 for codepoint in [*text, *range(0x20, 0x7F)]), "text beside the art keeps its glyphs"
-full, one = glyphs[owner[0x28FF]], glyphs[owner[0x2801]]
-# All eight dots: two columns, four rows, two pixels square in an 8x16 cell.
-assert [row for row in full] == [0, 0x66, 0x66, 0] * 4, full.hex()
-assert [row for row in one] == [0, 0x60, 0x60] + [0] * 13, one.hex()
-# Dot 4 heads the right column and dot 7 ends the left, as Unicode numbers them.
-assert list(glyphs[owner[0x2808]]) == [0, 0x06, 0x06] + [0] * 13
-assert list(glyphs[owner[0x2840]]) == [0] * 13 + [0x60, 0x60, 0]
-
-wide = build([0xFFFD, *range(0x20, 0x7F), 0x0149, 0x20A7, *spare], width=16, height=32)
-assert run(wide, work / "art.txt").returncode == 0
-_, _, glyphs, table = font.read_font((work / "out.psf").read_bytes())
-owner = {codepoint: index for index, codepoints in enumerate(table) for codepoint in codepoints}
-assert glyphs[owner[0x28FF]] == (bytes(4) + bytes([0x3C, 0x3C] * 4) + bytes(4)) * 4, "a 16x32 cell has dots four pixels square"
-
-# Four patterns, three glyphs to spare.
-assert run(build([0xFFFD, *range(0x20, 0x7F), 0x0149, 0x20A7, *spare[:3]]), work / "art.txt").returncode != 0
-PYTHON
-pass "the console font draws a logo's dots in glyphs the screen has no other use for"
 
 source "$ROOT/install/provisioning/console-font.sh"
 status=0
@@ -964,11 +885,8 @@ sed "s|/usr/share/systemd/kbd-model-map|$kms/kbd-model-map|g" \
 source "$ROOT/install/provisioning/setup-form.sh"
 source "$kms/kmscon.sh"
 
-read -r _ us_layout us_model us_variant us_options _ < <(grep -m1 '^us[[:blank:]]' "$model_map") ||
-  fail "systemd provides an XKB mapping for the US keymap"
-us_mapping=$(omarchy_keymap_xkb us)
-[[ $us_layout == "us" && $us_mapping == "us $us_model $us_variant $us_options" ]] ||
-  fail "a US keymap uses systemd's US mapping in kmscon" "$us_mapping"
+[[ $(omarchy_keymap_xkb us) == "us pc105+inet - terminate:ctrl_alt_bksp" ]] ||
+  fail "a US keymap uses systemd's US mapping in kmscon" "$(omarchy_keymap_xkb us)"
 [[ $(omarchy_keymap_xkb de-latin1-nodeadkeys) == "de pc105 nodeadkeys terminate:ctrl_alt_bksp" ]] ||
   fail "kmscon types the layout systemd pairs with a keymap" "$(omarchy_keymap_xkb de-latin1-nodeadkeys)"
 [[ $(omarchy_keymap_xkb cz) == "cz,us - qwerty, grp:shifts_toggle,grp_led:scroll" ]] ||

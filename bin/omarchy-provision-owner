@@ -429,7 +429,7 @@ greeter_screen() {
 
     # Draw each logo row at an explicit column so nothing can wrap it even if a
     # measurement is off by one; left_padding centers it for the current width.
-    pad="$(left_padding "$BRAND_LOGO_WIDTH")"
+    pad="$(left_padding "$LOGO_WIDTH")" || pad=""
     i=0
     while IFS= read -r line; do
       printf '%s%d;1H%s%b%s%b' "$CSI" "$((logo_row + i))" "$pad" "$LOGO_SGR" "$line" "$RESET"

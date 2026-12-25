@@ -40,7 +40,7 @@ omarchy_path=$tmp/omarchy
 mkdir -p "$stub_bin" "$omarchy_path/config"
 cp "$ROOT/config/chromium-flags.conf" "$omarchy_path/config/"
 cp "$ROOT/config/brave-origin-flags.conf" "$omarchy_path/config/"
-for command in omarchy-pkg-add omarchy-pkg-aur-add omarchy-pkg-drop omarchy-install-gaming-gpu-lib32; do
+for command in omarchy-pkg-add omarchy-pkg-add-curated omarchy-pkg-aur-add omarchy-pkg-drop omarchy-install-gaming-gpu-lib32; do
   printf '#!/bin/bash\nprintf "%%s %%s\\n" "%s" "$*" >>"%s"\n' "$command" "$tmp/calls" >"$stub_bin/$command"
 done
 for command in omarchy-install-chromium-copy-url omarchy-install-chromium-ytdlp omarchy-theme-set-browser setsid; do
