@@ -131,18 +131,6 @@
   "appearance.workspace-layout.cycle": {
     "label": "Enabled Layouts"
   },
-  "appearance.screensaver": {
-    "label": "Screensaver"
-  },
-  "appearance.screensaver.install": {
-    "label": "Install"
-  },
-  "appearance.screensaver.update": {
-    "label": "Update"
-  },
-  "appearance.screensaver.remove": {
-    "label": "Remove"
-  },
   "appearance.top-bar": {
     "label": "Menu Bar"
   },
