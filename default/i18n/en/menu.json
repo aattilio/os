@@ -935,9 +935,6 @@
   "remove.service.tailscale": {
     "label": "Tailscale"
   },
-  "remove.service.google": {
-    "label": "Google"
-  },
   "remove.service.microsoft": {
     "label": "Microsoft"
   },
