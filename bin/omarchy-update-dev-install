@@ -202,7 +202,7 @@ for pkg in omarchy-settings-dev omarchy-dev; do
 
   (
     cd "$recipe_dir"
-    OMARCHY_SRC="$snapshot_dir" makepkg --nodeps --noconfirm --cleanbuild
+    FAKEROOTDONTTRYCHOWN=1 OMARCHY_SRC="$snapshot_dir" makepkg --nodeps --noconfirm --cleanbuild
   )
 
   built_package=$(find "$recipe_dir" -maxdepth 1 -type f \
