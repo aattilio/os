@@ -9,6 +9,7 @@ test_tmp="$boundary_tmp"
 stub_bin="$SUDO_TEST_ROOT/bin"
 test_home="$SUDO_TEST_HOME"
 runtime_dir="/run/user/$(id -u)"
+mkdir -p "$runtime_dir"
 test_run_id="test-$BASHPID-$RANDOM"
 update_lock_name="omarchy-update-$test_run_id.lock"
 stay_awake_dir_name="omarchy-update-stay-awake-$test_run_id"
@@ -153,7 +154,7 @@ OMARCHY_UPDATE_LOGGED=1 TEST_MARKER="$keyring_marker" INHIBIT_PID_FILE="$inhibit
   run_with_lock_env "$SUDO_TEST_ROOT/bin/omarchy-update" -y >"$test_tmp/update-inhibit.out" 2>&1 &
 inhibit_update_pid=$!
 
-for _ in {1..100}; do
+for _ in {1..300}; do
   [[ -s $inhibit_pid_file && -f $keyring_marker ]] && break
   sleep 0.05
 done

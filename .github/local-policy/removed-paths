@@ -45,3 +45,4 @@ default/games/vibes/neon-swarm/
 default/games/vibes.html
 default/games/vibes-server.mjs
 default/games/vibes-studio.html
+test/shell.d/game-vibes-studio-test.sh
