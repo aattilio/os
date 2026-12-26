@@ -2911,7 +2911,7 @@ pass "Zero-config voice client, security checks, barge-in frame preservation, an
 
 # 3. Verify omarchy-voice stop refuses to kill an unrelated recycled PID
 export OMARCHY_VOICE_RUNTIME_DIR="$TMP_ROOT/pid-guard"
-mkdir -p "$OMARCHY_VOICE_RUNTIME_DIR"
+mkdir -m 700 "$OMARCHY_VOICE_RUNTIME_DIR"
 sleep 30 &
 unrelated_pid=$!
 printf '%s\n' "$unrelated_pid" >"$OMARCHY_VOICE_RUNTIME_DIR/voice.pid"
