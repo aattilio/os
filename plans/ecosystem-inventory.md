@@ -7,13 +7,13 @@ Snapshot: 2026-12-24T17:08:46Z. This is a read-only GitHub inventory, not a clai
 - `aattilio/oma*` is the set returned by `gh repo list aattilio` for names beginning with `oma`: 15 repositories. `aattilio/omarchy` redirects to `aattilio/os`, so the downstream repository is tracked separately below.
 - `omacom` contains 105 visible repositories. GitHub's search API reports 7,743 open pull requests across the organization and 5,291 in `omacom/omarchy` alone. These counts are large enough that automatic merging or claiming completion would be unsafe.
 - A “roadmap path” below means a path whose name contains milestone, roadmap, sprint, or plan in the default-branch tree. It does not imply that the document is complete or current.
-- `MILESTONE.md` is the root index. `plans/local-ecosystem.md` remains the detailed downstream plan, `plans/quality-sprints.md` the quality backlog, and the C++ app plan remains the app implementation detail. This inventory is a dated snapshot and triage index, not another independent backlog.
+- `MILESTONE.md` is the root index. `plans/local-ecosystem.md` remains the detailed downstream plan, and the C++ app plan remains the app implementation detail. This inventory is a dated snapshot and triage index, not another independent backlog.
 
 ## Downstream root
 
 | Repository | Default branch | Open PRs | GitHub milestones | Local roadmap documents |
 |---|---|---:|---|---|
-| `aattilio/os` | `local` | 0 | none | `MILESTONE.md`, `plans/local-ecosystem.md`, `plans/quality-sprints.md`, `docs/superpowers/plans/2026-12-04-omarchy-cpp-apps-monorepo.md` |
+| `aattilio/os` | `local` | 0 | none | `MILESTONE.md`, `plans/local-ecosystem.md`, `docs/superpowers/plans/2026-12-04-omarchy-cpp-apps-monorepo.md` |
 
 ## `aattilio/oma*` inventory
 
