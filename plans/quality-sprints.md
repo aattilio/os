@@ -66,7 +66,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** changes simplify a real maintenance path and pass focused checks without creating a second source of truth.
 
-**Applied (2026-12-26):** Bash helpers moved from `helpers/` to `scripts/` directories, isolated Python, Lua, JavaScript and PowerShell files moved into `py/`, `lua/`, `js/` and `ps1/` directories, and all callers, tests, packaging references and documentation were updated. The upstream default branch is resolved dynamically with `git ls-remote --symref` in the CI sync, updater and workflows, removing hardcoded `quattro` from operational code. The extended Omarchy wordmark was replaced by the 15×15 glyph in SVG, PNG, text, Braille, splash, startup, provisioning and branding. A diverged `/omarchy` checkout now preserves unpublished commits on a backup branch and reconciles to the published tip instead of blocking updates.
+**Status (2026-12-26):** considered addressed (user). Removed a stale `show-logo-test.sh` reference from `docs/local-runtime.md`; the earlier reorganization, dynamic upstream-branch resolution, wordmark replacement and `/omarchy` recovery work remains recorded above.
 
 ## Sprint 8: Reliable test fixtures
 
