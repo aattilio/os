@@ -8,12 +8,41 @@ checkout=${OMARCHY_SOURCE_PATH:-/omarchy}
 interval=${OMARCHY_LOCAL_WATCH_INTERVAL:-300}
 once=${OMARCHY_LOCAL_WATCH_ONCE:-0}
 
+# A non-blocking lock keeps two watcher instances from running the update
+# sequence at the same time. A second instance exits instead of waiting.
+lock_dir="${XDG_RUNTIME_DIR:-/tmp/omarchy-$EUID}"
+lock_path="$lock_dir/omarchy-local-watch.lock"
+ensure_lock_dir() {
+  if [[ -z ${XDG_RUNTIME_DIR:-} && ! -e $lock_dir ]]; then
+    mkdir -m 700 -- "$lock_dir" 2>/dev/null || true
+  fi
+  if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir && $(stat -c %a -- "$lock_dir" 2>/dev/null || true) == "700" ]]; then
+    return 0
+  fi
+  return 1
+}
+if ! ensure_lock_dir; then
+  echo "Error: unsafe lock directory: $lock_dir" >&2
+  exit 1
+fi
+if [[ -L $lock_path || ( -e $lock_path && ! -f $lock_path ) ]]; then
+  echo "Error: unsafe lock path: $lock_path" >&2
+  exit 1
+fi
+old_umask=$(umask)
+umask 077
+exec {watch_lock_fd}<>"$lock_path"
+umask "$old_umask"
+if ! flock -n "$watch_lock_fd"; then
+  echo "Another omarchy-update-local-watch instance is already running." >&2
+  exit 0
+fi
+printf '%s\n' "$$" >"/proc/self/fd/$watch_lock_fd"
+
 # A runtime package swap must not run under a live desktop: it can replace the
 # shell or compositor files mid-session. Defer until no graphical session runs.
 graphical_session_active() {
-  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] ||
-    pgrep -x Hyprland >/dev/null 2>&1 ||
-    pgrep -x quickshell >/dev/null 2>&1; then
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || pgrep -x Hyprland >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
     return 0
   fi
   if command -v systemctl >/dev/null 2>&1; then
