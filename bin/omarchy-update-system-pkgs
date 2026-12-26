@@ -8,7 +8,7 @@ set -e
 # The downstream runtime is built locally as omarchy-dev and
 # omarchy-settings-dev. Keep those packages out of the repository transaction;
 # omarchy update rebuilds them from the published local source.
-ignore=(--ignore omarchy-dev,omarchy-settings-dev)
+ignore=(--ignore omarchy-dev,omarchy-settings-dev,gnome-keyring)
 
 # Arch split .NET 10 out of dotnet-runtime when 11 took the name, and pacman won't pull it in for Pinta by itself.
 also=()
