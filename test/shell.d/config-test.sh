@@ -25,7 +25,7 @@ while IFS= read -r script; do
   if grep -qE "<<-?[[:space:]]*['\"]?(PY|PYTHON|LUA|JS|NODE)['\"]?[[:space:]]*$|(python3?|node)[[:space:]][^#]*[[:space:]]-c[[:space:]]|lua[[:space:]][^#]*[[:space:]]-(E[[:space:]]+)?e[[:space:]]" "$script"; then
     embedded+="$script"$'\n'
   fi
-done < <(find "$ROOT/bin" "$ROOT/install" "$ROOT/migrations" "$ROOT/.github/scripts" -type f)
+done < <(find "$ROOT" -type f -not -path '*/.git/*' -not -path '*/node_modules/*' -not -path '*/test/*')
 [[ -z $embedded ]] || fail "scripts keep non-Bash code in their own files" "$embedded"
 pass "scripts keep non-Bash code in their own files"
 
