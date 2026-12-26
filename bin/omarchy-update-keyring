@@ -267,7 +267,7 @@ if (( ${#platform[@]} )); then
   done
 fi
 echo -e "\e[32m\n$(omarchy-i18n update.signingKeys)\e[0m"
-sudo env LC_ALL=C pacman "$sync_flag" --needed --noconfirm "${keyrings[@]}" >/dev/null 2> >(LC_ALL=C grep -vE '^warning: [a-z0-9@._+-]+-keyring-[^ ]+ is up to date -- skipping$' >&2)
+sudo pacman "$sync_flag" --needed --noconfirm "${keyrings[@]}" >/dev/null 2> >(grep -vE '^warning: [a-z0-9@._+-]+-keyring-[^ ]+ is up to date -- skipping$' >&2)
 
 for keyring in archlinux omarchy; do
   if ! keyring_trusted "$keyring" && { ! repopulate_keyring "$keyring" || ! keyring_trusted "$keyring"; }; then

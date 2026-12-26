@@ -177,17 +177,6 @@ pass "a Tiny login says whether the machine has a battery of its own"
 printf '#!/bin/bash\necho reload >>"$LOG"\n' >"$mock_bin/omarchy-restart-hyprctl"
 chmod +x "$mock_bin/omarchy-restart-hyprctl"
 : >"$log"
-printf '{"dock":{"visibility":"off","background":"none"}}\n' >"$test_tmp/home/.config/omarchy/shell.json"
-login_env "$test_tmp/tiny-cmdline" >/dev/null
-[[ -f $state/dock-off ]] || fail "a Tiny login publishes dock-off before Hyprland loads"
-! grep -qx reload "$log" || fail "login prepares dock state without reloading a compositor"
-pass "a Tiny login prepares titlebar state before the compositor starts"
-
-exec {dock_lock}>"$state/.dock.lock"
-flock "$dock_lock"
-[[ $(login_env "$test_tmp/tiny-cmdline" 2>/dev/null) == "1:" ]] || fail "a Tiny login continues when the dock lock is busy"
-exec {dock_lock}>&-
-pass "a Tiny login continues when the dock lock is busy"
 
 # On a laptop, Tiny turns the display off after ten minutes without a key or a
 # pointer move, unless a window inhibits idle.

@@ -46,7 +46,7 @@ reset_fixture() {
     "$FAKE_ROOT/etc/mkinitcpio.conf.d" \
     "$FAKE_ROOT/var/lib/omarchy" \
     "$FAKE_ROOT/run/lock" \
-    "$FAKE_ROOT/home/alice" \
+    "$FAKE_ROOT/home/$(id -un)" \
     "$LUKS_DIR/slots" \
     "$LUKS_DIR/tokens" \
     "$LOG_DIR"
@@ -358,8 +358,8 @@ run_cmd() {
 # 2a. Automatic enrollment generates recovery key, seals TPM2+PIN with empty PCRs,
 # live-verifies, stages recovery key 0600 for user, and wipes Keyslot 0.
 reset_fixture
-rk_staged="$FAKE_ROOT/home/alice/.local/state/omarchy/disk-recovery-key"
-printf 'my-disk-passphrase\0' | TEST_RECOVERY_STAGE_FILE="$rk_staged" run_cmd enroll --stage-for alice ||
+rk_staged="$FAKE_ROOT/home/$(id -un)/.local/state/omarchy/disk-recovery-key"
+printf 'my-disk-passphrase\0' | TEST_RECOVERY_STAGE_FILE="$rk_staged" run_cmd enroll --stage-for $(id -un) ||
   fail "enroll makes the generated recovery key available before marking the slot for reuse"
 run_cmd --active || fail "enroll activates TPM2 state"
 grep -q -- '--tpm2-pcrs= ' "$LOG_DIR/enroll.log" || fail "enrolls with empty --tpm2-pcrs=" "$(<"$LOG_DIR/enroll.log")"
@@ -377,18 +377,18 @@ pass "enroll creates 24-char recovery key + TPM2+PIN (empty PCRs), stages key 06
 
 # 2a2. Platforms with a luks-slots handler (or failing dispatch) skip TPM2 enrollment cleanly.
 reset_fixture
-if printf 'my-disk-passphrase\0' | TEST_LUKS_SLOTS_HANDLER="/usr/lib/omarchy/mac-boot/luks-slots" run_cmd enroll --stage-for alice 2>/dev/null; then
+if printf 'my-disk-passphrase\0' | TEST_LUKS_SLOTS_HANDLER="/usr/lib/omarchy/mac-boot/luks-slots" run_cmd enroll --stage-for $(id -un) 2>/dev/null; then
   fail "skips enrollment when platform manages luks-slots"
 fi
 [[ -f $LUKS_DIR/slots/0 && ! -e $LUKS_DIR/slots/1 ]] || fail "platform skip leaves Keyslot 0 untouched"
-if printf 'my-disk-passphrase\0' | TEST_DISPATCH_RC=1 run_cmd enroll --stage-for alice 2>/dev/null; then
+if printf 'my-disk-passphrase\0' | TEST_DISPATCH_RC=1 run_cmd enroll --stage-for $(id -un) 2>/dev/null; then
   fail "fails closed when lifecycle dispatch errors"
 fi
 pass "platform luks-slots check allows x86 (empty output) and skips managed/erroring platforms"
 
 # 2b. Live verification failure rolls back recovery + TPM2 slots, stages nothing, keeps Keyslot 0.
 reset_fixture
-if printf 'my-disk-passphrase\0' | TEST_TPM2_VERIFY_FAIL=1 run_cmd enroll --stage-for alice 2>/dev/null; then
+if printf 'my-disk-passphrase\0' | TEST_TPM2_VERIFY_FAIL=1 run_cmd enroll --stage-for $(id -un) 2>/dev/null; then
   fail "fails when newly enrolled TPM2 slot fails live verification"
 fi
 [[ -f $LUKS_DIR/slots/0 && ! -e $LUKS_DIR/slots/1 && ! -e $LUKS_DIR/slots/2 && ! -e $rk_staged && ! -e $FAKE_ROOT/var/lib/omarchy/tpm2 ]] ||
@@ -397,7 +397,7 @@ pass "live TPM2 verification failure rolls back without touching Keyslot 0"
 
 # 2c. __verify, __rekey, __add_passphrase, and __add_keyfile on TPM2-only root
 reset_fixture
-printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for alice
+printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for $(id -un)
 printf 'my-disk-passphrase\0' | run_cmd __verify || fail "__verify accepts valid PIN"
 if printf 'wrong-pass\0' | run_cmd __verify; then fail "__verify rejects wrong PIN"; fi
 printf 'my-disk-passphrase\0new-passphrase\0' | run_cmd __rekey || fail "__rekey rotates TPM2 PIN"
@@ -448,23 +448,23 @@ pass "__rotate skips LUKS1 and fails closed on ambiguous tpm2.pending"
 # 2f. enroll wrong passphrase exits 2 without mutating slots; disable restores passphrase and removes recovery key
 reset_fixture
 rc=0
-printf 'wrong-passphrase\0' | run_cmd enroll --stage-for alice 2>/dev/null || rc=$?
+printf 'wrong-passphrase\0' | run_cmd enroll --stage-for $(id -un) 2>/dev/null || rc=$?
 [[ $rc == "2" ]] || fail "enroll returns exit 2 on wrong passphrase" "rc=$rc"
 [[ -f $LUKS_DIR/slots/0 && ! -e $LUKS_DIR/slots/1 && ! -e $FAKE_ROOT/var/lib/omarchy/tpm2 ]] ||
   fail "wrong passphrase enroll leaves Keyslot 0 untouched"
 
-printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for alice || fail "enroll before disable test"
+printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for $(id -un) || fail "enroll before disable test"
 # Keep an unrelated pre-existing slot (e.g. passwordless-login keyfile) to verify disable preserves it.
 printf 'unrelated-keyfile' >"$LUKS_DIR/slots/5"
 
 rc=0
-printf 'wrong-pin\0' | run_cmd disable --clear-staged-for alice 2>/dev/null || rc=$?
+printf 'wrong-pin\0' | run_cmd disable --clear-staged-for $(id -un) 2>/dev/null || rc=$?
 [[ $rc == "2" ]] || fail "disable returns exit 2 on wrong PIN" "rc=$rc"
 run_cmd --active || fail "wrong PIN disable leaves TPM2 active"
 [[ -f $LUKS_DIR/slots/1 && -f $LUKS_DIR/slots/2 && -f $rk_staged ]] ||
   fail "wrong PIN disable leaves recovery key, TPM2 slot, and staged file intact"
 
-if printf 'my-disk-passphrase\0' | TEST_PASSPHRASE_VERIFY_FAIL=1 run_cmd disable --clear-staged-for alice 2>/dev/null; then
+if printf 'my-disk-passphrase\0' | TEST_PASSPHRASE_VERIFY_FAIL=1 run_cmd disable --clear-staged-for $(id -un) 2>/dev/null; then
   fail "disable fails when new bare passphrase slot fails live verification"
 fi
 run_cmd --active || fail "failed disable rollback keeps TPM2 active"
@@ -472,7 +472,7 @@ run_cmd --disabling || fail "failed disable keeps its planned password slot for 
 [[ ! -e $LUKS_DIR/slots/0 && -f $LUKS_DIR/slots/1 && -f $LUKS_DIR/slots/2 && -f $rk_staged ]] ||
   fail "failed disable rolls back newly added bare slot and keeps TPM2 + recovery"
 
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice || fail "disable succeeds with valid PIN"
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) || fail "disable succeeds with valid PIN"
 if run_cmd --active; then
   fail "disable clears TPM2 active state"
 fi
@@ -485,8 +485,8 @@ fi
 pass "omarchy-luks-tpm2 disable restores bare passphrase, removes recovery key, and rolls back on verify failure"
 
 reset_fixture
-printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for alice || fail "enroll before disable retry"
-if printf 'my-disk-passphrase\0' | TEST_WIPE_FAIL_SLOT=1 run_cmd disable --clear-staged-for alice; then
+printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for $(id -un) || fail "enroll before disable retry"
+if printf 'my-disk-passphrase\0' | TEST_WIPE_FAIL_SLOT=1 run_cmd disable --clear-staged-for $(id -un); then
   fail "disable must report a failed recovery slot wipe"
 fi
 run_cmd --active || fail "interrupted disable remains retryable"
@@ -494,10 +494,10 @@ run_cmd --disabling || fail "interrupted disable reports that cleanup is still i
 [[ -f $LUKS_DIR/slots/0 && -f $LUKS_DIR/slots/1 && ! -e $LUKS_DIR/slots/2 && -f $rk_staged ]] ||
   fail "partial disable keeps the verified password and recovery key when the recovery wipe fails"
 rc=0
-printf 'wrong-pin\0' | run_cmd disable --clear-staged-for alice || rc=$?
+printf 'wrong-pin\0' | run_cmd disable --clear-staged-for $(id -un) || rc=$?
 (( rc == 2 )) || fail "a retry must verify the disk password before wiping the recovery slot"
 [[ -f $LUKS_DIR/slots/1 ]] || fail "a rejected password leaves the recovery slot intact"
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice || fail "retry after TPM2 slot was wiped"
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) || fail "retry after TPM2 slot was wiped"
 [[ -f $LUKS_DIR/slots/0 && ! -e $LUKS_DIR/slots/1 && ! -e $rk_staged ]] ||
   fail "retry retires the recovery slot and clears its staged key"
 if run_cmd --active; then
@@ -507,14 +507,14 @@ pass "interrupted disable resumes after the TPM2 slot is gone"
 
 # Keep the disable state when the staged file cannot be removed.
 reset_fixture
-printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for alice || fail "enroll before testing staged key cleanup"
+printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for $(id -un) || fail "enroll before testing staged key cleanup"
 chmod 500 "${rk_staged%/*}"
 rc=0
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice 2>/dev/null || rc=$?
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) 2>/dev/null || rc=$?
 chmod 700 "${rk_staged%/*}"
 (( rc != 0 )) && run_cmd --disabling || fail "a failed staged key removal leaves disable retryable"
 [[ -f $rk_staged ]] || fail "the fixture must retain the staged file when removal fails"
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice || fail "retry after staged key removal failed"
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) || fail "retry after staged key removal failed"
 [[ ! -e $rk_staged ]] || fail "retry removes the staged key"
 pass "disable retries a failed staged recovery key removal"
 
@@ -551,8 +551,8 @@ run_sec() {
     PATH="$STUBS:$PATH" \
     OMARCHY_SECURITY_TPM_TEST_ROOT="$FAKE_ROOT" \
     OMARCHY_TPM2_TOKEN_PLUGIN="$FAKE_ROOT/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so" \
-    USER="alice" \
-    HOME="$FAKE_ROOT/home/alice" \
+    USER="$(id -un)" \
+    HOME="$FAKE_ROOT/home/$(id -un)" \
     LUKS_DIR="$LUKS_DIR" \
     LOG_DIR="$LOG_DIR" \
     TEST_RECOVERY_KEY="$TEST_RECOVERY_KEY" \
@@ -638,7 +638,7 @@ pass "omarchy-security-tpm handles status, interactive enable/disable, recovery 
 reset_fixture
 mkdir -p "$FAKE_ROOT/usr/lib/cryptsetup"
 touch "$FAKE_ROOT/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so"
-printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for alice || fail "enroll for concurrency test"
+printf 'my-disk-passphrase\0' | run_cmd enroll --stage-for $(id -un) || fail "enroll for concurrency test"
 
 # Simulated concurrent __rotate after enroll retired bare passphrase slots must fail closed.
 if printf 'other-passphrase\0' | run_cmd __rotate 2>/dev/null; then
@@ -676,7 +676,7 @@ run_cmd --active || fail "__reconcile re-activates state when LUKS2 header is TP
 rm -f "$LUKS_DIR/slots/3" "$FAKE_ROOT/var/lib/omarchy/passwordless-login" "$FAKE_ROOT/etc/mkinitcpio.conf.d/99-omarchy-passwordless-login.conf"
 
 # Snapshot taken before disabling TPM2 restored stale /var/lib/omarchy/tpm2 after disk returned to bare passphrase.
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice || fail "disable before stale-state test"
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) || fail "disable before stale-state test"
 printf 'UUID=11111111-2222-3333-4444-555555555555\nSLOT=2\n' >"$FAKE_ROOT/var/lib/omarchy/tpm2"
 out=$(WAYLAND_DISPLAY="" run_sec)
 [[ $out == *"TPM2 disk unlock has been enabled."* ]] ||
@@ -684,9 +684,9 @@ out=$(WAYLAND_DISPLAY="" run_sec)
 run_cmd --active || fail "re-enable after stale snapshot state activates TPM2"
 
 # Holding drive-password.lock blocks concurrent omarchy-security-tpm runs.
-mkdir -p "$FAKE_ROOT/home/alice/.local/state/omarchy"
+mkdir -p "$FAKE_ROOT/home/$(id -un)/.local/state/omarchy"
 (
-  exec 9>"$FAKE_ROOT/home/alice/.local/state/omarchy/drive-password.lock"
+  exec 9>"$FAKE_ROOT/home/$(id -un)/.local/state/omarchy/drive-password.lock"
   flock -n 9
   if run_sec >/dev/null 2>&1; then
     exit 1
@@ -694,12 +694,12 @@ mkdir -p "$FAKE_ROOT/home/alice/.local/state/omarchy"
 ) || fail "omarchy-security-tpm refuses to run concurrently with omarchy-drive-password"
 
 # Pending drive-password.state journal blocks enabling TPM2 until password change finishes.
-printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for alice || fail "disable before pending-journal test"
-printf 'uuid=11111111-2222-3333-4444-555555555555\nphase=luks\n' >"$FAKE_ROOT/home/alice/.local/state/omarchy/drive-password.state"
+printf 'my-disk-passphrase\0' | run_cmd disable --clear-staged-for $(id -un) || fail "disable before pending-journal test"
+printf 'uuid=11111111-2222-3333-4444-555555555555\nphase=luks\n' >"$FAKE_ROOT/home/$(id -un)/.local/state/omarchy/drive-password.state"
 if run_sec >/dev/null 2>&1; then
   fail "omarchy-security-tpm refuses to enable while a disk password change is incomplete"
 fi
-rm -f "$FAKE_ROOT/home/alice/.local/state/omarchy/drive-password.state"
+rm -f "$FAKE_ROOT/home/$(id -un)/.local/state/omarchy/drive-password.state"
 
 # Multiple bare passphrase/keyfile slots warn before replacing all of them.
 printf 'second-passphrase' >"$LUKS_DIR/slots/3"

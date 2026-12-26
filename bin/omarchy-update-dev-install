@@ -220,14 +220,9 @@ if ! GIT_TERMINAL_PROMPT=0 timeout 30 git -C "$source_path" fetch --quiet "$down
   echo "Error: cannot recheck the published downstream local branch." >&2
   exit 1
 fi
-published_sha=$(git -C "$source_path" rev-parse "$published_ref")
-if [[ $published_sha != "$source_sha" ]]; then
-  if git -C "$source_path" merge-base --is-ancestor "$source_sha" "$published_sha" 2>/dev/null; then
-    echo "Notice: published local advanced during the runtime build; installing the already built revision." >&2
-  else
-    echo "Error: published local moved away from the built revision; retry the update." >&2
-    exit 1
-  fi
+if [[ $(git -C "$source_path" rev-parse "$published_ref") != "$source_sha" ]]; then
+  echo "Error: published local advanced during the runtime build; retry the update." >&2
+  exit 1
 fi
 if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
   "$ci_helper" "$source_sha"

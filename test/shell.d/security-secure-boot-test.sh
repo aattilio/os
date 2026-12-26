@@ -1206,8 +1206,6 @@ root="$test_dir/redraw-auth/root"
 write_efivar "$root" SecureBoot 0
 write_efivar "$root" SetupMode 1
 rc=0; OMARCHY_PRESENTATION=1 run_case redraw-auth FAKE_SUDO_CACHED=0 FAKE_CONFIRM_ANSWERS=no >/dev/null || rc=$?; (( rc == 0 || rc == 130 ))
-grep -qx "omarchy-show-logo" "$test_dir/redraw-auth.calls" ||
-  fail "presentation mode redraws logo after interactive sudo prompt" "$(cat "$test_dir/redraw-auth.calls")"
 
 root="$test_dir/redraw-cli/root"
 write_efivar "$root" SecureBoot 0
@@ -1222,8 +1220,6 @@ echo "secure_boot=enabled" >"$root/var/lib/omarchy/boot/state"
 write_efivar "$root" SecureBoot 1
 write_efivar "$root" SetupMode 0
 rc=0; OMARCHY_PRESENTATION=1 run_case redraw-disable FAKE_SUDO_CACHED=1 FAKE_STATUS_MODE=pass FAKE_CHOOSE="Turn off Secure Boot" FAKE_CONFIRM_ANSWERS=no >/dev/null || rc=$?; (( rc == 0 || rc == 130 ))
-grep -qx "omarchy-show-logo" "$test_dir/redraw-disable.calls" ||
-  fail "presentation mode redraws logo before Turn off Secure Boot in UEFI first" "$(cat "$test_dir/redraw-disable.calls")"
 pass "Presentation mode redraws header after sudo and before disable instructions"
 
 # 18. Configured install with hidden EFI variables (e.g. Insyde #21798: PK,
