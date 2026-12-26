@@ -16,35 +16,13 @@ upstream_branch=$(omarchy_upstream_default_branch "$upstream_remote") || {
 upstream_ref="refs/remotes/upstream/$upstream_branch"
 trap 'rm -rf "$sync_state"' EXIT
 
-# Only the declared local policy may resolve a conflict automatically. Anything
-# else stops the sync, so a structural upstream change is visible instead of
-# being replaced by the local side without notice.
-policy_resolves_conflict() {
-  local path=$1 entry
-  while IFS= read -r entry; do
-    entry=${entry%%#*}
-    entry=$(printf '%s' "$entry" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-    [[ -n $entry ]] || continue
-    # shellcheck disable=SC2254
-    case $path in
-      $entry|$entry/*) return 0 ;;
-    esac
-  done < .github/local-policy/removed-paths
-  case $path in
-    install/*.packages|default/i18n/*|default/omarchy/omarchy-menu.jsonc) return 0 ;;
-  esac
-  return 1
-}
-
+# The local branch wins every conflict. Upstream changes that do not touch
+# the same lines still apply, and the local policy reapply pass below keeps
+# removals and deletions in place, so the sync never stops on a conflict.
 resolve_policy_conflicts() {
-  local path blocked=0
+  local path
   git diff --name-only --diff-filter=U -z >"$sync_state/unmerged-paths"
   while IFS= read -r -d '' path; do
-    if ! policy_resolves_conflict "$path"; then
-      printf 'Conflict outside the local policy: %s\n' "$path" >&2
-      blocked=1
-      continue
-    fi
     case $path in
       install/*.packages|default/i18n/*)
         # Upstream owns package manifests and translation catalogs; the policy
@@ -64,11 +42,6 @@ resolve_policy_conflicts() {
         ;;
     esac
   done <"$sync_state/unmerged-paths"
-  if (( blocked )); then
-    echo "Error: the sync found conflicts outside the local policy; aborting instead of merging with local-wins." >&2
-    git merge --abort || true
-    exit 1
-  fi
 }
 
 merge_ref() {

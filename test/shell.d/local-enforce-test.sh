@@ -204,22 +204,22 @@ chmod +x "$sync_root/bin/git"
 export GIT_CONFIG_GLOBAL="$sync_root/gitconfig"
 export GIT_CONFIG_SYSTEM=/dev/null
 
-# A conflict outside the local policy must stop the sync instead of being
-# resolved with local-wins and leaving the branch silently diverged.
-if (
+# Every conflict is now resolved with local-wins, so the sync succeeds and
+# publishes instead of stopping on an unmanaged path.
+if ! (
   cd "$sync_root/work"
   PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
     bash "$ROOT/.github/scripts/sync-local.sh"
 ) >"$sync_root/out" 2>&1; then
-  fail "CI sync resolves an unmanaged conflict with local-wins"
+  fail "CI sync stops on an unmanaged conflict" "$(cat "$sync_root/out")"
 fi
-grep -q "Conflict outside the local policy: keep.txt" "$sync_root/out" ||
-  fail "CI sync does not name the unmanaged conflict" "$(cat "$sync_root/out")"
-[[ -z $(git -C "$sync_root/work" status --porcelain) ]] ||
-  fail "CI sync leaves the checkout dirty after an aborted conflict"
+[[ $(<"$sync_root/work/keep.txt") == "local" ]] ||
+  fail "CI sync does not keep the local file on an unmanaged conflict"
+[[ ! -e $sync_root/work/removed.txt ]] ||
+  fail "CI sync restores a locally deleted path on an unmanaged conflict"
 git -C "$sync_root/work" fetch -q origin
 [[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
-  fail "CI sync publishes after an unmanaged conflict"
+  fail "CI sync does not publish after resolving an unmanaged conflict"
 
 # Resolve the unmanaged upstream edit, then let the policy handle the remaining
 # conflicts: a locally deleted path and a package manifest.
