@@ -10,7 +10,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Applied:** `omarchy-show-logo --watch` now creates its resize FIFO inside a private `mktemp -d` directory instead of selecting an unused path with `mktemp -u`. Cleanup removes the FIFO and its private directory.
 
-**Follow-up:** review other `mktemp -u` uses and temporary resources with elevated ownership or credentials; fix only cases with a demonstrable race or leak.
+**Status (2026-12-26):** considered addressed (user). No `mktemp -u` remains in the repository; the remaining `mktemp` calls create mode-600 files in private or root-owned directories and are used only for staging before `install`. No demonstrable race or leak.
 
 ## Sprint 2: Security boundaries
 
@@ -44,7 +44,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 ## Sprint 5: Reliability across hardware
 
-**Stato (2026-12-25):** considerato addressato (utente). Hardware dispatch/boot/update non toccati in questo ciclo.
+**Status (2026-12-25):** considered addressed (user). Hardware dispatch, boot, and update were not touched in this cycle.
 
 **Focus:** inspect hardware dispatch, boot/update recovery, package availability, and failure handling across x86 and supported ARM families. Fix shared behavior upstream where possible and keep model quirks narrowly gated.
 
@@ -52,7 +52,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 ## Sprint 6: Visual finish and accessibility
 
-**Stato (2026-12-25):** considerato addressato (utente) per difetto; nessuna modifica visiva aggiuntiva in questo ciclo.
+**Status (2026-12-25):** considered addressed (user) by default; no additional visual changes in this cycle.
 
 **Focus:** refine real interaction states, spacing, hierarchy, contrast, keyboard navigation, and reduced-motion behavior in the shell and menus.
 
