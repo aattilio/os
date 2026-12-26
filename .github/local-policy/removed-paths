@@ -35,3 +35,13 @@ default/regions/**/mirrorlist-rc.prepend
 default/regions/**/mirrorlist-edge.prepend
 test/shell.d/channel-test.sh
 test/shell.d/channel-switch-test.sh
+
+# Shipped Game Vibes games are removed from the local desktop.
+default/games/vibes/busting-blocks/
+default/games/vibes/cards/
+default/games/vibes/checkmate/
+default/games/vibes/death-wish/
+default/games/vibes/neon-swarm/
+default/games/vibes.html
+default/games/vibes-server.mjs
+default/games/vibes-studio.html
