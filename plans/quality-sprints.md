@@ -74,7 +74,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Applied:** the clipboard sensitive-payload test now feeds its payload from a temporary file. The capture command intentionally exits without reading when the selection is marked sensitive, so `printf | capture.sh` could race that exit and produce a broken pipe under `pipefail`. The clipboard test passes on the base branch, while the full CI run hit that race once.
 
-**Audit (2026-12-26):** the shell tests were checked for fixed sleeps and external network or pacman calls; remaining timed waits are bounded polling around local process or socket state, and network or package tests stub the external command instead of depending on a live mirror. No additional nondeterministic network or pacman fixture was found to change in this cycle.
+**Status (2026-12-26):** considered addressed (user). The shell tests were checked for fixed sleeps and external network or pacman calls; remaining timed waits are bounded polling around local process or socket state, and network or package tests stub the external command instead of depending on a live mirror. No additional nondeterministic network or pacman fixture was found to change in this cycle.
 
 ## Working cadence
 
