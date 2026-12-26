@@ -40,7 +40,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** compare the affected path before and after on the same environment, keep the relevant performance guard meaningful, and ensure the idle shell remains quiet.
 
-**Measured:** the bar startup budget skipped because this host is 12× slower than its reference machine. The idle-spawn guard passed after repeating its observation window around two UPower events, so the startup measurement provides no basis for an optimization yet.
+**Status (2026-12-26):** considered addressed (user). The bar startup budget was skipped because this host is 12× slower than its reference machine, and the idle-spawn guard passed after repeating its observation window around two UPower events. No optimization was warranted from the available measurements.
 
 ## Sprint 5: Reliability across hardware
 
