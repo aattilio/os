@@ -64,74 +64,25 @@ Brave Origin uses native Wayland, keeps normal GPU compositing, and disables the
 
 Never take, record, or OCR screenshots of the active desktop without the user's current, specific authorization. For visual acceptance, use a disposable VM with synthetic content and keep its captures local; CI artifacts must not include screenshots or screen recordings.
 
+
 ## Consolidation (2026-12-26)
 
-This section records the downstream `local` consolidation work, item by item.
+This section records the downstream `local` consolidation work.
 
-### Wordmark removal
+Wordmark removal. Every Omarchy mark is now the 15×15 glyph taken from `omarchy-theme-set-splash-icon` and `icon.png`. The extended wordmark was removed from `logo.txt`, `logo.svg`, `default/plymouth/logo.png`, `default/splash/ui/Logo.qml`, `shell/startup-cover.qml`, `shell/services/BackgroundIntro.qml`, `bin/omarchy-show-logo`, and `bin/omarchy-provision-owner`. Theme selection shows only the theme name, with no palette or image previews. The desktop is pure-scrolling and debloated: windows do not float, and the dock, glass effects, the floating terminal launcher, theme previews and emoji menu glyphs are gone. `OMARCHY_WORKSPACE_LAYOUTS=scrolling` is enforced by `.github/scripts/enforce-local-policy.sh` and `bin/omarchy-local-enforce`.
 
-- Every Omarchy mark is the 15×15 glyph from `omarchy-theme-set-splash-icon` / `icon.png`.
-- Removed the extended wordmark from `logo.txt`, `logo.svg`, `default/plymouth/logo.png`, `default/splash/ui/Logo.qml`, `shell/startup-cover.qml`, `shell/services/BackgroundIntro.qml`, `bin/omarchy-show-logo`, and `bin/omarchy-provision-owner`.
-- Theme selection shows the theme name only; no palette or image previews.
-- No floating windows, no dock, no glass, no floating terminal launcher. `OMARCHY_WORKSPACE_LAYOUTS=scrolling` is enforced by `.github/scripts/enforce-local-policy.sh` and `bin/omarchy-local-enforce`.
+Helper reorganization. `default/scripts/upstream.sh` was added. `install/helpers` moved to `install/scripts`. `default/helpers` moved to `default/{py,lua,js}`. `migrations/helpers` moved to `migrations/{py,lua}`. `.github/scripts/*.py` moved to `.github/scripts/py`. The PowerShell files moved to `.github/scripts/ps1`. `scripts/i18n-sync.py` moved to `scripts/py/i18n-sync.py`. `.github/release/assemble-local-iso.sh` moved to `.github/scripts/assemble-local-iso.sh`. No Python, Lua, or JavaScript is embedded in Bash, and `test/shell.d/config-test.sh` guards that rule.
 
-### Helper reorganization
+Dynamic upstream default branch. The default upstream branch is never hardcoded. `omarchy_upstream_default_branch <remote> [repo]` resolves it with `git ls-remote --symref <remote> HEAD`. Workflows use the GitHub default branch instead of `quattro`. This keeps working if the upstream branch is renamed, for example to `cinque`.
 
-- Added `default/scripts/upstream.sh`.
-- Moved `install/helpers` to `install/scripts`.
-- Moved `default/helpers` to `default/{py,lua,js}`.
-- Moved `migrations/helpers` to `migrations/{py,lua}`.
-- Moved `.github/scripts/*.py` to `.github/scripts/py`.
-- Moved `.ps1` to `.github/scripts/ps1`.
-- Moved `scripts/i18n-sync.py` to `scripts/py/i18n-sync.py`.
-- Moved `.github/release/assemble-local-iso.sh` to `.github/scripts/assemble-local-iso.sh`.
-- No Python, Lua, or JavaScript is embedded in Bash. `test/shell.d/config-test.sh` guards this.
+Divergence recovery. A clean behind checkout fast-forwards to the published tip. A dirty worktree is refused. Unpublished or diverged commits are preserved on `backup/local-unpublished-<UTC timestamp>`, then the checkout resets to the published tip. Only the five most recent backup branches are kept and older ones are deleted. `/omarchy` must be on `local` and clean before a build.
 
-### Dynamic upstream default branch
+App launch failure. The failure was a package desync: an old `omarchy-dev` against a repo `omarchy-settings-dev`. System upgrade now ignores `omarchy-dev` and `omarchy-settings-dev`, so the repo versions are never pulled. The local rebuild uses `--assume-installed gnome-keyring` because the upstream PKGBUILD still lists it. Both dev packages are rebuilt together from the same source commit.
 
-- The default upstream branch is never hardcoded.
-- `omarchy_upstream_default_branch <remote> [repo]` resolves it with `git ls-remote --symref <remote> HEAD`.
-- Workflows use the GitHub default branch instead of `quattro`.
-- Works if the upstream branch is renamed (for example to `cinque`).
+GNOME removal. `gnome-keyring` was removed and replaced by `omasecrets`. `gnome-keyring` is listed in `.github/local-policy/removed-packages`. Migration `1796398240.sh` drops `gnome-disk-utility`, `papers`, and `gnome-keyring`, and installs `omadoc`, `omadisk`, and `omasecrets`. Migration `1798290368.sh` removes stray `omarchy-dev` and `gnome-keyring` tokens from `IgnorePkg` in `/etc/pacman.conf`. `brave-origin-bin` only opt-depends on GNOME keyring support, so the removal does not break it.
 
-### `/omarchy` divergence recovery
+Update robustness. CI resolves every conflict with local-wins and then reapplies the policy removals, so it does not stop on unhandled conflicts. The updater never merges upstream into `/omarchy`; it only fast-forwards to the published `local` ref. `omarchy-update-dev-install` copies the installer to a temp file before running it. The presentation terminal no longer shows logos or the done/failed prompt. Keyring update output is forced to `LC_ALL=C` so filters work in any locale. `omarchy-update-system-pkgs` hides benign "ignoring package upgrade" lines.
 
-- A clean behind checkout fast-forwards to the published tip.
-- A dirty worktree is refused.
-- Unpublished or diverged commits are preserved on `backup/local-unpublished-<UTC timestamp>`, then the checkout resets to the published tip.
-- Only the five most recent backup branches are kept; older ones are deleted.
-- `/omarchy` must be on `local` and clean before a build.
+Documentation and style. README, `docs/`, `AGENTS.md`, `agents/skills/local-downstream.md`, `docs/local-runtime.md`, `docs/file-layout.md`, `docs/boot-splash.md`, `docs/i18n.md`, `docs/testing.md`, `plans/quality-sprints.md`, and `plans/root-consolidation-2026-12-26.md` were rewritten in prose. Bash style is `#!/bin/bash`, two-space indent, `[[ ]]`, `(( ))`, and full `if`/`else`. No coauthor trailer goes on commits. Push only to `downstream/local`.
 
-### App launch failure root cause
-
-- The failure was a package desync: an old `omarchy-dev` against a repo `omarchy-settings-dev`.
-- System upgrade now ignores `omarchy-dev` and `omarchy-settings-dev` (`--ignore`), so the repo versions are never pulled.
-- The local rebuild uses `--assume-installed gnome-keyring` because the upstream PKGBUILD still lists it.
-- Both dev packages are rebuilt together from the same source commit.
-
-### GNOME removal
-
-- `gnome-keyring` is removed and replaced by `omasecrets`.
-- `gnome-keyring` is in `.github/local-policy/removed-packages`.
-- Migration `1796398240.sh` drops `gnome-disk-utility`, `papers`, and `gnome-keyring`, and installs `omadoc`, `omadisk`, `omasecrets`.
-- Migration `1798290368.sh` removes stray `omarchy-dev` and `gnome-keyring` tokens from `IgnorePkg` in `/etc/pacman.conf`.
-- `brave-origin-bin` only opt-depends on GNOME keyring support, so removal does not break it.
-
-### Update robustness
-
-- CI resolves every conflict with local-wins, then reapplies the policy removals. It does not stop on unhandled conflicts.
-- The updater never merges upstream into `/omarchy`; it only fast-forwards to the published `local` ref.
-- `omarchy-update-dev-install` copies the installer to a temp file before running it.
-- Presentation terminal no longer shows logos or the done/failed prompt.
-- Keyring update output is forced to `LC_ALL=C` so filters work in any locale.
-- `omarchy-update-system-pkgs` hides benign "ignoring package upgrade" lines.
-
-### Documentation and style
-
-- README, `docs/`, `AGENTS.md`, `agents/skills/local-downstream.md`, `docs/local-runtime.md`, `docs/file-layout.md`, `docs/boot-splash.md`, `docs/i18n.md`, `docs/testing.md`, `plans/quality-sprints.md`, and `plans/root-consolidation-2026-12-26.md` rewritten in prose.
-- Bash style: `#!/bin/bash`, two-space indent, `[[ ]]`, `(( ))`, full `if`/`else`.
-- No coauthor trailer on commits. Push only to `downstream/local`.
-
-### Tests verified
-
-- `config-test.sh`, `local-enforce-test.sh`, `update-dev-recovery-test.sh`, `i18n-test.sh`, `pkg-drop-test.sh`, `region-pacman-test.sh`, `show-logo-test.sh`, `theme-set-splash-test.sh`, `provision-owner-keyboard-test.sh`, `apply-lock-test.sh`, `launch-browser-test.sh`, `security-fingerprint-remove-test.sh`, `fingerprint-package-test.sh`, `tailscale-receive-test.sh`, `desktop-entry-launch-test.sh`.
+Tests verified. The following tests passed: `config-test.sh`, `local-enforce-test.sh`, `update-dev-recovery-test.sh`, `i18n-test.sh`, `pkg-drop-test.sh`, `region-pacman-test.sh`, `show-logo-test.sh`, `theme-set-splash-test.sh`, `provision-owner-keyboard-test.sh`, `apply-lock-test.sh`, `launch-browser-test.sh`, `security-fingerprint-remove-test.sh`, `fingerprint-package-test.sh`, `tailscale-receive-test.sh`, and `desktop-entry-launch-test.sh`.
