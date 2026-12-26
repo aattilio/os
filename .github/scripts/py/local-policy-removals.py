@@ -127,3 +127,28 @@ for manifest in sorted((root / "install").rglob("*.packages")):
     )
     if remaining:
         raise SystemExit(f"Removed packages remain in {manifest}: {sorted(remaining)}")
+
+# Guard against upstream renames of removed features. An exact path in
+# removed-paths cannot catch a rename: upstream deletes the old path and adds
+# a new one, and the new path survives the policy pass. Fail closed when a
+# file or directory name contains a removed-feature stem, so the manifest is
+# updated deliberately instead of silently letting the feature return. Only
+# distinctive stems are guarded; ambiguous ones stay out of this list.
+removed_feature_stems = {"dock", "channel"}
+rename_guard_allowlist = {
+    "manual/images/navigation-dock.webp",
+    "manual/images/navigation-dock-windows.webp",
+}
+for candidate in sorted(root.rglob("*")):
+    rel = candidate.relative_to(root).as_posix()
+    if rel.startswith(".git/") or rel.startswith("node_modules/"):
+        continue
+    if rel in rename_guard_allowlist:
+        continue
+    tokens = set(re.split(r"[-_.]", candidate.name.lower()))
+    hit = removed_feature_stems & tokens
+    if hit:
+        raise SystemExit(
+            f"Removed feature stem {sorted(hit)} reappeared in {rel}; "
+            "add it to removed-paths or the rename-guard allowlist"
+        )
