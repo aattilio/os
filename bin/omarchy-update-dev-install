@@ -242,7 +242,7 @@ fi
 # a time leaves the remaining stable package blocking the first removal. Keep
 # both replacements in one transaction; --ask 4 accepts only the expected
 # package-conflict prompts here, while --noconfirm alone answers no.
-cmd=(/usr/bin/pacman -U --noconfirm --ask 4 "${built_packages[@]}")
+cmd=(/usr/bin/pacman -U --noconfirm --ask 4 --assume-installed gnome-keyring "${built_packages[@]}")
 omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
   "Omarchy needs to install the updated local runtime"
 /usr/bin/pkexec "${cmd[@]}"
