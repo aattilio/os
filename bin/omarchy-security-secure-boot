@@ -153,7 +153,7 @@ restart_and_resume() {
 
 clear_or_blank() {
   if [[ -n ${OMARCHY_PRESENTATION:-} ]]; then
-    omarchy-show-logo
+    :
   else
     echo ""
   fi

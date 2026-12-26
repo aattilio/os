@@ -9,7 +9,7 @@ Bash stays in Bash scripts. Sourced Bash helpers live in `scripts/` directories:
 
 Code in another language lives in a directory named after that language. `default/py/`, `default/lua/` and `default/js/` hold runtime helpers; `migrations/py/` and `migrations/lua/` hold migration helpers; `install/provisioning/py/` and `install/hardware/microsoft/py/` hold installer helpers; `.github/scripts/py/` and `.github/scripts/ps1/` hold CI helpers; `scripts/py/` holds repository tooling such as `i18n-sync.py`. New Bash code must not embed Python, Lua or JavaScript heredocs or inline interpreter calls; `test/shell.d/config-test.sh` enforces this.
 
-The Omarchy mark is only the 15×15 glyph. `logo.txt` is the 30×15 block-glyph terminal version, `logo.svg` is the 300×300 glyph, `icon.txt` and `icon.png` are the block and raster glyph for About and icons, and `default/plymouth/logo.png` is the 300×300 five-band glyph. The boot splash, login screen and startup cover draw the glyph through `default/splash/ui/Logo.qml`, `omarchy-show-logo` renders responsive Braille glyph tiers, and provisioning, updates and the screensaver default use the glyph. The extended Omarchy wordmark is not shipped in text, Braille, SVG or PNG form.
+The Omarchy mark is only the 15×15 glyph. `logo.txt` is the 30×15 block-glyph terminal version, `logo.svg` is the 300×300 glyph, `icon.txt` and `icon.png` are the block and raster glyph for About and icons, and `default/plymouth/logo.png` is the 300×300 five-band glyph. The boot splash, login screen and startup cover draw the glyph through `default/splash/ui/Logo.qml`, and provisioning, updates and the screensaver default use the glyph. The extended Omarchy wordmark is not shipped in text, Braille, SVG or PNG form.
 
 ## Mental model
 
