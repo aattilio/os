@@ -54,9 +54,18 @@ running_pid() {
   printf '%s\n' "$pid"
 }
 
+ensure_voice_runtime_dir() {
+  if [[ ! -e $VOICE_RUNTIME_DIR ]]; then
+    mkdir -m 700 -- "$VOICE_RUNTIME_DIR" 2>/dev/null || true
+  fi
+  if [[ ! -d $VOICE_RUNTIME_DIR || -L $VOICE_RUNTIME_DIR || ! -O $VOICE_RUNTIME_DIR || $(stat -c %a -- "$VOICE_RUNTIME_DIR" 2>/dev/null || true) != "700" ]]; then
+    echo "omarchy-voice: refusing to use an unsafe runtime directory: $VOICE_RUNTIME_DIR" >&2
+    return 1
+  fi
+}
+
 acquire_cli_lock() {
-  mkdir -p -- "$VOICE_RUNTIME_DIR"
-  chmod 0700 "$VOICE_RUNTIME_DIR"
+  ensure_voice_runtime_dir || return 1
   exec 9>>"$VOICE_LOCK_FILE"
   flock -w 5 9 || exit 1
 }
@@ -115,8 +124,7 @@ start_session() {
     return 0
   fi
 
-  mkdir -p -- "$VOICE_RUNTIME_DIR"
-  chmod 0700 "$VOICE_RUNTIME_DIR"
+  ensure_voice_runtime_dir || return 1
 
   if ! run_py doctor --for-start >&2; then
     return 1
