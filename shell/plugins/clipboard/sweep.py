@@ -58,4 +58,3 @@ try:
     pass
 finally:
   os.close(lock_fd)
-PY
