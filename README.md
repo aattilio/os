@@ -2,10 +2,6 @@
 
 Omarchy is a beautiful, fun and agentic Linux distribution by DHH.
 
-## Git remotes
-
-This checkout uses two remotes and no `origin`. `downstream` points to `aattilio/os`, where I publish the `local` branch. `upstream` points to `omacom/omarchy`, the upstream mainline. `origin` and `fork` are not used.
-
 ## The manual
 
 The [Omarchy manual](manual/01-welcome-to-omarchy.md) is the authoritative guide. It covers [installing Omarchy](manual/02-getting-started.md), [the desktop](manual/07-coming-from-mac-or-windows.md), [themes](manual/39-themes.md), [updates](manual/47-updates.md) and [troubleshooting](manual/50-troubleshooting.md). Read more at [omarchy.org](https://omarchy.org).
