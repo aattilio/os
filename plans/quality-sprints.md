@@ -32,7 +32,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** every proposed removal has a dependency/consumer trace and a measurable footprint or maintenance benefit. No package is removed solely because it looks unused in one configuration.
 
-**Applied:** removed the .NET 11 runtime from the default package set. On this x86 system it occupied 75.9 MiB and had no required package dependents; the only repository use case, optional Pinta, depends on .NET 10 and the updater installs that runtime when Pinta is present. Existing installations are left untouched because a user may have installed a .NET application outside Omarchy.
+**Status (2026-12-26):** considered addressed (user). Removed `playwright-cli` (~19 MiB), `mariadb-libs` and `postgresql-libs` (~36 MiB combined) from the default package set; none has a reverse dependency in the repository, and the database setup uses Docker containers. `playwright-cli` is now installed on demand by the make-game skill.
 
 ## Sprint 4: Runtime performance
 
