@@ -1857,22 +1857,15 @@ repair_chromium_copy_url_extension_flags() {
     grep -qF '.local/share/omarchy/default/chromium/extensions/copy-url' "$file" || continue
 
     backup_config_file "$file"
-    python3 - "$file" <<'CHROMIUM_FLAGS_PATCH_PY'
-import sys
-from pathlib import Path
-
-path = Path(sys.argv[1])
-new_path = "/usr/share/omarchy/default/chromium/extensions/copy-url"
-legacy_paths = [
-    "~/.local/share/omarchy/default/chromium/extensions/copy-url",
-    "$HOME/.local/share/omarchy/default/chromium/extensions/copy-url",
-    str(Path.home() / ".local/share/omarchy/default/chromium/extensions/copy-url"),
-]
-text = path.read_text()
-for legacy_path in legacy_paths:
-    text = text.replace(legacy_path, new_path)
-path.write_text(text)
-CHROMIUM_FLAGS_PATCH_PY
+    local text legacy new_path="/usr/share/omarchy/default/chromium/extensions/copy-url"
+    IFS= read -r -d '' text <"$file" || true
+    for legacy in \
+      "~/.local/share/omarchy/default/chromium/extensions/copy-url" \
+      '$HOME/.local/share/omarchy/default/chromium/extensions/copy-url' \
+      "$HOME/.local/share/omarchy/default/chromium/extensions/copy-url"; do
+      text=${text//"$legacy"/$new_path}
+    done
+    printf '%s' "$text" >"$file"
   done
 }
 
@@ -1922,13 +1915,8 @@ install_bash_startup() {
   if [[ ! -e $bashrc && ! -L $bashrc ]] || is_known_bashrc_default "$bashrc"; then
     cp "$root/default/bashrc" "$bashrc"
   elif grep -qxF 'source ~/.local/share/omarchy/default/bash/rc' "$bashrc" || grep -qxF 'source "$OMARCHY_PATH/default/bash/rc"' "$bashrc"; then
-    python3 - "$bashrc" <<'BASHRC_PATCH_PY'
-import sys
-from pathlib import Path
-
-path = Path(sys.argv[1])
-text = path.read_text()
-new_block = '''# /etc/omarchy.conf is written by omarchy-dev-link. When absent, force the
+    local text new_block
+    new_block='# /etc/omarchy.conf is written by omarchy-dev-link. When absent, force the
 # package default instead of preserving a stale inherited dev-link value before
 # we decide which rc file to source.
 if [[ -f /etc/omarchy.conf ]]; then
@@ -1938,11 +1926,11 @@ else
   export OMARCHY_PATH=/usr/share/omarchy
 fi
 source "$OMARCHY_PATH/default/bash/rc"
-'''
-text = text.replace('source ~/.local/share/omarchy/default/bash/rc\n', new_block)
-text = text.replace(': "${OMARCHY_PATH:=/usr/share/omarchy}"\nsource "$OMARCHY_PATH/default/bash/rc"\n', new_block)
-path.write_text(text)
-BASHRC_PATCH_PY
+'
+    IFS= read -r -d '' text <"$bashrc" || true
+    text=${text//$'source ~/.local/share/omarchy/default/bash/rc\n'/$new_block}
+    text=${text//$': "${OMARCHY_PATH:=/usr/share/omarchy}"\nsource "$OMARCHY_PATH/default/bash/rc"\n'/$new_block}
+    printf '%s' "$text" >"$bashrc"
   fi
 
   if [[ ! -e $bash_profile && ! -L $bash_profile ]]; then
@@ -2102,22 +2090,12 @@ replace_legacy_current_path() {
   local file="$1"
 
   [[ -f $file ]] || return 0
-  python3 - "$file" "$HOME" <<'PY'
-from pathlib import Path
-import sys
-
-path = Path(sys.argv[1])
-home = sys.argv[2]
-text = path.read_text()
-replacements = {
-  f"{home}/.config/omarchy/current": f"{home}/.local/state/omarchy/current",
-  "~/.config/omarchy/current": "~/.local/state/omarchy/current",
-  "../omarchy/current": "../../.local/state/omarchy/current",
-}
-for old, new in replacements.items():
-  text = text.replace(old, new)
-path.write_text(text)
-PY
+  local text
+  IFS= read -r -d '' text <"$file" || true
+  text=${text//"$HOME/.config/omarchy/current"/"$HOME/.local/state/omarchy/current"}
+  text=${text//"~/.config/omarchy/current"/"~/.local/state/omarchy/current"}
+  text=${text//"../omarchy/current"/"../../.local/state/omarchy/current"}
+  printf '%s' "$text" >"$file"
 }
 for file in \
   "$HOME/.config/alacritty/alacritty.toml" \

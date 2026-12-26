@@ -176,12 +176,7 @@ luks_omarchy_tpm2_token_id() {
 # macOS FileVault length, 120 bits of entropy, unambiguous Crockford-style
 # alphabet with no 0/O/1/I/L).
 generate_recovery_key() {
-  python3 -c '
-import secrets
-alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-chars = "".join(secrets.choice(alpha) for _ in range(24))
-print("-".join(chars[i:i+4] for i in range(0, 24, 4)))
-'
+  python3 "$OMARCHY_PATH/default/helpers/luks-recovery-key.py"
 }
 
 luks_recovery_slots() {

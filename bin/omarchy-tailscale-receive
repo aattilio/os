@@ -102,14 +102,7 @@ deliver_clipboard() {
 
   if [[ $ext == "txt" ]]; then
     mime="text/plain;charset=utf-8"
-    description=$(python3 -c '
-import sys
-
-with open(sys.argv[1], encoding="utf-8", errors="replace") as payload:
-  text = payload.read(501)
-preview = text[:500].replace("\0", "�")
-print(preview + ("…" if len(text) > 500 else ""), end="")
-' "$payload")
+    description=$(python3 "$OMARCHY_PATH/default/helpers/tailscale-receive-preview.py" "$payload")
   else
     mime="image/$ext"
     description=$(omarchy-i18n clipboard.receivedImage)

@@ -1,12 +1,8 @@
 echo "Add an example for opting applications in to transparency"
 
+migration_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
 looknfeel="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/looknfeel.lua"
 if [[ -f $looknfeel ]] && ! rg -Fq 'o.transparent_window("my-app")' "$looknfeel"; then
-  cat >>"$looknfeel" <<'LUA'
-
--- Opt another application in to Omarchy's standard transparency.
--- Find its class with: hyprctl clients
--- o.transparent_window("my-app")
--- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
-LUA
+  cat "$migration_dir/helpers/transparency-example.lua" >>"$looknfeel"
 fi

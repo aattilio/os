@@ -346,7 +346,7 @@ STUB
 chmod +x "$STUBS"/*
 
 run_cmd() {
-  env -u OMARCHY_PATH \
+  OMARCHY_PATH="$ROOT" \
     PATH="$STUBS:$PATH" \
     OMARCHY_LUKS_TPM2_TEST_ROOT="$FAKE_ROOT" \
     LUKS_DIR="$LUKS_DIR" \
@@ -547,7 +547,7 @@ STUB
 chmod +x "$STUBS/gum" "$STUBS/omarchy-shell"
 
 run_sec() {
-  env -u OMARCHY_PATH \
+  OMARCHY_PATH="$ROOT" \
     PATH="$STUBS:$PATH" \
     OMARCHY_SECURITY_TPM_TEST_ROOT="$FAKE_ROOT" \
     OMARCHY_TPM2_TOKEN_PLUGIN="$FAKE_ROOT/usr/lib/cryptsetup/libcryptsetup-token-systemd-tpm2.so" \

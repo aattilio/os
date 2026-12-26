@@ -15,6 +15,20 @@ require_command python3
 jq empty "$ROOT/config/omarchy/shell.json"
 pass "default shell.json is valid JSON"
 
+# Non-Bash helper code lives in its own files, never in heredocs or -c/-e
+# blobs inside Bash scripts. The guard covers every script directory that ships
+# helpers, so a new blob fails before review.
+embedded=""
+while IFS= read -r script; do
+  IFS= read -r shebang <"$script" || true
+  [[ $shebang == *bash* ]] || continue
+  if grep -qE "<<-?[[:space:]]*['\"]?(PY|PYTHON|LUA|JS|NODE)['\"]?[[:space:]]*$|(python3?|node)[[:space:]][^#]*[[:space:]]-c[[:space:]]|lua[[:space:]][^#]*[[:space:]]-(E[[:space:]]+)?e[[:space:]]" "$script"; then
+    embedded+="$script"$'\n'
+  fi
+done < <(find "$ROOT/bin" "$ROOT/install" "$ROOT/migrations" "$ROOT/.github/scripts" -type f)
+[[ -z $embedded ]] || fail "scripts keep non-Bash code in their own files" "$embedded"
+pass "scripts keep non-Bash code in their own files"
+
 jq -e '.version == 1 and ([.bar.layout[("left", "centerBegin", "center", "centerEnd", "right")] | type == "array"] | all)' "$ROOT/config/omarchy/shell.json" >/dev/null
 pass "default shell.json has versioned bar layout"
 

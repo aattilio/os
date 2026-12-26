@@ -21,15 +21,7 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,surface
   surface_pro12e_panel=""
   for edid in "$drm_root"/card*-eDP-*/edid; do
     if [[ -r $edid ]]; then
-      surface_pro12e_panel=$(python3 - "$edid" <<'PY' 2>/dev/null || true
-import struct, sys
-data = open(sys.argv[1], "rb").read()
-if len(data) >= 12 and data[:8] == b"\x00\xff\xff\xff\xff\xff\xff\x00":
-    mfg_raw = struct.unpack(">H", data[8:10])[0]
-    mfg = "".join(chr(((mfg_raw >> s) & 0x1f) + 64) for s in (10, 5, 0))
-    prod = struct.unpack("<H", data[10:12])[0]
-    print(f"{mfg}{prod:04X}")
-PY
+      python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/surface-pro-12th-edition-edid.py" "$edid" 2>/dev/null || true
       )
       [[ -n $surface_pro12e_panel ]] && break
     fi

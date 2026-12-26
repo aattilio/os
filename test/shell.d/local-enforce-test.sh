@@ -143,7 +143,7 @@ printf 'remove me\n' >"$seed/removed.txt"
   for n in {1..12}; do printf 'package-%s\n' "$n"; done
 } >"$seed/install/omarchy-base.packages"
 mkdir -p "$seed/.github/scripts" "$seed/.github/local-policy"
-cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$seed/.github/scripts/"
+cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$ROOT/.github/scripts/local-policy-"*.py "$seed/.github/scripts/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$seed/.github/local-policy/"
 printf 'removed.txt\n' >>"$seed/.github/local-policy/removed-paths"

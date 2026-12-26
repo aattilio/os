@@ -181,24 +181,7 @@ env_structural_part() {
 live_apply_socket() {
   local sock="${OMARCHY_CAMERA_RELAY_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/omarchy-camera-relay.sock}"
   [[ -S $sock ]] || return 1
-  python3 - "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}" <<'PY'
-import socket, sys
-sock_path, gamma, contrast, saturation, brightness, warmth, tint = sys.argv[1:8]
-parts = []
-if gamma: parts.append(f"gamma={gamma}")
-if contrast: parts.append(f"contrast={contrast}")
-if saturation: parts.append(f"saturation={saturation}")
-if brightness: parts.append(f"brightness={brightness}")
-if warmth: parts.append(f"warmth={warmth}")
-if tint: parts.append(f"tint={tint}")
-if not parts:
-    raise SystemExit(0)
-s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-try:
-    s.sendto(" ".join(parts).encode("utf-8"), sock_path)
-finally:
-    s.close()
-PY
+  python3 "$OMARCHY_PATH/default/helpers/camera-tuning-socket.py" "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}"
 }
 
 case "$action" in
