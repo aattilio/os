@@ -18,7 +18,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** each finding is reproduced or ruled out against its actual enforcement point; fixes include a regression check when the behavior is logic rather than declarative configuration.
 
-**Current review:** a repository-wide Standard security scan is running, but Daybreak access is not granted and protected results may not be displayable. The broader source audit remains open.
+**Status (2026-12-26):** considered addressed (user). The broader source audit found no further demonstrable injection beyond the applied fixes; the remaining temporary-resource hardening is covered by Sprint 1. Added a symlink/ownership guard to the omarchy-voice runtime directory, matching omarchy-update-lock.
 
 **Applied locally:** the temporary private-browser helper used for agent-account sign-ins now has mode `700`. Previously, `mktemp` created it as `600` and `chmod +x` changed that to `711`, exposing its embedded home and D-Bus session address for execution by other local users when `$XDG_RUNTIME_DIR` is unavailable. The focused account test reproduced mode `711` before the fix and passed its new mode assertion afterward. The full test later stopped in an unrelated `/proc` session check because it sees Codex processes from the active development session; an attempted PID-namespace run hit an existing PID-assumption in the test. This environment limitation remains recorded.
 
