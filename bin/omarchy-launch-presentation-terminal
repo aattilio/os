@@ -11,8 +11,7 @@ if [[ -n ${OMARCHY_PRESENTATION_TERMINAL:-} ]]; then
   exec bash -c "$cmd"
 fi
 
-# Cancellation (130) closes the window without a Done/Failed prompt.
-presentation_script="omarchy-show-logo; $cmd; code=\$?; if (( code != 130 )); then omarchy-show-done \$code; fi"
+presentation_script="$cmd"
 presentation_script="export OMARCHY_PRESENTATION_TERMINAL=1; $presentation_script"
 
 exec setsid omarchy-launch-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.omarchy.terminal --title=Omarchy -e bash -c "$presentation_script"
