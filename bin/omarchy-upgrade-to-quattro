@@ -105,7 +105,7 @@ if [[ -z $target_user ]]; then
   if (( EUID == 0 )); then
     target_user="${SUDO_USER:-}"
   else
-    target_user="${USER:-$(id -un)}"
+    target_user="$(id -un)"
   fi
 fi
 
