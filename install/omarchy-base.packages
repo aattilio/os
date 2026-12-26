@@ -76,7 +76,6 @@ localsend
 lua51
 luarocks
 man-db
-mariadb-libs
 mise-bin
 nodejs
 noto-fonts
@@ -108,7 +107,6 @@ plocate
 # Silicon's); omarchy-splash draws it in the busybox one.
 plymouth
 podman
-postgresql-libs
 python-cairo
 python-gobject
 python-poetry-core
