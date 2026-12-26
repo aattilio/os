@@ -21,8 +21,11 @@ pass "default shell.json is valid JSON"
 embedded=""
 while IFS= read -r script; do
   IFS= read -r shebang <"$script" || true
-  [[ $shebang == *bash* ]] || continue
-  if grep -qE "<<-?[[:space:]]*['\"]?(PY|PYTHON|LUA|JS|NODE)['\"]?[[:space:]]*$|(python3?|node)[[:space:]][^#]*[[:space:]]-c[[:space:]]|lua[[:space:]][^#]*[[:space:]]-(E[[:space:]]+)?e[[:space:]]" "$script"; then
+  # Treat any shell shebang as a candidate, not only Bash: a #!/bin/sh or
+  # #!/bin/dash script must follow the same no-embedded-code rule. Match the
+  # shell name as a whole word so Quickshell and similar names do not count.
+  [[ $shebang =~ (^|[^[:alnum:]_])(bash|sh|dash|zsh|ksh)([^[:alnum:]_]|$) ]] || continue
+  if grep -qE "<<-?[[:space:]]*['\"]?(PY|PYTHON|LUA|JS|NODE)['\"]?[[:space:]]*$|(python3?|node)([[:space:]]+[^#]*)?[[:space:]]-c([[:space:]\"']|$)|node([[:space:]]+[^#]*)?[[:space:]](--eval|-e)([[:space:]\"']|$)|lua([[:space:]]+[^#]*)?[[:space:]]-e([[:space:]\"']|$)" "$script"; then
     embedded+="$script"$'\n'
   fi
 done < <(find "$ROOT" -type f -not -path '*/.git/*' -not -path '*/node_modules/*' -not -path '*/test/*')
