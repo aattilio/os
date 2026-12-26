@@ -36,7 +36,7 @@ if LC_ALL=C omarchy-update-pacman -Syu --noconfirm \
   --overwrite '/usr/share/omarchy/*' "${ignore[@]}" "${also[@]}" 2>"$errors"; then
   # Drop the benign "ignoring package upgrade" lines for the locally rebuilt
   # dev packages so they don't look like a problem.
-  grep -v 'ignoring package upgrade' "$errors" | grep -v 'is newer than' >&2 || true
+  grep -v 'ignoring package upgrade' "$errors" | grep -v 'is newer than' | grep -v 'colonne disponibili insufficienti' | grep -v 'insufficient columns' >&2 || true
   exit 0
 fi
 cat "$errors" >&2
