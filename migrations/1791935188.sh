@@ -8,7 +8,7 @@ for flags_file in "$HOME"/.config/{chromium,chrome,microsoft-edge-stable,brave,b
   echo '--no-default-browser-check' >>"$flags_file"
 done
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/install/scripts/browser-policy.sh"
 
 for dir in "${BROWSER_POLICY_FIREFOX_DIRS[@]}"; do
   if browser_policy_firefox_hardened "$dir"; then

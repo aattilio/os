@@ -545,7 +545,7 @@ pass "keybindings menu keeps keysym names without a platform package"
 # the scan hangs (one user config spun a `lua` at 100% CPU for 27 hours after a
 # single SUPER+K) or aborts halfway, silently dropping every bind declared after
 # the failing line. The scan is run here on its own, lifted out of the menu.
-scan=$(<"$ROOT/default/helpers/menu-keybindings-scan.lua")
+scan=$(<"$ROOT/default/lua/menu-keybindings-scan.lua")
 [[ -n $scan ]] || fail "keybindings menu embeds the Lua bind scan"
 
 scan_home=$tmpdir/scan-home

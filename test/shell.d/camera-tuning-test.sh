@@ -94,8 +94,8 @@ sed "s|^camera_dt_node=.*|camera_dt_node=\"$work/dt/camera10\"|" \
 cp "$ROOT/default/systemd/user/omarchy-camera-relay.service" \
   "$ROOT/default/systemd/user/omarchy-camera-guard.service" \
   "$work/omarchy/default/systemd/user/"
-mkdir -p "$work/omarchy/default/helpers"
-cp "$ROOT/default/helpers/camera-tuning-socket.py" "$work/omarchy/default/helpers/"
+mkdir -p "$work/omarchy/default/py"
+cp "$ROOT/default/py/camera-tuning-socket.py" "$work/omarchy/default/py/"
 
 run_tuning() {
   PATH="$work/bin:$PATH" \

@@ -16,7 +16,6 @@ name: Sync translations
 # review instead.
 on:
   push:
-    branches: [quattro]
     paths:
       - 'default/i18n/en/**'
       - 'default/omarchy/omarchy-menu.jsonc'
@@ -41,7 +40,9 @@ jobs:
   prepare:
     # Translation sync only makes sense upstream (it needs the MUSE and
     # I18N_SYNC_TOKEN secrets omacom/omarchy has); blocked everywhere else.
-    if: github.repository == 'omacom/omarchy'
+    if: >-
+      github.repository == 'omacom/omarchy' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -51,13 +52,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: quattro
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Find pending translations and embedded English
         id: pending
         run: |
-          python3 scripts/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
-          python3 scripts/i18n-sync.py extract-scan > "$RUNNER_TEMP/scan.json"
+          python3 scripts/py/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
+          python3 scripts/py/i18n-sync.py extract-scan > "$RUNNER_TEMP/scan.json"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
@@ -87,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: quattro
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
@@ -119,7 +120,7 @@ jobs:
       - name: Extract embedded English into the catalogs
         env:
           MUSE_MODEL: ${{ vars.MUSE_MODEL || 'muse-spark-1.3-contributor' }}
-        run: python3 scripts/i18n-sync.py extract-apply --model "$MUSE_MODEL"
+        run: python3 scripts/py/i18n-sync.py extract-apply --model "$MUSE_MODEL"
       - name: Remove Muse credentials
         if: always()
         run: rm -f "$HOME/.config/muse/auth.json"
@@ -155,7 +156,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: quattro
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
@@ -169,7 +170,7 @@ jobs:
           if [ -s "$RUNNER_TEMP/extraction/extract.patch" ]; then
             git apply --index "$RUNNER_TEMP/extraction/extract.patch"
           fi
-          python3 scripts/i18n-sync.py extract-scan --check
+          python3 scripts/py/i18n-sync.py extract-scan --check
           I18N_STRUCTURAL=1 bash test/shell.d/i18n-test.sh
           for f in $(git diff --cached --name-only -- bin/ install/); do bash -n "$f"; done
 
@@ -189,7 +190,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
-          ref: quattro
+          ref: ${{ github.event.repository.default_branch }}
           token: ${{ secrets.I18N_SYNC_TOKEN || github.token }}
       - name: Download extraction patch
         if: needs.prepare.outputs.extract == 'true'
@@ -236,7 +237,7 @@ jobs:
             # Only this repository's own sync branch, filtered by GitHub
             # itself: owner:branch matches exactly that head, where gh pr list
             # --head also matches forks and pages before any local filter.
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:i18n-sync&base=quattro&state=open" --jq '.[0].number // empty')
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:i18n-sync&base=${{ github.event.repository.default_branch }}&state=open" --jq '.[0].number // empty')
             if [ -n "$pr" ]; then
               if [ "$(gh pr view "$pr" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
                 gh pr merge --disable-auto "$pr"
@@ -296,11 +297,11 @@ jobs:
         env:
           MUSE_MODEL: ${{ vars.MUSE_MODEL || 'muse-spark-1.3-contributor' }}
           LOCALE: ${{ matrix.locale }}
-        run: python3 scripts/i18n-sync.py translate --locale "$LOCALE" --concurrency 2 --model "$MUSE_MODEL" --done-file "$RUNNER_TEMP/done.json"
+        run: python3 scripts/py/i18n-sync.py translate --locale "$LOCALE" --concurrency 2 --model "$MUSE_MODEL" --done-file "$RUNNER_TEMP/done.json"
       - name: Package only this language's translations
         env:
           LOCALE: ${{ matrix.locale }}
-        run: python3 scripts/i18n-sync.py pack "$LOCALE" "$RUNNER_TEMP/translations" --done-file "$RUNNER_TEMP/done.json"
+        run: python3 scripts/py/i18n-sync.py pack "$LOCALE" "$RUNNER_TEMP/translations" --done-file "$RUNNER_TEMP/done.json"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: translations-${{ matrix.locale }}
@@ -346,7 +347,7 @@ jobs:
           EXPECTED_LOCALES: ${{ needs.prepare.outputs.locales }}
         run: |
           expected=$(python3 -c "import json,sys; print(','.join(json.loads(sys.argv[1])))" "$EXPECTED_LOCALES")
-          python3 scripts/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected "$expected"
+          python3 scripts/py/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected "$expected"
       - name: Validate combined translations
         run: I18N_STRUCTURAL=1 bash test/shell.d/i18n-test.sh
       - name: Package the collected translations
@@ -362,7 +363,7 @@ jobs:
       - name: Report translations still pending
         if: always()
         run: |
-          python3 scripts/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
+          python3 scripts/py/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
@@ -418,17 +419,17 @@ jobs:
           PY
             git apply --index "$RUNNER_TEMP/collected/translations.patch"
           fi
-          git fetch origin quattro
+          git fetch origin "${{ github.event.repository.default_branch }}"
           changed=false
           if ! git diff --cached --quiet; then
             git commit -m 'Update translations'
             changed=true
           fi
           git push origin i18n-sync
-          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:i18n-sync&base=quattro&state=open" --jq '.[0].number // empty')
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:i18n-sync&base=${{ github.event.repository.default_branch }}&state=open" --jq '.[0].number // empty')
           if [ -z "$pr" ]; then
-            if [ "$changed" = true ] || [ "$(git rev-list --count origin/quattro..HEAD)" -gt 0 ]; then
-              pr=$(gh pr create --base quattro --head i18n-sync --title 'Update translations' --body 'Automated translation sync: extracts embedded English into the catalogs and fills pending translations for all 49 languages. Generated by the Sync translations workflow, which validated these files and merges this pull request itself.')
+            if [ "$changed" = true ] || [ "$(git rev-list --count origin/${{ github.event.repository.default_branch }}..HEAD)" -gt 0 ]; then
+              pr=$(gh pr create --base "${{ github.event.repository.default_branch }}" --head i18n-sync --title 'Update translations' --body 'Automated translation sync: extracts embedded English into the catalogs and fills pending translations for all 49 languages. Generated by the Sync translations workflow, which validated these files and merges this pull request itself.')
               pr=$(basename "$pr")
             fi
           fi
@@ -444,7 +445,7 @@ jobs:
             else
               # Merged here rather than left to auto-merge: collect has already
               # run the structural i18n test on these files, and the next run
-              # rebuilds i18n-sync from quattro, so a pull request still open
+              # rebuilds i18n-sync from the default branch, so a pull request still open
               # when it starts loses its translations.
               if ! gh pr merge --squash "$pr"; then
                 echo "Could not merge #$pr; its translations stay pending and are redone by the next run." >&2

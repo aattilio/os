@@ -342,20 +342,23 @@ grep -q "cannot find the downstream" "$test_tmp/err" ||
 git -C "$consumer" remote set-url aattilio ssh://git@github.com/aattilio/os.git
 pass "a remote name alone does not establish the published downstream"
 
-# Unpublished local work is preserved and reported, never silently merged or
-# discarded by the runtime checkout.
+# Unpublished local work is preserved on a backup branch and the runtime
+# checkout reconciles to the published downstream branch instead of blocking
+# every future update.
 printf 'private\n' >"$consumer/private.txt"
 git -C "$consumer" add private.txt
 git -C "$consumer" commit -qm "private local commit"
 head_before=$(git -C "$consumer" rev-parse HEAD)
-if run_update_dev "$consumer"; then
-  fail "an ahead downstream checkout reports success"
-fi
-grep -q "unpublished local commits" "$test_tmp/err" ||
-  fail "an ahead downstream checkout explains the required reconciliation" "$(cat "$test_tmp/err")"
-[[ $(git -C "$consumer" rev-parse HEAD) == "$head_before" ]] ||
-  fail "an ahead downstream checkout is changed anyway"
-pass "an ahead downstream checkout is rejected without changing HEAD"
+run_update_dev "$consumer" || fail "a diverged downstream checkout does not reconcile" "$(cat "$test_tmp/err")"
+backup_branch=$(git -C "$consumer" for-each-ref --format='%(refname:short)' 'refs/heads/backup/local-unpublished-*' | head -n 1)
+[[ -n $backup_branch ]] || fail "the unpublished upstream checkout commits were not backed up"
+[[ $(git -C "$consumer" rev-parse "$backup_branch") == "$head_before" ]] ||
+  fail "the backup branch does not point at the unpublished commit"
+[[ $(git -C "$consumer" rev-parse HEAD) == $(git -C "$consumer" rev-parse refs/remotes/aattilio/local) ]] ||
+  fail "the reconciled checkout does not point at the published downstream"
+grep -q "Preserved unpublished commits" "$test_tmp/out" ||
+  fail "the reconciliation does not report the backup branch" "$(cat "$test_tmp/out")"
+pass "unpublished local commits are preserved on a backup branch and the checkout reconciles"
 
 # Dirty source state is refused before a runtime build can consume it.
 printf 'dirty\n' >>"$consumer/widget.qml"

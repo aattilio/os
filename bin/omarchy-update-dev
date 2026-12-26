@@ -12,6 +12,32 @@ if ! git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
+for upstream_helper in "$OMARCHY_PATH/default/scripts/upstream.sh" "$checkout/default/scripts/upstream.sh"; do
+  [[ -r $upstream_helper ]] && source "$upstream_helper" && break
+done
+if ! declare -F omarchy_upstream_default_branch >/dev/null; then
+  omarchy_upstream_default_branch() {
+    local remote=$1 repo=${2:-.} branch
+    branch=$(git -C "$repo" ls-remote --symref "$remote" HEAD 2>/dev/null | awk '
+      $1 == "ref:" && $3 == "HEAD" { sub("refs/heads/", "", $2); print $2; exit }
+    ') || return 1
+    [[ -n $branch ]] || return 1
+    printf '%s\n' "$branch"
+  }
+fi
+
+preserve_local_commits() {
+  local head=$1 base backup suffix=1
+  base="backup/local-unpublished-$(date -u +%Y%m%dT%H%M%SZ)"
+  backup=$base
+  while git -C "$checkout" show-ref --verify --quiet "refs/heads/$backup"; do
+    backup="$base-$suffix"
+    suffix=$((suffix + 1))
+  done
+  git -C "$checkout" branch "$backup" "$head"
+  echo "Preserved unpublished commits on branch $backup; resetting $checkout to $remote/local."
+}
+
 # An unfinished manual merge belongs to the user. Interrupted merges made by
 # this updater carry a marker and can be recovered below.
 merge_marker=$(git -C "$checkout" rev-parse --path-format=absolute --git-path omarchy-update-merge)
@@ -200,12 +226,13 @@ sync_downstream_checkout() {
 
   if git -C "$checkout" merge-base --is-ancestor "$head" "$published"; then
     git -C "$checkout" merge --ff-only "$published"
-  elif git -C "$checkout" merge-base --is-ancestor "$published" "$head"; then
-    echo "Error: $checkout has unpublished local commits. Preserve them on a backup branch and reset --hard to $ref, or publish them from the working checkout." >&2
-    exit 1
   else
-    echo "Error: $checkout has diverged from $remote/local. Preserve local-only commits on a backup branch before resetting to $ref." >&2
-    exit 1
+    # The persistent checkout only follows the published downstream branch.
+    # Keep unpublished/divering commits reachable on a backup branch, then
+    # reconcile cleanly instead of leaving updates blocked or a private line
+    # accumulating in the runtime source.
+    preserve_local_commits "$head"
+    git -C "$checkout" reset --hard "$published"
   fi
 
   if [[ $(git -C "$checkout" rev-parse HEAD) != "$published" ]]; then
@@ -219,23 +246,18 @@ if [[ -n $downstream_remote ]]; then
   # working checkout; this checkout only follows that branch.
   sync_downstream_checkout "$downstream_remote"
 elif git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
-  upstream_ref=$(git -C "$checkout" symbolic-ref --quiet --short refs/remotes/upstream/HEAD || true)
-  if [[ -z $upstream_ref ]]; then
-    tracking_ref=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
-    if [[ ${tracking_ref%%/*} == "upstream" ]]; then
-      upstream_ref=$tracking_ref
-    fi
-  fi
-  if [[ -z $upstream_ref ]]; then
+  upstream_branch=$(omarchy_upstream_default_branch upstream "$checkout") || {
     echo "Error: cannot determine the default branch for the upstream remote." >&2
     exit 1
-  fi
+  }
+  upstream_ref="refs/remotes/upstream/$upstream_branch"
 
-  # Fetch the upstream mainline and merge it into the user's branch. On
-  # conflicting hunks, keep the local branch while taking non-conflicting
-  # upstream changes.
-  fetch_filtered upstream
-  merge_with_local_wins "$upstream_ref" "$upstream_ref"
+  # Fetch the upstream default branch by its resolved name and merge it into
+  # the user's branch. On conflicting hunks, keep the local branch while taking
+  # non-conflicting upstream changes.
+  fetch_filtered upstream "+refs/heads/$upstream_branch:$upstream_ref"
+  git -C "$checkout" symbolic-ref refs/remotes/upstream/HEAD "$upstream_ref" 2>/dev/null || true
+  merge_with_local_wins "$upstream_ref" "upstream/$upstream_branch"
   enforce_local_policy
 else
   upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)

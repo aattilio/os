@@ -242,7 +242,7 @@ cmdline_values() {
 # the same relative order (the kernel and mkinitcpio take the last one;
 # ro/rw count as one parameter).
 cmdline_equivalent() {
-  python3 -I "$OMARCHY_PATH/default/helpers/boot-switch-cmdline-equivalent.py" "$1" "$2"
+  python3 -I "$OMARCHY_PATH/default/py/boot-switch-cmdline-equivalent.py" "$1" "$2"
 }
 
 preferred_limine_kernel() {

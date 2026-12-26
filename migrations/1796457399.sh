@@ -43,7 +43,7 @@ trap 'rm -f "$tmp"' EXIT
 
 # Copy valid bookmark entries (local pins and remote URIs used by plugins)
 # into Folio's JSON schema while leaving GTK's bookmarks file untouched.
-python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/helpers/1796457399-folio-bookmarks.py" "$gtk_bookmarks" >"$tmp"
+python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/1796457399-folio-bookmarks.py" "$gtk_bookmarks" >"$tmp"
 
 # Publish atomically without replacing a file Folio created concurrently.
 if ! ln "$tmp" "$folio_bookmarks" 2>/dev/null; then

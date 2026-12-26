@@ -13,10 +13,10 @@ done
 
 # The system Python, since mise may put its own first on PATH without system packages.
 migration_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-if [[ $config == *.yml ]] && ! /usr/bin/python3 -I "$migration_dir/../default/helpers/python-has-module.py" yaml 2>/dev/null; then
+if [[ $config == *.yml ]] && ! /usr/bin/python3 -I "$migration_dir/../default/py/python-has-module.py" yaml 2>/dev/null; then
   omarchy-pkg-add python-yaml
 fi
 
 # omarchy-drive-unlock finds a keyfile by the LUKS UUID alone, so only a drive
 # named by exactly one UUID translates. Anything less certain is named, not guessed.
-/usr/bin/python3 -I "$migration_dir/helpers/1795799308-drive-keys.py" "$config" "$HOME/.config/omarchy/drive-keys"
+/usr/bin/python3 -I "$migration_dir/py/1795799308-drive-keys.py" "$config" "$HOME/.config/omarchy/drive-keys"

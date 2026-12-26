@@ -1,6 +1,6 @@
 echo "Stop world-writable Chromium and Firefox policy directories"
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/install/scripts/browser-policy.sh"
 
 repaired=0
 for dir in "${BROWSER_POLICY_MANAGED_DIRS[@]}"; do

@@ -68,7 +68,7 @@ ICON_MASK=(
 # Desktop terminals expose pixels in their window size. A Linux VT leaves those
 # at zero but reports its font through KDFONTOP.
 progress_icon_cell_size() {
-  python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/progress-icon-cell.py" "$1"
+  python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/progress-icon-cell.py" "$1"
 }
 
 progress_icon_term_size() { stty size 2>/dev/null <"$ICON_TTY" || printf '24 80\n'; }

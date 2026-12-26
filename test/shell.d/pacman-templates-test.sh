@@ -9,7 +9,7 @@ require_command pacman-conf
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export OMARCHY_PATH="$ROOT"
-source "$ROOT/install/helpers/pacman.sh"
+source "$ROOT/install/scripts/pacman.sh"
 
 platforms=(x86 aarch64 aarch64-apple)
 

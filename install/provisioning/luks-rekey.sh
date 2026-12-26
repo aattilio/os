@@ -66,7 +66,7 @@ luks_calibration_args() {
 
   local helper_dir
   helper_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-  python3 "$helper_dir/luks-rekey-calibration.py" "$cal" 2>/dev/null || true
+  python3 "$helper_dir/py/luks-rekey-calibration.py" "$cal" 2>/dev/null || true
 }
 
 rekey_state_get() {

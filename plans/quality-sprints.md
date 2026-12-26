@@ -24,7 +24,7 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Applied and proposed upstream:** `omarchy agent look page` no longer retries Chrome with `--no-sandbox` when sandboxed startup fails. A fake Chromium executable reproduced the previous two-attempt behavior, including the unsandboxed second launch. The focused regression test now covers both remote URLs and local HTML files and confirms one sandboxed launch attempt. A real Chrome/Chromium binary is not installed here, so successful browser rendering was not exercised.
 
-**Applied locally and proposed upstream:** privileged group installers and the Docker posture check now derive the account from the effective UID with `id -un`, instead of trusting the caller-controlled `USER` environment variable. A spoofed-`USER` regression failed on the base commit and passes for Docker, input, NordVPN, and GameMode after the change.
+**Applied locally and proposed upstream:** privileged group installers and the Docker posture check now derive the account from the effective UID with `id -un`, instead of trusting the caller-controlled `USER` environment variable. A spoofed-`USER` regression failed on the base commit and passes for Docker, input, NordVPN, and GameMode after the change. The same correction now covers the remaining `$USER` uses in migrations, browser and process helpers, Tailscale operator selection, lock targeting, TPM state, fingerprint enrollment, SSH key comments and the SSH login hint: all derive the effective account with `id -un` or a root-controlled `SUDO_USER`/`PKEXEC_UID` value.
 
 ## Sprint 3: Lean defaults
 
@@ -66,11 +66,15 @@ This rolling plan turns the goal of a cleaner, lighter, safer, faster, more poli
 
 **Exit evidence:** changes simplify a real maintenance path and pass focused checks without creating a second source of truth.
 
+**Applied (2026-12-26):** Bash helpers moved from `helpers/` to `scripts/` directories, isolated Python, Lua, JavaScript and PowerShell files moved into `py/`, `lua/`, `js/` and `ps1/` directories, and all callers, tests, packaging references and documentation were updated. The upstream default branch is resolved dynamically with `git ls-remote --symref` in the CI sync, updater and workflows, removing hardcoded `quattro` from operational code. The extended Omarchy wordmark was replaced by the 15×15 glyph in SVG, PNG, text, Braille, splash, startup, provisioning and branding. A diverged `/omarchy` checkout now preserves unpublished commits on a backup branch and reconciles to the published tip instead of blocking updates.
+
 ## Sprint 8: Reliable test fixtures
 
 **Focus:** remove nondeterministic test setup that can fail because of scheduling or resource timing, while preserving the behavior each fixture is meant to exercise.
 
 **Applied:** the clipboard sensitive-payload test now feeds its payload from a temporary file. The capture command intentionally exits without reading when the selection is marked sensitive, so `printf | capture.sh` could race that exit and produce a broken pipe under `pipefail`. The clipboard test passes on the base branch, while the full CI run hit that race once.
+
+**Audit (2026-12-26):** the shell tests were checked for fixed sleeps and external network or pacman calls; remaining timed waits are bounded polling around local process or socket state, and network or package tests stub the external command instead of depending on a live mirror. No additional nondeterministic network or pacman fixture was found to change in this cycle.
 
 ## Working cadence
 

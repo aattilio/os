@@ -39,7 +39,7 @@ find_pending() {
 
     for preferences in "$profile_root"/*/Preferences; do
       [[ -f $preferences ]] || continue
-      python3 "$migration_dir/helpers/copy-url-repair.py" "$preferences" "$pinned_id" check || continue
+      python3 "$migration_dir/py/copy-url-repair.py" "$preferences" "$pinned_id" check || continue
       pending+=("$preferences")
     done
   done
@@ -118,7 +118,7 @@ done
 find_pending
 
 for preferences in "${pending[@]}"; do
-  python3 "$migration_dir/helpers/copy-url-repair.py" "$preferences" "$pinned_id" repair
+  python3 "$migration_dir/py/copy-url-repair.py" "$preferences" "$pinned_id" repair
 done
 
 # A browser that started mid-repair read the stale Preferences and will write
@@ -135,7 +135,7 @@ fi
 # starting after this point reads the repaired file, so it can no longer
 # restore the ghost.
 for preferences in "${pending[@]}"; do
-  if python3 "$migration_dir/helpers/copy-url-repair.py" "$preferences" "$pinned_id" check; then
+  if python3 "$migration_dir/py/copy-url-repair.py" "$preferences" "$pinned_id" check; then
     echo "A browser undid the Copy URL shortcut repair on exit." >&2
     echo "Close the browser windows, then run: omarchy-migrate" >&2
     exit 1

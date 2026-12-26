@@ -182,7 +182,7 @@ usbguard_from_omarchy() {
   fi
   first=$(grep -m1 -oP '^\[\K[^]]+(?=\] \[ALPM\] installed usbguard )' /var/log/pacman.log) || return 1
   (( $(date -d "$first" +%s) >= usbguard_shipped )) || return 1
-  [[ $(sudo cat "/etc/usbguard/IPCAccessControl.d/$USER" 2>/dev/null) == "$usbguard_grant" ]]
+  [[ $(sudo cat "/etc/usbguard/IPCAccessControl.d/$(id -un)" 2>/dev/null) == "$usbguard_grant" ]]
 }
 
 if omarchy-pkg-present usbguard && usbguard_from_omarchy; then

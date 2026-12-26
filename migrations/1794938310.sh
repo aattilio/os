@@ -18,7 +18,7 @@ done
 # Read the config as TOML, not as text, so quoted keys and strings can't fool
 # the check. A user who set anything under update made their own choice, and a
 # config herdr can't parse is theirs to fix, so both are left alone.
-state=$(python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/helpers/1794938310-herdr-update-state.py" "$config"
+state=$(python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/1794938310-herdr-update-state.py" "$config"
 )
 
 if [[ $state == "unset" ]]; then

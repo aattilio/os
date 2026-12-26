@@ -1,6 +1,6 @@
 echo "Enable browser Memory Saver on 8 GiB machines"
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/install/scripts/browser-policy.sh"
 
 browser_policy_low_memory || exit 0
 

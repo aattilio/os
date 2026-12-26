@@ -13,8 +13,8 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
   "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/default/i18n/en" \
   "$repo/default/pacman" "$repo/default/regions/cn/pacman" \
-  "$repo/scripts" "$repo/.github/local-policy"
-cp "$ROOT/scripts/i18n-sync.py" "$repo/scripts/"
+  "$repo/scripts/py" "$repo/.github/local-policy"
+cp "$ROOT/scripts/py/i18n-sync.py" "$repo/scripts/py/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
@@ -142,8 +142,9 @@ printf 'remove me\n' >"$seed/removed.txt"
   printf 'base-package\nremoved-package\nkeep-package\n'
   for n in {1..12}; do printf 'package-%s\n' "$n"; done
 } >"$seed/install/omarchy-base.packages"
-mkdir -p "$seed/.github/scripts" "$seed/.github/local-policy"
-cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$ROOT/.github/scripts/local-policy-"*.py "$seed/.github/scripts/"
+mkdir -p "$seed/.github/scripts/py" "$seed/.github/local-policy"
+cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$seed/.github/scripts/"
+cp "$ROOT/.github/scripts/py/local-policy-"*.py "$seed/.github/scripts/py/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$seed/.github/local-policy/"
 printf 'removed.txt\n' >>"$seed/.github/local-policy/removed-paths"

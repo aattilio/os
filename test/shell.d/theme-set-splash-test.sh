@@ -228,7 +228,7 @@ PY
 ) || fail "omarchy-theme-set-splash-icon output check failed"
 pass "omarchy-theme-set-splash-icon renders a crisp 180x180 five-band PNG and keeps dark accents legible"
 
-# Logo.qml shades the login/boot wordmark into the same five bands as the
+# Logo.qml shades the login/boot glyph into the same five bands as the
 # shutdown icon, and handles achromatic accents (where hslHue is -1).
 if [[ -n $qml_test_runner ]]; then
   cp "$ROOT/default/splash/ui/Logo.qml" "$qml_fixture/"
@@ -237,8 +237,8 @@ import QtQuick
 import QtTest
 
 Item {
-  width: 810
-  height: 190
+  width: 300
+  height: 300
 
   Rectangle {
     id: canvas
@@ -259,8 +259,8 @@ Item {
     function sampleBands() {
       waitForRendering(canvas)
       const img = grabImage(canvas)
-      // Left vertical stem of 'O' (x=15) across the five band rows.
-      return [25, 55, 85, 125, 155].map(y => String(img.pixel(15, y)).toLowerCase())
+      // Left vertical glyph edge (x=10) across the five band rows.
+      return [30, 100, 150, 200, 260].map(y => String(img.pixel(10, y)).toLowerCase())
     }
 
     function test_matches_shutdown_icon_bands() {

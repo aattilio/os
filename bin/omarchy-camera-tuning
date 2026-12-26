@@ -181,7 +181,7 @@ env_structural_part() {
 live_apply_socket() {
   local sock="${OMARCHY_CAMERA_RELAY_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/omarchy-camera-relay.sock}"
   [[ -S $sock ]] || return 1
-  python3 "$OMARCHY_PATH/default/helpers/camera-tuning-socket.py" "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}"
+  python3 "$OMARCHY_PATH/default/py/camera-tuning-socket.py" "$sock" "${1:-}" "${2:-}" "${3:-}" "${4:-}" "${5:-}" "${6:-}"
 }
 
 case "$action" in

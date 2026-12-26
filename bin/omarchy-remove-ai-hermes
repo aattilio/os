@@ -31,7 +31,7 @@ unit_stopped() {
 # live writer on a deleted generation. `stop` then ends Hermes's own and
 # refuses again over whatever is left.
 hermes_holders() {
-  python3 "$OMARCHY_PATH/default/helpers/remove-ai-hermes.py" "$1" "$HOME"
+  python3 "$OMARCHY_PATH/default/py/remove-ai-hermes.py" "$1" "$HOME"
 }
 
 hermes_holders check

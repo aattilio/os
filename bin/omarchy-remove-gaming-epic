@@ -9,12 +9,13 @@ echo "Removing Epic Games Launcher..."
 
 # Closing its window leaves the launcher running in the tray, where it would write its data back after the rm
 launcher='^/usr/lib/epic-games-launcher/EpicGamesLauncher'
-pkill -u "$USER" -f "$launcher" || true
+current_user=$(id -un)
+pkill -u "$current_user" -f "$launcher" || true
 for (( i = 0; i < 50; i++ )); do
-  pgrep -u "$USER" -f "$launcher" >/dev/null || break
+  pgrep -u "$current_user" -f "$launcher" >/dev/null || break
   sleep 0.2
 done
-pkill -KILL -u "$USER" -f "$launcher" || true
+pkill -KILL -u "$current_user" -f "$launcher" || true
 
 omarchy-pkg-drop epic-games-launcher-bin
 

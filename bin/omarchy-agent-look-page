@@ -78,7 +78,7 @@ log=$(mktemp)
 # Waits and holds in --keys add to the time the look takes.
 key_ms=$(grep -oE '(^| )\+[0-9]+|:[0-9]+( |$)' <<<"$keys" | tr -dc '0-9\n' | awk '{ total += $1 } END { print total + 0 }')
 timeout $(( (after + key_ms) / 1000 + 60 )) /usr/bin/node \
-  "$OMARCHY_PATH/default/helpers/agent-look-page.js" \
+  "$OMARCHY_PATH/default/js/agent-look-page.js" \
   "$chrome" "$url" "$keys" "$after" "${size%x*}" "${size#*x}" "$out" >"$log" 2>&1
 status=$?
 errors=$(grep '^error: ' "$log" | sed 's/^error: //' | head -20)

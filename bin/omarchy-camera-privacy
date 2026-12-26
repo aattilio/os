@@ -18,7 +18,7 @@ v4l_class_dir="${OMARCHY_V4L_CLASS_DIR:-/sys/class/video4linux}"
 leds_dir="${OMARCHY_LEDS_DIR:-/sys/class/leds}"
 
 read_privacy_state() {
-  python3 "$OMARCHY_PATH/default/helpers/camera-privacy.py" "$video_glob" "$v4l_class_dir"
+  python3 "$OMARCHY_PATH/default/py/camera-privacy.py" "$video_glob" "$v4l_class_dir"
 }
 
 # Checked in priority order so webcam-in-use white indicators (such as

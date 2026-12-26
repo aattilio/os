@@ -3,7 +3,7 @@ echo "Switch to the Kite mouse cursor"
 # The cursor commands draw with python-cairo, which updates don't bring in. Look
 # for the module, since another package, such as python-cairo-git, can supply it.
 migration_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-/usr/bin/python3 -Es "$migration_dir/../default/helpers/python-has-module.py" cairo 2>/dev/null || omarchy-pkg-add python-cairo
+/usr/bin/python3 -Es "$migration_dir/../default/py/python-has-module.py" cairo 2>/dev/null || omarchy-pkg-add python-cairo
 
 # A cursor picked in Omarchy stays.
 cursor_choice="$HOME/.local/state/omarchy/current/cursors.name"

@@ -10,7 +10,7 @@ if (( $# != 0 )); then
   exit 2
 fi
 
-source "$OMARCHY_PATH/install/helpers/pacman.sh"
+source "$OMARCHY_PATH/install/scripts/pacman.sh"
 if ! platform=$(omarchy-hw-platform); then
   echo "Cannot tell this machine's platform. No repository configuration changed." >&2
   exit 1

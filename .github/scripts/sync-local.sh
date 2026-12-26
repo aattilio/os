@@ -5,6 +5,15 @@ set -euo pipefail
 remote_branch=local
 upstream_remote=${OMARCHY_TEST_UPSTREAM_REMOTE:-https://github.com/omacom/omarchy.git}
 sync_state=$(mktemp -d)
+
+# The upstream default branch is read from the remote on every sync, never
+# hardcoded: a rename upstream needs no change here.
+source "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)/default/scripts/upstream.sh"
+upstream_branch=$(omarchy_upstream_default_branch "$upstream_remote") || {
+  echo "Error: cannot determine the default branch for $upstream_remote." >&2
+  exit 1
+}
+upstream_ref="refs/remotes/upstream/$upstream_branch"
 trap 'rm -rf "$sync_state"' EXIT
 
 # Only the declared local policy may resolve a conflict automatically. Anything
@@ -93,7 +102,7 @@ else
   git switch -c local
 fi
 
-git fetch --no-tags "$upstream_remote" refs/heads/quattro:refs/remotes/upstream/quattro
+git fetch --no-tags "$upstream_remote" "refs/heads/$upstream_branch:$upstream_ref"
 git fetch origin "+refs/heads/$remote_branch:refs/remotes/origin/$remote_branch"
 
 if [[ $(git rev-parse HEAD) != $(git rev-parse "refs/remotes/origin/$remote_branch") ]]; then
@@ -108,11 +117,11 @@ fi
 # Record every path and package line that local removed relative to the
 # upstream merge-base. The policy pass reapplies these after upstream and PR
 # merges, so a clean merge cannot silently restore deleted local content.
-base=$(git merge-base HEAD refs/remotes/upstream/quattro)
+base=$(git merge-base HEAD "$upstream_ref")
 git diff --name-only --diff-filter=D "$base"..HEAD >"$sync_state/removed-paths"
-python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/sync-local-removed-packages.py" "$base" >"$sync_state/removed-packages"
+python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/sync-local-removed-packages.py" "$base" >"$sync_state/removed-packages"
 
-merge_ref refs/remotes/upstream/quattro "upstream/quattro"
+merge_ref "$upstream_ref" "upstream/$upstream_branch"
 
 page=1
 while true; do
@@ -145,6 +154,6 @@ fi
 
 # The policy pass above verifies every removal invariant before this push.
 git push origin \
-  refs/remotes/upstream/quattro:refs/heads/quattro \
-  refs/remotes/upstream/quattro:refs/heads/main \
+  "$upstream_ref:refs/heads/$upstream_branch" \
+  "$upstream_ref:refs/heads/main" \
   "HEAD:refs/heads/$remote_branch"

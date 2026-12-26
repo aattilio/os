@@ -16,4 +16,4 @@ iso_path=${1:?Usage: local-iso-patch-isotest.sh <omarchy-iso-checkout>}
 test_bin="$iso_path/bin/omarchy-iso-test"
 [[ -f $test_bin ]] || { echo "omarchy-iso-test not found under $iso_path" >&2; exit 1; }
 
-python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/local-iso-patch-isotest.py" "$test_bin"
+python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/local-iso-patch-isotest.py" "$test_bin"

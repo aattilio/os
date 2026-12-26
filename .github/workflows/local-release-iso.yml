@@ -8,7 +8,7 @@ on:
       - local
     paths:
       - .github/workflows/local-release-iso.yml
-      - .github/scripts/local-iso-patch-overlays.py
+      - .github/scripts/py/local-iso-patch-overlays.py
       - .github/scripts/local-iso-publish-release.sh
   schedule:
     - cron: "0 0 * * *"
@@ -37,7 +37,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           repository: omacom/omarchy-iso
-          ref: quattro
           path: src/omarchy-iso
           persist-credentials: false
       - uses: actions/checkout@v7.0.1
@@ -64,7 +63,7 @@ jobs:
       - name: Compose the x86 default set in the ISO builder
         run: bash src/omarchy/.github/scripts/local-iso-patch-builder.sh src/omarchy-iso/builder/build-iso.sh
       - name: Enable local package overlays in the ISO builder
-        run: python3 src/omarchy/.github/scripts/local-iso-patch-overlays.py src/omarchy-iso
+        run: python3 src/omarchy/.github/scripts/py/local-iso-patch-overlays.py src/omarchy-iso
       - name: Match ISO shortcuts to the scrolling layout
         run: |
           python3 - <<'PYCODE'
@@ -128,8 +127,8 @@ jobs:
           for source in omarchy omarchy-iso omarchy-pkgs local-pkg-overlays/omadoc; do
             printf '%s %s\n' "$source" "$(git -C "$GITHUB_WORKSPACE/src/$source" rev-parse --verify HEAD)"
           done >"$assets/omarchy-local.sources"
-          cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.sh" "$assets/"
-          cp "$GITHUB_WORKSPACE/src/omarchy/.github/release/assemble-local-iso.ps1" "$assets/"
+          cp "$GITHUB_WORKSPACE/src/omarchy/.github/scripts/assemble-local-iso.sh" "$assets/"
+          cp "$GITHUB_WORKSPACE/src/omarchy/.github/scripts/ps1/assemble-local-iso.ps1" "$assets/"
       # VM test-run captures remain on the runner and are discarded.
       - uses: actions/upload-artifact@v7.0.2
         if: always()

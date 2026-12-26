@@ -22,6 +22,6 @@ if [[ -n $extra_policy_dir && ! -d $extra_policy_dir ]]; then
 fi
 
 policy_scripts_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-python3 "$policy_scripts_dir/local-policy-removals.py" "$repo_root" "$extra_policy_dir"
+python3 "$policy_scripts_dir/py/local-policy-removals.py" "$repo_root" "$extra_policy_dir"
 
-python3 "$policy_scripts_dir/local-policy-scrolling.py" "$repo_root"
+python3 "$policy_scripts_dir/py/local-policy-scrolling.py" "$repo_root"

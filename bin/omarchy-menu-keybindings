@@ -150,7 +150,7 @@ build_lua_bind_cache() {
     # A config the stub cannot satisfy must not leave a runaway lua behind after
     # the menu closes, so the scan is time-boxed. -E keeps LUA_INIT and LUA_PATH
     # from the environment out of the scan, which loads the user's config.
-    timeout 10 lua -E "$OMARCHY_PATH/default/helpers/menu-keybindings-scan.lua"
+    timeout 10 lua -E "$OMARCHY_PATH/default/lua/menu-keybindings-scan.lua"
   )
 }
 

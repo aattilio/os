@@ -314,7 +314,7 @@ printf 'intel_lpmd.service\nthermald.service\nintel_lpmd.service\n' >"$service_q
 
 if PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" TEST_PACMAN_FAIL=1 \
   OMARCHY_PKG_QUEUE_FILE="$queue_file" OMARCHY_SERVICE_QUEUE_FILE="$service_queue" \
-  bash -eE "$ROOT/install/helpers/flush-packages.sh"; then
+  bash -eE "$ROOT/install/scripts/flush-packages.sh"; then
   fail "flush-packages.sh must fail when pacman fails"
 fi
 [[ $(<"$queue_file") == "pkg-fail" ]] || fail "failed pacman transaction must preserve package queue"
@@ -327,7 +327,7 @@ pass "failed package flush preserves both package and service queues"
 rm -f "$test_tmp/pkg-add-calls" "$test_tmp/systemctl-calls"
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" \
   OMARCHY_PKG_QUEUE_FILE="$queue_file" OMARCHY_SERVICE_QUEUE_FILE="$service_queue" \
-  bash -eE "$ROOT/install/helpers/flush-packages.sh"
+  bash -eE "$ROOT/install/scripts/flush-packages.sh"
 [[ $(<"$test_tmp/pkg-add-calls") == "-S --noconfirm --needed -- pkg-fail" ]] ||
   fail "flush-packages.sh installs queued packages"
 [[ $(<"$test_tmp/systemctl-calls") == "enable intel_lpmd.service thermald.service" ]] ||
@@ -341,7 +341,7 @@ printf 'already-installed\n' >"$queue_file"
 printf 'thermald.service\n' >"$service_queue"
 PATH="$add_bin:$ROOT/bin:$PATH" TEST_TMP="$test_tmp" \
   OMARCHY_PKG_QUEUE_FILE="$queue_file" OMARCHY_SERVICE_QUEUE_FILE="$service_queue" \
-  bash -eE "$ROOT/install/helpers/flush-packages.sh"
+  bash -eE "$ROOT/install/scripts/flush-packages.sh"
 [[ ! -e $test_tmp/pkg-add-calls ]] || fail "already-installed queued packages must not invoke pacman -S"
 [[ $(<"$test_tmp/systemctl-calls") == "enable thermald.service" ]] ||
   fail "queued services must still be enabled when packages are already installed"
@@ -366,7 +366,7 @@ list_hw_executed() {
   local bin_dir=$1
   PATH="$bin_dir:$ROOT/bin:$PATH" OMARCHY_INSTALL="$ROOT/install" \
     bash -c '
-      source "$OMARCHY_INSTALL/helpers/logging.sh"
+      source "$OMARCHY_INSTALL/scripts/logging.sh"
       run_logged() {
         omarchy_skip_leaf "$1" && return 0
         printf "%s\n" "${1#"$OMARCHY_INSTALL"/}"

@@ -77,7 +77,7 @@ done
 own_dtb=""
 running_compatible=${OMARCHY_PROC_ROOT:-/proc}/device-tree/compatible
 if (( ${#dtbs[@]} > 0 )) && [[ -s $running_compatible ]]; then
-  own_dtb=$(python3 "$OMARCHY_PATH/default/helpers/qualcomm-match-dtb.py" "$running_compatible" "${dtbs[@]}"
+  own_dtb=$(python3 "$OMARCHY_PATH/default/py/qualcomm-match-dtb.py" "$running_compatible" "${dtbs[@]}"
   )
 fi
 

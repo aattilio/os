@@ -4,7 +4,7 @@ echo "Install Omarchy's browser extensions in Google Chrome, which ignores --loa
 # stay exactly as they are, and nobody is moved to Chrome.
 omarchy-pkg-present google-chrome || exit 0
 
-source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+source "$OMARCHY_PATH/install/scripts/browser-policy.sh"
 
 dir=/etc/opt/chrome/policies/managed
 if browser_policy_dir_hardened "$dir" && browser_policy_parents_hardened "$dir"; then

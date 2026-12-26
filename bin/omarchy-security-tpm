@@ -27,7 +27,7 @@ target_user() {
   if (( EUID == 0 )) && [[ -n ${SUDO_USER:-} && $SUDO_USER != "root" ]]; then
     printf '%s\n' "$SUDO_USER"
   else
-    printf '%s\n' "${USER:-$(id -un)}"
+    printf '%s\n' "$(id -un)"
   fi
 }
 

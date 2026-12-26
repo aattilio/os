@@ -1,22 +1,21 @@
 import QtQuick
 import QtQuick.Shapes
 
-// The Omarchy wordmark from logo.svg, shaded into five horizontal bands from
+// The 15x15 Omarchy glyph (logo.svg), shaded into five horizontal bands from
 // the theme's accent to match the shutdown icon (omarchy-theme-logo-colors).
-// Two thirds of the SVG's size puts its 15-unit pixels on a 10px grid (81x19),
-// about the 800px width of Plymouth's logo.png.
+// The 20-unit cells give a 300x300 square, the size of Plymouth's logo.png.
 Item {
   id: logo
 
   property color color
 
-  width: 810
-  height: 190
+  width: 300
+  height: 300
 
-  readonly property string wordmarkPath: "M720 120h-15v15h-14.998v14.999l-60.002.001v15.002l90-.002v.002h.002l-.002 89.998h-15v15h-13v15h-17v-89.998h-45v90l-45-.002v-89.998h-14.998v-30h14.998v-15.002h-14.998v-30.001h14.998v-75h15v-14.997h15v-15.002h105.002zm-90-.001h45v-74.997h-45z M105 30.002h15v14.997h15v180.001h-15v15h-15v15.002h-75v-15.002h-15v-15h-15v-180.001h15v-14.997h15v-15.002h75zm-60 194.998h45v-179.998h-45z M300 15h60v15h15v14.999h15v180.001h-15v15h-15v15h-15l-.004-209.998h-44.994v-.002h-.002v210.002h-45v-210h-44.998v179.997h-.002v30.003h-15v-15.002h-15v-15h-14.998v-180.001h14.998v-14.999h15v-15h60v-15h45z M555 225h-15v15h-15v15h-15v-105.001l-44.998.001v105.002h-45.002v-105.002h-15v-30.001h15v-75h15.002v-14.997h15v-15.002h105zm-89.998-105.001h44.998v-74.997h-44.998z M885 75h-15v15h-15v15h-15v-59.998h-45v179.998h45v-59.998h15v14.997h15v15.001h15v30h-15v15h-15v15.002l-105-.002v-210.001h14.998v-14.997h15.002v-15.002h105z M960 119.999h45v-104.999h15v15h15v14.999h15v75.001h15v15h-15v90h-15v15h-15v15h-15v-105h-45v105.002l-45-.002v-105h-30v-15h15v-15.001h15v-75h15v-14.997h15v-15.002h15z M1125 119.999h45v-104.999h15v15h15v15h15v180h-15v15h-15v15.002l-75-.002v-15h-15v-15h-15v-45.001h15v-14.997-.002h30v60h45v-75h-90v-105.001h15v-14.997h15v-15.002h15z"
+  readonly property string glyphPath: "M0 0h20v20h-20z M20 0h20v20h-20z M40 0h20v20h-20z M60 0h20v20h-20z M80 0h20v20h-20z M100 0h20v20h-20z M120 0h20v20h-20z M140 0h20v20h-20z M160 0h20v20h-20z M180 0h20v20h-20z M200 0h20v20h-20z M220 0h20v20h-20z M240 0h20v20h-20z M260 0h20v20h-20z M280 0h20v20h-20z M0 20h20v20h-20z M140 20h20v20h-20z M280 20h20v20h-20z M0 40h20v20h-20z M40 40h20v20h-20z M60 40h20v20h-20z M80 40h20v20h-20z M100 40h20v20h-20z M120 40h20v20h-20z M140 40h20v20h-20z M220 40h20v20h-20z M240 40h20v20h-20z M280 40h20v20h-20z M0 60h20v20h-20z M40 60h20v20h-20z M240 60h20v20h-20z M280 60h20v20h-20z M0 80h20v20h-20z M40 80h20v20h-20z M240 80h20v20h-20z M280 80h20v20h-20z M0 100h20v20h-20z M40 100h20v20h-20z M240 100h20v20h-20z M280 100h20v20h-20z M0 120h20v20h-20z M40 120h20v20h-20z M240 120h20v20h-20z M280 120h20v20h-20z M0 140h20v20h-20z M20 140h20v20h-20z M40 140h20v20h-20z M240 140h20v20h-20z M280 140h20v20h-20z M0 160h20v20h-20z M40 160h20v20h-20z M240 160h20v20h-20z M280 160h20v20h-20z M0 180h20v20h-20z M40 180h20v20h-20z M240 180h20v20h-20z M280 180h20v20h-20z M0 200h20v20h-20z M40 200h20v20h-20z M240 200h20v20h-20z M280 200h20v20h-20z M0 220h20v20h-20z M40 220h20v20h-20z M240 220h20v20h-20z M280 220h20v20h-20z M0 240h20v20h-20z M40 240h20v20h-20z M60 240h20v20h-20z M80 240h20v20h-20z M100 240h20v20h-20z M120 240h20v20h-20z M140 240h20v20h-20z M160 240h20v20h-20z M180 240h20v20h-20z M200 240h20v20h-20z M220 240h20v20h-20z M240 240h20v20h-20z M280 240h20v20h-20z M0 260h20v20h-20z M140 260h20v20h-20z M280 260h20v20h-20z M0 280h20v20h-20z M20 280h20v20h-20z M40 280h20v20h-20z M60 280h20v20h-20z M80 280h20v20h-20z M100 280h20v20h-20z M120 280h20v20h-20z M140 280h20v20h-20z M180 280h20v20h-20z M200 280h20v20h-20z M220 280h20v20h-20z M240 280h20v20h-20z M260 280h20v20h-20z M280 280h20v20h-20z"
 
   // Same five-step lightness and saturation curve as omarchy-theme-logo-colors,
-  // mapped onto the wordmark's 19-row pixel grid (rows 0..4, 5..6, 7..10, 11..13, 14..18).
+  // mapped onto the glyph's 15-row pixel grid (rows 0..4, 4..6, 6..9, 9..11, 11..15).
   readonly property var bands: {
     const h = color.hslHue < 0 ? 0 : color.hslHue
     const l = color.hslLightness
@@ -27,11 +26,11 @@ Item {
     const l3 = Math.max(0.28, mid * 0.66)
     const l4 = Math.max(0.18, mid * 0.38)
     return [
-      { start: 0, end: 5, color: Qt.hsla(h, s, l0, 1) },
-      { start: 5, end: 7, color: Qt.hsla(h, s, l1, 1) },
-      { start: 7, end: 11, color: Qt.hsla(h, s, mid, 1) },
-      { start: 11, end: 14, color: Qt.hsla(h, s * 0.65, l3, 1) },
-      { start: 14, end: 19, color: Qt.hsla(h, s * 0.50, l4, 1) }
+      { start: 0, end: 4, color: Qt.hsla(h, s, l0, 1) },
+      { start: 4, end: 6, color: Qt.hsla(h, s, l1, 1) },
+      { start: 6, end: 9, color: Qt.hsla(h, s, mid, 1) },
+      { start: 9, end: 11, color: Qt.hsla(h, s * 0.65, l3, 1) },
+      { start: 11, end: 15, color: Qt.hsla(h, s * 0.50, l4, 1) }
     ]
   }
 
@@ -42,9 +41,9 @@ Item {
       required property var modelData
 
       x: 0
-      y: logo.height * modelData.start / 19
+      y: logo.height * modelData.start / 15
       width: logo.width
-      height: logo.height * modelData.end / 19 - y
+      height: logo.height * modelData.end / 15 - y
       clip: true
 
       Shape {
@@ -56,10 +55,10 @@ Item {
           fillColor: modelData.color
           strokeColor: "transparent"
           fillRule: ShapePath.OddEvenFill
-          scale: Qt.size(logo.width / 1215, logo.height / 285)
+          scale: Qt.size(logo.width / 300, logo.height / 300)
 
           PathSvg {
-            path: logo.wordmarkPath
+            path: logo.glyphPath
           }
         }
       }

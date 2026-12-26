@@ -97,7 +97,7 @@ Item {
 
   // Release a held login intro (owe intro --hold) the instant the startup
   // cover finishes clearing so the video starts cleanly without overlapping
-  // the fading OMARCHY wordmark.
+  // the fading Omarchy glyph.
   Socket {
     id: oweIntroPlaySocket
     path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/owe/owed.sock"
@@ -214,8 +214,8 @@ Item {
         onTriggered: startupCoverRoot.coverGraceElapsed = true
       }
 
-      // Two-stage dissolve through the splash background: the OMARCHY
-      // wordmark clears completely first so it never ghosts over the incoming
+      // Two-stage dissolve through the splash background: the Omarchy
+      // glyph clears completely first so it never ghosts over the incoming
       // desktop/intro, then the background veil lifts as the held intro starts.
       SequentialAnimation {
         id: startupCoverReveal
@@ -308,8 +308,8 @@ Item {
               anchors.centerIn: parent
               opacity: startupCoverRoot.logoOpacity
               layer.enabled: true
-              width: Math.min(810, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
-              height: width * 19 / 81
+              width: Math.min(300, Math.max(0, parent.width / startupCoverPanel.splashUnit - 80)) * startupCoverPanel.splashUnit
+              height: width
               source: Util.fileUrl(Quickshell.env("OMARCHY_PATH") + "/default/splash/ui/Logo.qml")
               onLoaded: {
                 item.color = Qt.binding(() => Commons.Color.splashAccent)

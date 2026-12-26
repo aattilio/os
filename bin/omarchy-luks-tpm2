@@ -176,7 +176,7 @@ luks_omarchy_tpm2_token_id() {
 # macOS FileVault length, 120 bits of entropy, unambiguous Crockford-style
 # alphabet with no 0/O/1/I/L).
 generate_recovery_key() {
-  python3 "$OMARCHY_PATH/default/helpers/luks-recovery-key.py"
+  python3 "$OMARCHY_PATH/default/py/luks-recovery-key.py"
 }
 
 luks_recovery_slots() {

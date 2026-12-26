@@ -20,7 +20,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} ]]; then
 fi
 
 # Validate the platform and use the single downstream local repository.
-source "$OMARCHY_PATH/install/helpers/pacman.sh"
+source "$OMARCHY_PATH/install/scripts/pacman.sh"
 platform=$(omarchy-hw-platform)
 omarchy_pacman_default "$platform" >/dev/null
 if [[ -n $local_installer ]]; then

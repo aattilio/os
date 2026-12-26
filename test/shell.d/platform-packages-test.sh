@@ -316,8 +316,8 @@ for pkg in example; do
   "
 done
 ISO
-python3 "$ROOT/.github/scripts/local-iso-patch-overlays.py" "$overlay"
-python3 "$ROOT/.github/scripts/local-iso-patch-overlays.py" "$overlay"
+python3 "$ROOT/.github/scripts/py/local-iso-patch-overlays.py" "$overlay"
+python3 "$ROOT/.github/scripts/py/local-iso-patch-overlays.py" "$overlay"
 bash -n "$overlay/builder/build-iso.sh"
 bash -n "$overlay/builder/build-omarchy-packages.sh"
 (

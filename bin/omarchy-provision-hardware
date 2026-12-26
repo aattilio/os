@@ -5,7 +5,7 @@
 # omarchy:hidden=true
 
 # Started by omarchy-provision-hardware.service on every boot while an image's
-# deferred steps remain (see install/helpers/image-target.sh), and safe to call
+# deferred steps remain (see install/scripts/image-target.sh), and safe to call
 # from a platform's own first boot as well: runs are serialised. The first run
 # retires the image's build manifest, so from then on this machine is itself.
 # Steps run in order and each one that succeeds leaves the queue, so a failure
@@ -32,8 +32,8 @@ fi
 export OMARCHY_INSTALL=$OMARCHY_PATH/install
 export OMARCHY_INSTALL_USER=""
 
-source "$OMARCHY_INSTALL/helpers/logging.sh"
-source "$OMARCHY_INSTALL/helpers/image-target.sh"
+source "$OMARCHY_INSTALL/scripts/logging.sh"
+source "$OMARCHY_INSTALL/scripts/image-target.sh"
 omarchy_image_init
 export OMARCHY_INSTALL_LOG_FILE=$omarchy_image_root/var/log/omarchy-install.log
 

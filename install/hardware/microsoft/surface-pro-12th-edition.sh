@@ -21,7 +21,7 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree microsoft,surface
   surface_pro12e_panel=""
   for edid in "$drm_root"/card*-eDP-*/edid; do
     if [[ -r $edid ]]; then
-      python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/surface-pro-12th-edition-edid.py" "$edid" 2>/dev/null || true
+      python3 "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/py/surface-pro-12th-edition-edid.py" "$edid" 2>/dev/null || true
       )
       [[ -n $surface_pro12e_panel ]] && break
     fi

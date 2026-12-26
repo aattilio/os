@@ -76,7 +76,7 @@ if [[ ! -f $TPM_KEY.tpm ]]; then
   install -d -m 700 "$HOME/.ssh"
   # Its passphrase prompt takes an empty -N for unanswered and wants a terminal or askpass.
   SSH_ASKPASS=true SSH_ASKPASS_REQUIRE=force \
-    ssh-tpm-keygen -N "" -C "$USER@$(uname -n)" -f "$TPM_KEY" </dev/null >/dev/null
+    ssh-tpm-keygen -N "" -C "$(id -un)@$(uname -n)" -f "$TPM_KEY" </dev/null >/dev/null
   note "Created an SSH key bound to this computer's TPM."
 fi
 

@@ -10,7 +10,7 @@
 #   omarchy_console_font <tty>   0 once the console is in Terminus, 1 when it is
 #                                left as it was: not a Linux VT, or no Terminus
 
-omarchy_console_font_py=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/console-font.py
+omarchy_console_font_py=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/py/console-font.py
 
 omarchy_console_font() {
   local tty=$1 rows cols width height terminus=ter-v16b font

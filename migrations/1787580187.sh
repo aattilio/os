@@ -9,7 +9,7 @@ echo "Move this install to the opt-in docker group default (the group is root-eq
 # source of truth for the privileged change and its notice; DEFER_REBOOT keeps
 # it from prompting mid-update — omarchy-update-restart handles the reboot once
 # the whole update has finished.
-if id -nG "$USER" | grep -qw docker; then
+if id -nG "$(id -un)" | grep -qw docker; then
   OMARCHY_DEFER_REBOOT=1 omarchy-security-sudoless-docker --disable
 fi
 

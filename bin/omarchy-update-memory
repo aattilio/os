@@ -176,7 +176,7 @@ fi
 
 # 3. Refresh Chromium-family low-memory Memory Saver policy across the 9 GiB boundary.
 if [[ -z ${OMARCHY_BROWSER_POLICY_DIRS+x} ]]; then
-  source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
+  source "$OMARCHY_PATH/install/scripts/browser-policy.sh"
   low_memory_policy="$OMARCHY_PATH/default/chromium/policies/omarchy-low-memory.json"
   for dir in "${BROWSER_POLICY_MANAGED_DIRS[@]}"; do
     browser_policy_dir_hardened "$dir" && browser_policy_parents_hardened "$dir" || continue

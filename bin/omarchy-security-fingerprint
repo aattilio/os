@@ -197,7 +197,7 @@ setup_fingerprint() {
     duplicate_check=1
   fi
   # The filters only print; the exit status is fprintd's.
-  sudo fprintd-enroll "$USER" | enroll_progress "$again" "$duplicate_check"
+  sudo fprintd-enroll "$(id -un)" | enroll_progress "$again" "$duplicate_check"
   enroll_status=${PIPESTATUS[0]}
   if (( enroll_status == 0 )); then
     echo -e "\e[32m\nFingerprint enrolled successfully!\e[0m"

@@ -37,8 +37,8 @@ case "$region" in
   *) echo "Unsupported region: $region (expected global or cn)" >&2; exit 1 ;;
 esac
 
-# Each platform has one local template pair (install/helpers/pacman.sh).
-source "$OMARCHY_PATH/install/helpers/pacman.sh"
+# Each platform has one local template pair (install/scripts/pacman.sh).
+source "$OMARCHY_PATH/install/scripts/pacman.sh"
 platform=$(omarchy-hw-platform)
 templates=$(omarchy_pacman_templates "$platform")
 if [[ ! -f $templates/pacman-local.conf || ! -f $templates/mirrorlist-local ]]; then

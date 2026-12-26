@@ -15,7 +15,7 @@
 # where an upgrade's may hold keys the user added.
 #
 # Root always uses the real /etc. Only a non-root test may move it under
-# OMARCHY_IMAGE_ROOT, as install/helpers/image-target.sh does.
+# OMARCHY_IMAGE_ROOT, as install/scripts/image-target.sh does.
 
 omarchy_pacman_keyring_init() {
   local root=""
@@ -26,12 +26,12 @@ omarchy_pacman_keyring_init() {
 
 # Every aarch64 platform but a Mac, whose image brings its keyrings, makes its
 # keyring at install, except in an image build, which leaves it to each
-# machine's first boot (install/helpers/image-target.sh).
+# machine's first boot (install/scripts/image-target.sh).
 omarchy_pacman_keyring_wanted() {
   local platform
   platform=$(omarchy-hw-platform)
   [[ $platform == aarch64* && $platform != "aarch64-apple" ]] || return 1
-  source "$OMARCHY_PATH/install/helpers/image-target.sh"
+  source "$OMARCHY_PATH/install/scripts/image-target.sh"
   ! { omarchy_image_init && omarchy_image_manifest_present; }
 }
 

@@ -11,10 +11,11 @@ All upgrades and runtime builds are based exclusively on the `local` branch of
 may be the base of an upgrade.
 
 - The persistent source checkout is `/omarchy` (`OMARCHY_SOURCE_PATH`). It
-  fast-forwards only to the configured downstream `local` ref and never merges
-  upstream or creates policy commits. Dirty, ahead, or diverged checkouts are
-  refused; preserve local-only commits on a backup branch before reconciling
-  them to `aattilio/local`.
+  moves only to the configured downstream `local` ref and never merges
+  upstream or creates policy commits. Clean behind checkouts fast-forward;
+  unpublished or diverged commits are preserved automatically on a
+  `backup/local-unpublished-*` branch and the checkout resets to
+  `aattilio/local`. Dirty worktrees are refused.
 - Working checkouts (for example `~/Projects/omarchy`) commit on `local` and
   push to `aattilio/os`. CI and those working checkouts perform upstream and
   PR merges with local-wins conflicts; `/omarchy` receives only the published

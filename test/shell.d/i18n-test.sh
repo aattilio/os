@@ -57,7 +57,7 @@ const canonical = (value) => typeof value === 'string' ? value
 const sourceHash = (value) => crypto.createHash('sha256').update(canonical(value), 'utf8').digest('hex').slice(0, 12)
 const Plural = requireFromRoot('shell/Commons/Plural.js')
 const isStale = (code, unit, englishValue) => !manifest[code] || manifest[code][unit] !== sourceHash(englishValue)
-// Only %1-style tokens count, as in scripts/i18n-sync.py: nothing escapes a
+// Only %1-style tokens count, as in scripts/py/i18n-sync.py: nothing escapes a
 // percent sign, and Turkish writes it before the number ("%%2" shows "%80").
 const placeholders = (value) => (String(value).match(/%\d/g) || []).sort().join(' ')
 function assertCatalogMirrors(kind, english, catalog, code) {
@@ -543,19 +543,19 @@ else
 fi
 [[ ! -f $OMARCHY_LANGUAGE_FILE && ! -f $session_env ]] && pass "the choice is not persisted before the locale exists" || fail "the choice is not persisted before the locale exists"
 
-# --- Translation sync tooling (scripts/i18n-sync.py) ---
+# --- Translation sync tooling (scripts/py/i18n-sync.py) ---
 
 require_command python3
 
 if [[ ${I18N_STRICT:-} == "1" ]]; then
-  pending_locales=$(python3 "$ROOT/scripts/i18n-sync.py" pending | jq -c '.locales')
+  pending_locales=$(python3 "$ROOT/scripts/py/i18n-sync.py" pending | jq -c '.locales')
   assert_bash_equal "$pending_locales" "[]" "no translations are pending"
 else
   skip "no translations are pending (structural mode)"
 fi
 
-extract_candidates=$(python3 "$ROOT/scripts/i18n-sync.py" extract-scan | jq -c '.candidates | length')
-keybindings_stale=$(python3 "$ROOT/scripts/i18n-sync.py" extract-scan | jq -c '.keybindingsCatalogStale')
+extract_candidates=$(python3 "$ROOT/scripts/py/i18n-sync.py" extract-scan | jq -c '.candidates | length')
+keybindings_stale=$(python3 "$ROOT/scripts/py/i18n-sync.py" extract-scan | jq -c '.keybindingsCatalogStale')
 assert_bash_equal "$keybindings_stale" "false" "the English keybindings catalog matches the Hyprland bindings"
 assert_bash_equal "$extract_candidates" "0" "no embedded English literals await extraction"
 
@@ -580,17 +580,17 @@ printf '{\n  "root": {\n    "label": "Gaa"\n  }\n}\n' >"$fix/default/i18n/da/men
 printf '# Hello\n\nWorld.\n' >"$fix/manual/01-hello.md"
 mkdir -p "$fix/manual/da"
 printf '# Hej\n\nVerden.\n' >"$fix/manual/da/01-hello.md"
-python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" manifest >/dev/null
-assert_bash_equal "$(python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" pending | jq -c '.locales')" "[]" "sync fixture starts with nothing pending"
+python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" manifest >/dev/null
+assert_bash_equal "$(python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" pending | jq -c '.locales')" "[]" "sync fixture starts with nothing pending"
 
 printf '{\n  "a.one": "One changed",\n  "a.two": "Two"\n}\n' >"$fix/default/i18n/en/shell.json"
 printf '{\n  "a.two": "To"\n}\n' >"$fix/default/i18n/da/shell.json"
 printf '# New\n' >"$fix/manual/02-new.md"
-pending_units=$(python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" pending | jq -c '.jobs.da.pending | sort')
+pending_units=$(python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" pending | jq -c '.jobs.da.pending | sort')
 assert_bash_equal "$pending_units" '["manual:02-new.md","shell:a.one"]' "sync detects changed English and missing chapters"
 
 printf 'Text {\n  text: "Brand new string"\n}\n' >"$fix/shell/Panel.qml"
-scan_strings=$(python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" extract-scan | jq -c '[.candidates[].string]')
+scan_strings=$(python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" extract-scan | jq -c '[.candidates[].string]')
 assert_bash_equal "$scan_strings" '["Brand new string"]' "extract-scan finds embedded English literals"
 
 # Keybinding descriptions come from the bind calls: plain strings, a
@@ -612,7 +612,7 @@ o.bind(
 o.bind("switch:on:Lid Switch", nil, "omarchy-system-lid-close", { locked = true })
 -- o.bind("SUPER + X", "Commented out", "true")
 LUA
-keybinding_texts=$(cd "$fix" && python3 -c 'import importlib.util,json,sys; from pathlib import Path; spec=importlib.util.spec_from_file_location("s", sys.argv[1]); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); print(json.dumps(sorted(m.keybinding_descriptions(Path(".")))))' "$ROOT/scripts/i18n-sync.py")
+keybinding_texts=$(cd "$fix" && python3 -c 'import importlib.util,json,sys; from pathlib import Path; spec=importlib.util.spec_from_file_location("s", sys.argv[1]); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); print(json.dumps(sorted(m.keybinding_descriptions(Path(".")))))' "$ROOT/scripts/py/i18n-sync.py")
 assert_bash_equal "$keybinding_texts" '["Bar panel %1", "Keybindings", "Start dictation", "Stop dictation", "Switch to workspace %1", "Toggle nightlight"]' "keybinding descriptions are extracted from the bind calls"
 
 # Any display-text property name counts, both arms of a ternary count, and a
@@ -629,7 +629,7 @@ Item {
   property string statusText: "Checking…"  // i18n: ignore
 }
 QML
-scan_strings=$(python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" extract-scan | jq -c '[.candidates[].string]')
+scan_strings=$(python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" extract-scan | jq -c '[.candidates[].string]')
 assert_bash_equal "$scan_strings" '["Allow notifications","Working","Ready now","Hoarding joules","Braiding packets"]' "extract-scan catches any display property, ternaries, and phrase lists"
 
 # Collect trusts nothing from a runner: a sidecar naming another locale is
@@ -642,20 +642,20 @@ git -C "$fix" add -A && git -C "$fix" commit -qm fixture
 mkdir -p "$work/artifacts"
 : >"$work/artifacts/da.patch"
 printf '{"fr": ["shell:a.two"]}\n' >"$work/artifacts/da.done.json"
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   fail "collect rejects a sidecar naming another locale"
 else
   pass "collect rejects a sidecar naming another locale"
 fi
 printf '{"da": ["shell:a.two"]}\n' >"$work/artifacts/da.done.json"
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   pass "collect accepts an empty patch with a truthful sidecar"
 else
   fail "collect accepts an empty patch with a truthful sidecar"
 fi
 # a.one is English, but the Danish translation was deleted above.
 printf '{"da": ["shell:a.one"]}\n' >"$work/artifacts/da.done.json"
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   fail "collect rejects completion for units not in the tree"
 else
   pass "collect rejects completion for units not in the tree"
@@ -678,7 +678,7 @@ data = json.loads(manifest.read_text()); data.get("da", {}).pop("shell:a.two", N
 PY
 git -C "$fix" add -A && git -C "$fix" commit -qm 'drop a.two'
 printf '{"da": ["shell:a.two"]}\n' >"$work/artifacts/da.done.json"
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   pass "collect accepts the completion record of a pruned unit"
 else
   fail "collect accepts the completion record of a pruned unit"
@@ -697,7 +697,7 @@ new file mode 120000
 +../../../outside
 \ No newline at end of file
 PATCH
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   fail "collect rejects a patch that creates a symlink"
 else
   pass "collect rejects a patch that creates a symlink"
@@ -712,7 +712,7 @@ new file mode 100755
 @@ -0,0 +1 @@
 +#!/bin/sh
 PATCH
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   fail "collect rejects a patch that creates an executable file"
 else
   pass "collect rejects a patch that creates an executable file"
@@ -725,7 +725,7 @@ similarity index 100%
 rename from default/i18n/en/shell.json
 rename to default/i18n/da/moved.json
 PATCH
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   fail "collect rejects a rename patch from outside the locale"
 else
   pass "collect rejects a rename patch from outside the locale"
@@ -737,9 +737,9 @@ fi
 printf '{\n  "a.one": "En opdateret"\n}\n' >"$fix/default/i18n/da/shell.json"
 printf '# Ny\n' >"$fix/manual/da/02-new.md"
 rm "$fix/manual/da/01-hello.md"
-python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" pack da "$work/artifacts" >/dev/null
+python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" pack da "$work/artifacts" >/dev/null
 git -C "$fix" reset --hard -q HEAD
-if python3 "$ROOT/scripts/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
+if python3 "$ROOT/scripts/py/i18n-sync.py" --root "$fix" collect "$work/artifacts" --expected da >/dev/null 2>&1; then
   pass "collect accepts a valid patch with regular-file edit, creation, and deletion"
 else
   fail "collect accepts a valid patch with regular-file edit, creation, and deletion"

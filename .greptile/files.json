@@ -47,7 +47,7 @@
         "bin/omarchy-reinstall-pkgs",
         "default/libalpm/**",
         "default/pacman/**",
-        "install/helpers/pacman.sh"
+        "install/scripts/pacman.sh"
       ]
     },
     {
@@ -150,7 +150,7 @@
         "manual/**",
         "shell/**",
         "bin/**",
-        "scripts/i18n-sync.py",
+        "scripts/py/i18n-sync.py",
         ".github/workflows/**"
       ]
     },

@@ -72,8 +72,8 @@ if (( first_install )) && [[ $OMARCHY_SETUP_CONTEXT == "runtime" ]]; then
   export OMARCHY_SETUP_CONTEXT=iso-chroot
 fi
 
-if [[ -n ${OMARCHY_INSTALL_LOG_FILE:-} && -f $OMARCHY_INSTALL/helpers/logging.sh ]]; then
-  source "$OMARCHY_INSTALL/helpers/logging.sh"
+if [[ -n ${OMARCHY_INSTALL_LOG_FILE:-} && -f $OMARCHY_INSTALL/scripts/logging.sh ]]; then
+  source "$OMARCHY_INSTALL/scripts/logging.sh"
 else
   run_logged() {
     local script="$1"

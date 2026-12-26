@@ -11,7 +11,7 @@ if [[ $offered != "linux-omarchy=$installed" ]] || ! pacman -Si openrazer-driver
   exit 75
 fi
 
-sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" OMARCHY_INSTALL_USER="$USER" bash -euo pipefail -c '
+sudo env PATH="$PATH" OMARCHY_PATH="$OMARCHY_PATH" OMARCHY_INSTALL_USER="$(id -un)" bash -euo pipefail -c '
   source "$OMARCHY_PATH/install/hardware/razer.sh"
 '
 
