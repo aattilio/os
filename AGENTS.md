@@ -39,7 +39,7 @@ Never capture, record, or OCR the active user's desktop or application content w
 - For strings/paths with spaces, quote them instead of escaping spaces with `\ ` (e.g., `"$APP_DIR/Disk Usage.desktop"`, not `$APP_DIR/Disk\ Usage.desktop`)
 - Shebangs must use `#!/bin/bash` consistently (never `#!/usr/bin/env bash`). A security-sensitive entrypoint may use the exact `#!/bin/bash -p` form only when it must suppress `BASH_ENV` and exported-function startup injection before its first command; that exception must be explained at the boundary and covered by a regression that rejects an ordinary Bash launch with a decoy `-p` argument.
 - Scripts under `install/` and `migrations/` may be sourced and intentionally omit shebangs
-- `|| true` is forbidden in runtime commands under `bin/`: a failing command must surface, not be swallowed
+- `|| true` is forbidden in runtime commands under `bin/`: a failing command must surface, not be swallowed; `|| :` is the only permitted swallow for genuinely benign, expected failures, and it must never hide stderr (`2>/dev/null || :` and `>/dev/null 2>&1 || :` are forbidden so the failure is noticed)
 - Non-Bash code (Python, Lua, JavaScript, Perl, ...) must live in its own file under the matching language directory, never embedded in Bash
 - Conflict markers (`<<<<<<<`, `>>>>>>>`) are forbidden anywhere in the repository
 - Everything must be strict and working: no silent error swallowing, no auto-resolved conflicts

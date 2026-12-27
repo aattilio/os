@@ -36,15 +36,22 @@ pass "scripts keep non-Bash code in their own files"
 # must surface instead of being hidden. The guard covers every Bash script under
 # bin/, the root of the runtime command set.
 or_true=""
+silent_stderr=""
 while IFS= read -r script; do
   IFS= read -r shebang <"$script" || true
   [[ $shebang == "#!/bin/bash"* ]] || continue
   if grep -qE '\|\|[[:space:]]*true\b' "$script"; then
     or_true+="$script"$'\n'
   fi
+  if grep -qE '2>/dev/null[[:space:]]*\|\|[[:space:]]*:' "$script" || \
+     grep -qE '>/dev/null[[:space:]]*2>&1[[:space:]]*\|\|[[:space:]]*:' "$script"; then
+    silent_stderr+="$script"$'\n'
+  fi
 done < <(find "$ROOT/bin" -type f)
 [[ -z $or_true ]] || fail "runtime commands must not swallow errors with || true" "$or_true"
 pass "runtime commands do not swallow errors with || true"
+[[ -z $silent_stderr ]] || fail "runtime commands must not hide stderr on a swallowed error (2>/dev/null || :)" "$silent_stderr"
+pass "runtime commands surface stderr on swallowed errors"
 
 # Conflict markers are forbidden anywhere in the repository.
 conflicts=""

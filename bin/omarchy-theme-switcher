@@ -43,7 +43,10 @@ done
 
 USER_THEMES_PATH="$HOME/.config/omarchy/themes"
 OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
-current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+current_theme=""
+if [[ -r "$HOME/.local/state/omarchy/current/theme.name" ]]; then
+  current_theme=$(cat "$HOME/.local/state/omarchy/current/theme.name")
+fi
 preferred_theme=${requested_theme:-$current_theme}
 options=()
 selected_value=""
