@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# omarchy:summary=Toggle the scrolling layout between horizontal and vertical
+# omarchy:summary=Toggle the scrolling page-transition animation
 
-current=$(hyprctl getoption scrolling:direction -j 2>/dev/null | jq -r '.str // .int // empty' 2>/dev/null)
+current=$(hyprctl getoption general animate -j 2>/dev/null | jq -r '.int // empty' 2>/dev/null)
 
-if [[ $current == "down" ]]; then
-  hyprctl keyword scrolling:direction right
-  omarchy-notification-send -u low -g 󰍹 "Scrolling: horizontal"
+if [[ $current == "0" ]]; then
+  hyprctl keyword general animate true
+  omarchy-notification-send -u low -g 󰍹 "Scrolling: animation on"
 else
-  hyprctl keyword scrolling:direction down
-  omarchy-notification-send -u low -g 󰍹 "Scrolling: vertical"
+  hyprctl keyword general animate false
+  omarchy-notification-send -u low -g 󰍹 "Scrolling: animation off"
 fi

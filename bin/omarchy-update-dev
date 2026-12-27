@@ -35,12 +35,12 @@ preserve_local_commits() {
     suffix=$((suffix + 1))
   done
   git -C "$checkout" branch "$backup" "$head"
-  # Keep only the five most recent backup branches so old preserved work does
-  # not accumulate and hide the reproducible state.
+  # Keep only the most recent backup branch so old preserved work does not
+  # accumulate into ghost branches and silent drift.
   while IFS= read -r old_branch; do
     [[ -n $old_branch ]] || continue
     git -C "$checkout" branch -D "$old_branch" >/dev/null 2>&1 || true
-  done < <(git -C "$checkout" for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/heads/backup/local-unpublished-*' | tail -n +6)
+  done < <(git -C "$checkout" for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/heads/backup/local-unpublished-*' | tail -n +2)
   echo "Preserved unpublished commits on branch $backup; resetting $checkout to $remote/local."
 }
 

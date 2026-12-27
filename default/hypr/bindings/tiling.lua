@@ -20,7 +20,7 @@ o.bind("SUPER + O", "Pop window out (float & pin)", "omarchy-hyprland-window-pop
 o.bind("SUPER + ALT + Home", "Save window width", "omarchy-hyprland-window-width save")
 o.bind("SUPER + Home", "Restore window width", "omarchy-hyprland-window-width restore")
 o.bind("SUPER + L", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
-o.bind("SUPER + ALT + V", "Toggle scrolling direction", "omarchy-hyprland-scrolling-direction-toggle")
+o.bind("SUPER + ALT + V", "Toggle scrolling animation", "omarchy-hyprland-scrolling-direction-toggle")
 o.bind("SUPER + ALT + L", "Cycle workspace layout back", "omarchy-hyprland-workspace-layout-toggle back")
 o.bind("XF86Display", "Cycle workspace layout", "omarchy-hyprland-workspace-layout-toggle")
 
