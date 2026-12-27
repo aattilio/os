@@ -22,7 +22,7 @@ fi
 MIME_TYPE=$(file -b --mime-type "$BACKGROUND")
 BACKGROUND_VALID=false
 if [[ $MIME_TYPE == "image/svg+xml" ]]; then
-  /usr/bin/python3 -I -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse(sys.argv[1]).getroot(); sys.exit(0 if root.tag in ("svg", "{http://www.w3.org/2000/svg}svg") else 1)' "$BACKGROUND" >/dev/null 2>&1 && BACKGROUND_VALID=true
+  python3 "${OMARCHY_PATH:-/usr/share/omarchy}/default/py/theme-bg-validate.py" "$BACKGROUND" >/dev/null 2>&1 && BACKGROUND_VALID=true
 else
   if [[ $MIME_TYPE == image/* ]]; then
     magick identify -quiet "$BACKGROUND[0]" >/dev/null 2>&1 && BACKGROUND_VALID=true
