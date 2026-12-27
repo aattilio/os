@@ -11,6 +11,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Editor (GUI and `$EDITOR`) | Plain | `omarchy default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
 | Dictation | Superwhisper | `omarchy default dictation <superwhisper\|voxtype\|hex>` |
 | Coding agent | chosen at first use | `omarchy default agent <claude\|codex\|opencode\|pi\|...>` |
+| Quake console | terminal | `omarchy default qconsole <agent\|terminal>` |
 | Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |
 | Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |
 | PDF | Omadoc | `xdg-mime default omadoc.desktop application/pdf` |
