@@ -9,7 +9,7 @@
 # OWE already keeps a matching background loop playing on battery and pauses
 # it only for policy reasons such as a fullscreen window. "on" overrides that
 # policy for every background that has a loop; "off" hands control back.
-case ${1:-status} in
+case ${1:-on} in
   on | off)
     exec owe always-animate "$1"
     ;;

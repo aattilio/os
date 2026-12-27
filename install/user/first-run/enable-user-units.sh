@@ -46,4 +46,6 @@ for unit in "${enabled[@]}"; do
 done
 
 omarchy-hook-install theme-set /usr/share/owe/10-owe-sync
+# Enable motion wallpapers to animate everything by default
+omarchy-theme-bg-animate on
 exit "$failed"

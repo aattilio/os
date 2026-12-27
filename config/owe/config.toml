@@ -1,0 +1,26 @@
+# owe config. Motion wallpapers animate everything by default.
+[pause]
+# Do not pause on fullscreen windows.
+fullscreen = false
+# Do not pause on occupied workspaces.
+occupied_workspace = false
+# Do not show a still poster on battery.
+battery_poster = false
+# Keep playing on battery.
+battery_mode = "play"
+# No process names force a pause.
+blocklist = []
+
+[loops]
+# Play loops always, even on battery.
+mode = "on"
+
+[transcode]
+gif_fps = 20
+gif_crf = 20
+max_width = 2560
+max_height = 1440
+cache_max_mb = 512
+
+[render]
+fade_ms = 250
