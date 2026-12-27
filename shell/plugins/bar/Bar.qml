@@ -2456,9 +2456,11 @@ Item {
         onTapped: barWindow.noteInteraction()
       }
 
+      // The bar is drawn as separate islands (rounded pills) per section
+      // rather than one continuous strip; see horizontalBar/verticalBar.
       Rectangle {
         anchors.fill: parent
-        color: root.transparent ? "transparent" : root.background
+        color: "transparent"
       }
 
       // Fills a clear bar with the theme background while the Quake
@@ -2562,6 +2564,50 @@ Item {
 
         WidgetPool { id: horizontalPool }
 
+        // Island backgrounds: each section gets its own rounded pill.
+        Rectangle {
+          x: leftModules.x - Style.space(4)
+          y: (parent.height - leftModules.height) / 2 - Style.space(2)
+          width: leftModules.width + Style.space(8)
+          height: leftModules.height + Style.space(4)
+          radius: height / 2
+          color: root.transparent ? "transparent" : root.background
+          visible: !root.transparent
+        }
+
+        Rectangle {
+          x: rightModules.x - Style.space(4)
+          y: (parent.height - rightModules.height) / 2 - Style.space(2)
+          width: rightModules.width + Style.space(8)
+          height: rightModules.height + Style.space(4)
+          radius: height / 2
+          color: root.transparent ? "transparent" : root.background
+          visible: !root.transparent
+        }
+
+        // Island backgrounds: one rounded pill per section group.
+        Rectangle {
+          id: leftIslandBg
+          x: leftModules.x - Style.space(4)
+          y: (parent.height - leftModules.height) / 2 - Style.space(2)
+          width: leftModules.width + Style.space(8)
+          height: leftModules.height + Style.space(4)
+          radius: Style.cornerRadius > 0 ? Style.cornerRadius : 6
+          color: root.transparent ? "transparent" : root.background
+          visible: leftModules.visible
+        }
+
+        Rectangle {
+          id: rightIslandBg
+          x: rightModules.x - Style.space(4)
+          y: (parent.height - rightModules.height) / 2 - Style.space(2)
+          width: rightModules.width + Style.space(8)
+          height: rightModules.height + Style.space(4)
+          radius: Style.cornerRadius > 0 ? Style.cornerRadius : 6
+          color: root.transparent ? "transparent" : root.background
+          visible: rightModules.visible
+        }
+
         CenterModules {
           anchors.fill: parent
           window: barWindow
@@ -2616,6 +2662,29 @@ Item {
 
         WidgetPool { id: verticalPool }
 
+        // Island backgrounds for the top and bottom sections of a vertical bar.
+        Rectangle {
+          id: topIslandBg
+          x: (parent.width - topModules.width) / 2 - Style.space(2)
+          y: topModules.y - Style.space(4)
+          width: topModules.width + Style.space(4)
+          height: topModules.height + Style.space(8)
+          radius: Style.cornerRadius > 0 ? Style.cornerRadius : 6
+          color: root.transparent ? "transparent" : root.background
+          visible: topModules.visible
+        }
+
+        Rectangle {
+          id: bottomIslandBg
+          x: (parent.width - bottomModules.width) / 2 - Style.space(2)
+          y: bottomModules.y - Style.space(4)
+          width: bottomModules.width + Style.space(4)
+          height: bottomModules.height + Style.space(8)
+          radius: Style.cornerRadius > 0 ? Style.cornerRadius : 6
+          color: root.transparent ? "transparent" : root.background
+          visible: bottomModules.visible
+        }
+
         CenterModules {
           anchors.fill: parent
           window: barWindow
@@ -2623,6 +2692,7 @@ Item {
         }
 
         LeftModules {
+          id: topModules
           window: barWindow
           pool: verticalPool
           anchors.top: parent.top
@@ -2631,6 +2701,7 @@ Item {
         }
 
         RightModules {
+          id: bottomModules
           window: barWindow
           pool: verticalPool
           anchors.bottom: parent.bottom
@@ -2943,6 +3014,18 @@ Item {
   // cannot center one child and hang the others off it.
   component CenterSections: Item {
     id: sections
+
+    // Island background behind the center sections.
+    Rectangle {
+      width: (root.vertical ? sections.implicitHeight : sections.implicitWidth) + Style.space(8)
+      height: (root.vertical ? sections.implicitWidth : sections.implicitHeight) + Style.space(4)
+      x: root.vertical ? (sections.width - width) / 2 : (sections.width - width) / 2
+      y: root.vertical ? (sections.height - height) / 2 : (sections.height - height) / 2
+      radius: Style.cornerRadius > 0 ? Style.cornerRadius : 6
+      color: root.transparent ? "transparent" : root.background
+      visible: sections.active
+      z: -1
+    }
 
     property var window: null
     property var pool: null

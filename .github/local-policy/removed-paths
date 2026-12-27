@@ -13,6 +13,7 @@ install/user/first-run/gtk-primary-paste.sh
 shell/plugins/dock/
 test/shell.d/dock-test.sh
 test/shell.d/fixtures/dock-menu/
+test/shell.d/fixtures/dock-position/
 test/shell.d/ollama-apple-install-test.sh
 themes/*/preview.png
 

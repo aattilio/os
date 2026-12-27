@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# omarchy:summary=Toggle the scrolling layout between horizontal and vertical
+
+current=$(hyprctl getoption scrolling:direction -j 2>/dev/null | jq -r '.str // .int // empty' 2>/dev/null)
+
+if [[ $current == "down" ]]; then
+  hyprctl keyword scrolling:direction right
+  omarchy-notification-send -u low -g 󰍹 "Scrolling: horizontal"
+else
+  hyprctl keyword scrolling:direction down
+  omarchy-notification-send -u low -g 󰍹 "Scrolling: vertical"
+fi

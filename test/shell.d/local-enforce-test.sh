@@ -95,6 +95,15 @@ grep -qx "new-upstream-arm-app" "$repo/install/omarchy-aarch64.packages" || fail
 [[ ! -e $repo/test/shell.d/channel-test.sh ]] || fail "channel test should stay removed"
 ! grep -qx "extra-removed-package" "$repo/install/omarchy-base.packages" || fail "extra sync package should stay removed"
 
+# A renamed upstream file must not silently bring a removed feature back: the
+# policy pass fails closed until the manifest or the allowlist is updated.
+touch "$repo/bin/omarchy-dock-v2"
+if bash "$ROOT/.github/scripts/enforce-local-policy.sh" "$repo" "$extra_policy" >/dev/null 2>&1; then
+  fail "sync accepts a renamed file of a removed feature"
+fi
+rm -f "$repo/bin/omarchy-dock-v2"
+pass "sync rejects a renamed file of a removed feature"
+
 # --- Level 2: Runtime OS enforcement (bin/omarchy-local-enforce) ---
 export HOME="$scratch/home"
 export XDG_STATE_HOME="$HOME/.local/state"
