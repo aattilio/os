@@ -1,3 +1,7 @@
+#!/usr/bin/perl
+# Drop DRM master on the given fd:device pairs. Each argument is "fd:device".
+use strict;
+use warnings;
 use Errno qw(EINVAL);
 
 for my $arg (@ARGV) {

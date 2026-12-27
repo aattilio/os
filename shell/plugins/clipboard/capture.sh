@@ -81,7 +81,7 @@ emit_text() {
   tmp=$(mktemp --tmpdir="$STATE_DIR" clipboard.XXXXXX) || return 0
   read_copy "$@" || return
 
-  perl "$OMARCHY_PATH/shell/plugins/clipboard/emit-text.pl" <"$tmp"
+  perl "${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/clipboard/emit-text.pl" <"$tmp"
 }
 
 case "${1:-}" in

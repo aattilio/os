@@ -2,7 +2,6 @@
 # The ISO builder also reads this file when constructing the offline mirror.
 
 adwaita-cursors
-capitaine-cursors
 alsa-utils
 asdcontrol
 avahi
@@ -65,7 +64,6 @@ inxi
 networkmanager
 jq
 kernel-modules-hook
-kitty
 kmscon
 lazygit
 less
@@ -101,7 +99,6 @@ omasnap
 owe
 pacman-contrib
 pamixer
-omadoc
 plocate
 # Draws the shutdown splash, and the unlock prompt in a systemd initramfs (Apple
 # Silicon's); omarchy-splash draws it in the busybox one.
@@ -116,7 +113,6 @@ qt6-multimedia
 qt6-shadertools
 qt6-svg
 qt6-wayland
-qt6ct
 ttfx
 qemu-user-static-binfmt
 qrencode

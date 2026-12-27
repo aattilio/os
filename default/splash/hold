@@ -59,7 +59,7 @@ splash_devices() {
 # its master, and logind could then not make the compositor master. sway is the
 # master while the splash is up, but it may just have gone.
 drop_master() {
-  perl "$OMARCHY_PATH/default/perl/drop-drm-master.pl" -- "$@"
+  perl "${OMARCHY_PATH:-/usr/share/omarchy}/default/perl/drop-drm-master.pl" -- "$@"
 }
 
 # Waits until logind holds every device in nodes for a session, whose

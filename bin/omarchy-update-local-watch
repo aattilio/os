@@ -42,9 +42,7 @@ printf '%s\n' "$$" >"/proc/self/fd/$watch_lock_fd"
 # A runtime package swap must not run under a live desktop: it can replace the
 # shell or compositor files mid-session. Defer until no graphical session runs.
 graphical_session_active() {
-  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] ||
-    pgrep -x Hyprland >/dev/null 2>&1 ||
-    pgrep -x quickshell >/dev/null 2>&1; then
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || pgrep -x Hyprland >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
     return 0
   fi
   if command -v systemctl >/dev/null 2>&1; then

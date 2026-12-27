@@ -62,7 +62,6 @@ def find_heredocs(text):
         if m:
             lang = m.group(1).upper()
             if lang in LANG_TO_EXT:
-                # Find closing delimiter
                 delim = m.group(1)
                 j = i + 1
                 code_lines = []
@@ -87,15 +86,12 @@ def main():
 
         heredocs = list(find_heredocs(text))
         if heredocs and extract:
-            # Extract each heredoc
             for lang, code, start_idx, end_idx in heredocs:
                 ext = LANG_TO_EXT[lang]
                 runner = LANG_TO_RUNNER[lang]
-                # Determine output path
                 stem = script.stem
                 out_name = f"{stem}-{lang.lower()}{ext}"
                 out_path = script.parent / out_name
-                # Don't overwrite existing
                 counter = 1
                 while out_path.exists():
                     out_name = f"{stem}-{lang.lower()}-{counter}{ext}"
@@ -104,7 +100,6 @@ def main():
                 out_path.write_text(code + "\n")
                 print(f"Extracted {lang} heredoc from {script} -> {out_path}")
 
-        # Report inline embedded code
         for line_no, line in enumerate(text.split("\n"), 1):
             if re.search(r"(python3?|node|perl|ruby|php)([ \t]+[^#]*)?[ \t]-c([ \t\"']|$)", line) or \
                re.search(r"node([ \t]+[^#]*)?[ \t](--eval|-e|-r)([ \t\"']|$)", line) or \
@@ -121,15 +116,13 @@ def main():
         if not extract:
             sys.exit(1)
 
-    # Check if any file had heredocs that were extracted
     if extract:
         print("Extraction complete. Review changes before committing.")
     else:
-        # Check for heredoc embedded code
         found = False
         for script in find_shell_scripts(root):
             text = script.read_text(errors="ignore")
-            if find_heredocs(text):
+            if list(find_heredocs(text)):
                 print(f"{script}: contains embedded heredoc code", file=sys.stderr)
                 found = True
         if found:
@@ -139,4 +132,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-PY
