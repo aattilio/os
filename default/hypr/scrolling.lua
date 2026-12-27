@@ -1,7 +1,7 @@
 -- Keep every window in the scrolling layout, including clients whose own
 -- window rules or applications ask Hyprland to float them.
 
-hl.config({ general = { layout = "scrolling" } })
+hl.config({ general = { layout = "scrolling" }, scrolling = { direction = "right" } })
 
 local function tile(window)
   if not window or window.floating ~= true then
