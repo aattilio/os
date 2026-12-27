@@ -11,7 +11,7 @@ if omarchy-cmd-present voxtype; then
   echo "Uninstall Voxtype to remove dictation."
 
   # Remove services
-  systemctl --user disable --now voxtype.service 2>/dev/null || true
+  systemctl --user disable --now voxtype.service 2>/dev/null
   systemctl --user daemon-reload
 
   # Remove packages and configs

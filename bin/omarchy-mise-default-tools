@@ -61,7 +61,7 @@ disable)
   ;;
 enable)
   if [[ -f $miserc ]] && grep -qxF "$ignore_line" "$miserc"; then
-    remaining=$(grep -vxF "$ignore_line" "$miserc" || true)
+    remaining=$(grep -vxF "$ignore_line" "$miserc")
     if [[ -n ${remaining//[[:space:]]/} ]]; then
       printf '%s\n' "$remaining" >"$miserc"
     else

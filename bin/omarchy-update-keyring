@@ -93,7 +93,7 @@ repair_stray_keybox() (
 
     printf '%s\n' "$(omarchy-i18n update.repairingKeyring)" >&2
     tmp_dir=$(sudo mktemp -d "$gnupg_dir/.trustdb.XXXXXX")
-    trap 'sudo rm -rf "$tmp_dir" 2>/dev/null || true' EXIT
+    trap 'sudo rm -rf "$tmp_dir" 2>/dev/null' EXIT
     tmp_trustdb="$tmp_dir/trustdb.gpg"
     kbx_keys="$tmp_dir/kbx-keys.gpg"
 
@@ -115,7 +115,7 @@ repair_stray_keybox() (
       exit 1
     fi
 
-    sudo gpgconf --homedir "$gnupg_dir" --kill all 2>/dev/null || true
+    sudo gpgconf --homedir "$gnupg_dir" --kill all 2>/dev/null
     # Import keybox-only keys into pubring.gpg while pubring.kbx and trustdb.gpg
     # are still intact, so a failed import never deletes the keybox.
     if sudo test -s "$kbx_keys"; then
@@ -170,7 +170,7 @@ fi
 for keyring in archlinux omarchy; do
   if omarchy-pkg-present "$keyring-keyring" && ! keyring_trusted "$keyring"; then
     # The signed refresh below can replace a stale keyring that fails to populate.
-    repopulate_keyring "$keyring" || true
+    repopulate_keyring "$keyring"
   fi
 done
 
@@ -184,7 +184,7 @@ done
 add_omarchy_key() (
   GNUPGHOME=$(mktemp -d)
   export GNUPGHOME
-  trap 'gpgconf --kill all 2>/dev/null || true; rm -rf "$GNUPGHOME"' EXIT
+  trap 'gpgconf --kill all 2>/dev/null; rm -rf "$GNUPGHOME"' EXIT
   gpg --batch --quiet --auto-key-locate clear,nodefault,wkd --locate-external-keys pkgs@omarchy.org
   gpg --batch --export "$omarchy_key" >"$GNUPGHOME/omarchy.gpg"
   sudo pacman-key --add "$GNUPGHOME/omarchy.gpg"

@@ -26,12 +26,12 @@ hyprctl switchxkblayout all 0 > /dev/null 2>&1
 if pgrep -x "1password" >/dev/null && omarchy-cmd-present 1password; then
   lock_dir="${XDG_RUNTIME_DIR:-/tmp/omarchy-$EUID}"
   if [[ -z ${XDG_RUNTIME_DIR:-} ]]; then
-    mkdir -m 700 -- "$lock_dir" 2>/dev/null || true
+    mkdir -m 700 -- "$lock_dir" 2>/dev/null
     if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir ]]; then
-      chmod 700 -- "$lock_dir" 2>/dev/null || true
+      chmod 700 -- "$lock_dir" 2>/dev/null
     fi
   fi
-  if [[ ! -d $lock_dir || -L $lock_dir || ! -O $lock_dir || $(stat -c %a -- "$lock_dir" 2>/dev/null || true) != "700" ]]; then
+  if [[ ! -d $lock_dir || -L $lock_dir || ! -O $lock_dir || $(stat -c %a -- "$lock_dir" 2>/dev/null) != "700" ]]; then
     lock_dir=""
   fi
   lock_path="$lock_dir/omarchy-1password-lock.lock"
@@ -40,7 +40,7 @@ if pgrep -x "1password" >/dev/null && omarchy-cmd-present 1password; then
       umask 077
       exec 9>"$lock_path" || exit 0
       flock -n 9 || exit 0
-      timeout --kill-after=1s 3s 1password --lock >/dev/null 2>&1 || true
+      timeout --kill-after=1s 3s 1password --lock >/dev/null 2>&1
     ) &
   fi
 fi
@@ -48,7 +48,7 @@ fi
 # Avoid running screensaver when locked
 screensaver='[/]usr/lib/omarchy-screensaver/omarchy-screensaver|^(/bin/bash|quickshell -p) [^ ]*/omarchy-screensaver-run'
 if pkill -f "$screensaver" 2>/dev/null; then
-  timeout 1s pidwait -f "$screensaver" 2>/dev/null || pkill -KILL -f "$screensaver" 2>/dev/null || true
+  timeout 1s pidwait -f "$screensaver" 2>/dev/null || pkill -KILL -f "$screensaver" 2>/dev/null
   # It hid the cursor, and a killed or failed exit leaves it hidden.
-  hyprctl eval 'hl.config({ cursor = { invisible = false } })' >/dev/null 2>&1 || hyprctl keyword cursor:invisible false >/dev/null 2>&1 || true
+  hyprctl eval 'hl.config({ cursor = { invisible = false } })' >/dev/null 2>&1 || hyprctl keyword cursor:invisible false >/dev/null 2>&1
 fi

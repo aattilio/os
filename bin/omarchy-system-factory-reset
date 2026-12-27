@@ -74,7 +74,7 @@ fi
 if (( EUID != 0 )); then
   echo "Preparing factory reset..."
   echo ""
-  mapfile -d '' -t gum_env < <(env -0 | grep -z '^GUM_[A-Za-z0-9_]*=' || true)
+  mapfile -d '' -t gum_env < <(env -0 | grep -z '^GUM_[A-Za-z0-9_]*=')
   exec sudo env -- "${gum_env[@]}" "$PACKAGED_PATH" "$@"
 fi
 
@@ -84,7 +84,7 @@ export PATH="$OMARCHY_PATH/bin:$PATH"
 # Elevation left their HOME behind, so their language file is found from the
 # account sudo names, never from a path the caller passed in.
 if [[ -n ${SUDO_USER:-} && -z ${OMARCHY_LANGUAGE_FILE:-} ]]; then
-  caller_home=$(getent passwd "$SUDO_USER" | cut -d: -f6 || true)
+  caller_home=$(getent passwd "$SUDO_USER" | cut -d: -f6)
   [[ -n $caller_home ]] && export OMARCHY_LANGUAGE_FILE="$caller_home/.config/omarchy/language"
 fi
 
@@ -284,7 +284,7 @@ drop_stale_limine_entries() {
 # here, once the factory root is in place.
 retire_boot_store() {
   local subvolume
-  umount "$(boot_store)" 2>/dev/null || umount -l "$(boot_store)" 2>/dev/null || true
+  umount "$(boot_store)" 2>/dev/null || umount -l "$(boot_store)" 2>/dev/null
   # A factory root installed with systemd-boot mounts its own store at the old
   # one's name. One atomic exchange puts it there and the old one at the new
   # one's name, so the factory root's fstab always finds a store; two renames
@@ -293,7 +293,7 @@ retire_boot_store() {
   if [[ -d $TOP_MNT/@omarchy-boot && -d $TOP_MNT/@omarchy-boot-next ]]; then
     retired=@omarchy-boot-retired-$(date +%s)
     if mv -T --exchange "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/@omarchy-boot" 2>/dev/null; then
-      mv "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/$retired" || true
+      mv "$TOP_MNT/@omarchy-boot-next" "$TOP_MNT/$retired"
     else
       mv "$TOP_MNT/@omarchy-boot" "$TOP_MNT/$retired" || retired=""
     fi
@@ -368,46 +368,46 @@ cleanup() {
   if [[ -n ${esp_restore:-} && -d $TOP_MNT/$NEXT_NAME ]]; then
     if restore_esp "$esp_restore" "$esp_backup" "${esp_new_id:-}" "${esp_paths:-}" &&
       { [[ -z ${xbootldr_backup:-} ]] || restore_esp "$xbootldr_mnt" "$xbootldr_backup" ""; }; then
-      log "Restored this system's boot files" || true
-      rm -rf "$esp_backup" ${xbootldr_backup:+"$xbootldr_backup"} || true
+      log "Restored this system's boot files"
+      rm -rf "$esp_backup" ${xbootldr_backup:+"$xbootldr_backup"}
     else
-      log "Could not restore this system's boot files; copies are in $esp_backup${xbootldr_backup:+ and $xbootldr_backup}" || true
+      log "Could not restore this system's boot files; copies are in $esp_backup${xbootldr_backup:+ and $xbootldr_backup}"
     fi
   elif [[ -n ${esp_backup:-} ]]; then
-    rm -rf "$esp_backup" ${xbootldr_backup:+"$xbootldr_backup"} || true
+    rm -rf "$esp_backup" ${xbootldr_backup:+"$xbootldr_backup"}
   fi
 
   # A boot entry for Limine this attempt added goes too, so the machine keeps
   # starting systemd-boot.
   if [[ ${limine_entry_created:-0} == 1 && -n ${limine_entry:-} ]]; then
-    efibootmgr --quiet --delete-bootnum --bootnum "$limine_entry" >/dev/null 2>&1 || true
-    [[ -z ${limine_boot_order:-} ]] || efibootmgr --quiet --bootorder "$limine_boot_order" >/dev/null 2>&1 || true
+    efibootmgr --quiet --delete-bootnum --bootnum "$limine_entry" >/dev/null 2>&1
+    [[ -z ${limine_boot_order:-} ]] || efibootmgr --quiet --bootorder "$limine_boot_order" >/dev/null 2>&1
   fi
 
   local mnt
   for mnt in "$ESP_MNT" ${xbootldr_mnt:+"$xbootldr_mnt"}; do
     if mountpoint -q "$mnt" 2>/dev/null; then
-      umount -R "$mnt" 2>/dev/null || true
+      umount -R "$mnt" 2>/dev/null
     fi
-    rmdir "$mnt" 2>/dev/null || true
+    rmdir "$mnt" 2>/dev/null
   done
 
   if [[ ${next_store_mounted:-0} == 1 ]]; then
-    umount "$TOP_MNT/$NEXT_NAME/var/lib/omarchy/boot" 2>/dev/null || true
+    umount "$TOP_MNT/$NEXT_NAME/var/lib/omarchy/boot" 2>/dev/null
   fi
 
   if mountpoint -q "$TOP_MNT" 2>/dev/null; then
     if [[ ${reset_committed:-0} == 0 && -d $TOP_MNT/@omarchy-boot-next ]]; then
-      btrfs subvolume delete "$TOP_MNT/@omarchy-boot-next" >/dev/null 2>&1 || true
+      btrfs subvolume delete "$TOP_MNT/@omarchy-boot-next" >/dev/null 2>&1
     fi
     # Never delete the staged root while there is no @: after a root switch
     # that could not be undone, it is one of the two systems left to recover.
     if [[ -d $TOP_MNT/$NEXT_NAME && ${swap_done:-0} == 0 && -d $TOP_MNT/@ ]]; then
-      btrfs subvolume delete --recursive "$TOP_MNT/$NEXT_NAME" >/dev/null 2>&1 || true
+      btrfs subvolume delete --recursive "$TOP_MNT/$NEXT_NAME" >/dev/null 2>&1
     fi
-    umount -R "$TOP_MNT" 2>/dev/null || true
+    umount -R "$TOP_MNT" 2>/dev/null
   fi
-  rmdir "$TOP_MNT" 2>/dev/null || true
+  rmdir "$TOP_MNT" 2>/dev/null
   if [[ ${reset_committed:-0} == 0 ]]; then
     revoke_reset_luks
   fi
@@ -439,7 +439,7 @@ reset_luks_slot() {
   set +x
   LC_ALL=C cryptsetup open --test-passphrase --verbose --token-type passphrase-only \
     --key-file <(printf '%s' "$RESET_THROWAWAY") "$RESET_LUKS_DEVICE" 2>&1 |
-    grep -o 'Key slot [0-9]* unlocked' | grep -o '[0-9]*' | head -1 || true
+    grep -o 'Key slot [0-9]* unlocked' | grep -o '[0-9]*' | head -1
 }
 
 # Minimal PBKDF cost for the throwaway provisioning slot: it is a random
@@ -482,9 +482,9 @@ revoke_reset_luks() {
   [[ -n ${RESET_LUKS_SLOT:-} ]] || RESET_LUKS_SLOT=$(reset_luks_slot)
   if [[ -n $RESET_LUKS_SLOT ]]; then
     if [[ ${RESET_LUKS_TPM2:-0} == 1 ]]; then
-      { systemd-cryptenroll --wipe-slot="$RESET_LUKS_SLOT" "$RESET_LUKS_DEVICE" ; } 2>>"$LOG_FILE" || true
+      { systemd-cryptenroll --wipe-slot="$RESET_LUKS_SLOT" "$RESET_LUKS_DEVICE" ; } 2>>"$LOG_FILE"
     else
-      { cryptsetup luksKillSlot -q --key-file <(printf '%s' "$RESET_LUKS_AUTH") "$RESET_LUKS_DEVICE" "$RESET_LUKS_SLOT" ; } 2>>"$LOG_FILE" || true
+      { cryptsetup luksKillSlot -q --key-file <(printf '%s' "$RESET_LUKS_AUTH") "$RESET_LUKS_DEVICE" "$RESET_LUKS_SLOT" ; } 2>>"$LOG_FILE"
     fi
   else
     echo "Could not find the reset's throwaway LUKS slot on $RESET_LUKS_DEVICE to revoke; check its keyslots" >>"$LOG_FILE"
@@ -507,7 +507,7 @@ stage_luks_rekey() {
   echo
   gum style "$(omarchy-i18n reset.confirmPassphrase)"
   local current tpm2_active=0
-  "$OMARCHY_PATH/bin/omarchy-luks-tpm2" __reconcile 2>/dev/null || true
+  "$OMARCHY_PATH/bin/omarchy-luks-tpm2" __reconcile 2>/dev/null
   if "$OMARCHY_PATH/bin/omarchy-luks-tpm2" --disabling; then
     fail "Run omarchy security tpm to finish disabling TPM2 disk unlock before factory reset."
   fi
@@ -611,7 +611,7 @@ reset_limine_config() {
   [[ -n $template ]] || fail "no limine.conf template in $root/usr/share/omarchy"
 
   local machine_id
-  machine_id=$(cat "$root/etc/machine-id" 2>/dev/null || true)
+  machine_id=$(cat "$root/etc/machine-id" 2>/dev/null)
   [[ $machine_id =~ ^[0-9a-f]{32}$ ]] || fail "the factory system has no machine-id"
 
   # Keep every top-level entry as it is, except the previous identity's: its
@@ -777,7 +777,7 @@ rebuild_next_boot() {
   if [[ -x $next/usr/bin/omarchy-hibernation-setup ]] && grep -q "/swap/swapfile" "$next/etc/fstab"; then
     log "Recreating the hibernation swapfile in the factory system"
     if [[ -d $next/swap ]] && ! btrfs subvolume show "$next/swap" >/dev/null 2>&1; then
-      rmdir "$next/swap" 2>/dev/null || true
+      rmdir "$next/swap" 2>/dev/null
     fi
     # The factory root still carries the resume hook and parameters from
     # install, which make hibernation-setup conclude it has nothing to do.
@@ -795,12 +795,12 @@ rebuild_next_boot() {
       fail "hibernation setup did not recreate $next/swap/swapfile (see $LOG_FILE)"
     # Setup switched the new swapfile on, and an active swapfile keeps its
     # subvolume busy. The factory root turns it on only to hibernate.
-    swapoff "$next/swap/swapfile" 2>/dev/null || true
+    swapoff "$next/swap/swapfile" 2>/dev/null
   fi
 
   # The running system's identity is the one the reset replaces.
-  esp_old_id=$(cat /etc/machine-id 2>/dev/null || true)
-  esp_new_id=$(cat "$next/etc/machine-id" 2>/dev/null || true)
+  esp_old_id=$(cat /etc/machine-id 2>/dev/null)
+  esp_new_id=$(cat "$next/etc/machine-id" 2>/dev/null)
 
   # From here until the factory root takes over, the cleanup trap restores
   # this copy of the ESP's boot files on any failure.
@@ -830,7 +830,7 @@ rebuild_next_boot() {
   fi
 
   for dir in run dev sys proc; do
-    umount -R "$next/$dir" 2>/dev/null || true
+    umount -R "$next/$dir" 2>/dev/null
   done
   umount "$next$esp_mount"
   [[ -z ${xbootldr_mnt:-} ]] || umount "$next$boot_mount"
@@ -846,10 +846,10 @@ next_default() {
 
 stage_next_default() {
   local default images=${xbootldr_mnt:-$ESP_MNT}
-  default=$(cat "$TOP_MNT/@omarchy-boot-next/pending-default" 2>/dev/null || true)
+  default=$(cat "$TOP_MNT/@omarchy-boot-next/pending-default" 2>/dev/null)
   [[ -n $default && -f $images/EFI/Linux/$default ]] ||
     fail "the factory system's install left no boot default to stage (see $LOG_FILE)"
-  { grep -v '^default ' "$ESP_MNT/loader/loader.conf" 2>/dev/null || true; echo "default $default"; } >"$(next_default)" &&
+  { grep -v '^default ' "$ESP_MNT/loader/loader.conf" 2>/dev/null; echo "default $default"; } >"$(next_default)" &&
     sync "$(next_default)" ||
     fail "could not stage the factory system's boot default on the EFI system partition (is it full?)"
   [[ $(grep -c '^default ' "$(next_default)") == 1 && $(sed -n 's/^default //p' "$(next_default)") == "$default" ]] ||
@@ -914,7 +914,7 @@ rebuild_next_boot_platform() {
 # until the reboot, so neither may report the reset as failed.
 commit_next_boot() {
   if [[ -n ${limine_entry:-} ]]; then
-    commit_systemd_boot_return || true
+    commit_systemd_boot_return
   elif [[ -d $TOP_MNT/@omarchy-boot-next ]]; then
     # The factory root and its default are in place (activate_next_default):
     # the pending default and the old owner's images (on the ESP, or the
@@ -925,9 +925,9 @@ commit_next_boot() {
       rm -f "$images"/EFI/Linux/omarchy-"${esp_old_id:0:8}"-*.efi
     fi
   fi
-  commit_esp_staging "$ESP_MNT" "${esp_old_id:-}" "${esp_new_id:-}" || true
-  umount "$ESP_MNT" 2>/dev/null || true
-  [[ -z ${xbootldr_mnt:-} ]] || umount "$xbootldr_mnt" 2>/dev/null || true
+  commit_esp_staging "$ESP_MNT" "${esp_old_id:-}" "${esp_new_id:-}"
+  umount "$ESP_MNT" 2>/dev/null
+  [[ -z ${xbootldr_mnt:-} ]] || umount "$xbootldr_mnt" 2>/dev/null
 }
 
 # Both the staged system and the retained baseline must lose the old hashes.
@@ -1128,15 +1128,15 @@ main() {
   # The running system's limine-snapper-sync must not rewrite the ESP's
   # limine.conf behind the staged rebuild (subvolume changes below can
   # trigger it). The runtime mask evaporates on the reboot that follows.
-  systemctl mask --runtime --now limine-snapper-sync.service >/dev/null 2>&1 || true
-  systemctl mask --runtime --now limine-snapper-sync.path >/dev/null 2>&1 || true
+  systemctl mask --runtime --now limine-snapper-sync.service >/dev/null 2>&1
+  systemctl mask --runtime --now limine-snapper-sync.path >/dev/null 2>&1
   # Nor may systemd-boot's sync write boot images to the ESP the reset hands to
   # Limine.
-  systemctl mask --runtime --now omarchy-boot-sync.service >/dev/null 2>&1 || true
+  systemctl mask --runtime --now omarchy-boot-sync.service >/dev/null 2>&1
 
   stage_full_reset
 
-  umount -R "$TOP_MNT" 2>/dev/null || true
+  umount -R "$TOP_MNT" 2>/dev/null
 
   echo
   gum style --bold "$(omarchy-i18n reset.staged)"

@@ -324,7 +324,7 @@ drain_pending_thumbnails() {
       ) >/dev/null 2>&1 &
     else
       xargs -a "$pending_file" -0 -n 2 -P "$(nproc)" \
-        bash -c 'generate_thumbnail "$1" "$2"' _ >/dev/null 2>&1 || true
+        bash -c 'generate_thumbnail "$1" "$2"' _ >/dev/null 2>&1
     fi
   fi
 
@@ -332,7 +332,7 @@ drain_pending_thumbnails() {
     video_jobs=$(( $(nproc) / 4 ))
     (( video_jobs > 0 )) || video_jobs=1
     xargs -a "$pending_video_file" -0 -n 2 -P "$video_jobs" \
-      bash -c 'generate_thumbnail "$1" "$2"' _ >/dev/null 2>&1 || true
+      bash -c 'generate_thumbnail "$1" "$2"' _ >/dev/null 2>&1
   fi
 }
 
@@ -416,7 +416,7 @@ fi
 rows_b64=$(printf '%s' "$rows" | base64 -w 0)
 
 if [[ $preload == true ]]; then
-  omarchy-shell image-selector preload "$rows_b64" "$selected_list_image" "$show_labels" "$filterable" >/dev/null || true
+  omarchy-shell image-selector preload "$rows_b64" "$selected_list_image" "$show_labels" "$filterable" >/dev/null
   exit 0
 elif [[ -z $rows ]]; then
   # An empty picker never appears, since it waits for a preview, yet holds the

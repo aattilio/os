@@ -12,7 +12,7 @@ omarchy-pkg-drop lmstudio-bin
 # the models went, so it has to be read before it is deleted with everything else.
 lmstudio_home=""
 if [[ -f $HOME/.lmstudio-home-pointer ]]; then
-  read -r lmstudio_home <"$HOME/.lmstudio-home-pointer" || true
+  read -r lmstudio_home <"$HOME/.lmstudio-home-pointer"
 fi
 
 rm -rf \

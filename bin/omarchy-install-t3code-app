@@ -86,7 +86,7 @@ for icon in "$work"/squashfs-root/usr/share/icons/hicolor/*/apps/t3code.png; do
   size=${icon#"$work/squashfs-root/usr/share/icons/hicolor/"}
   install -Dm644 "$icon" "$ICON_DIR/${size%%/*}/apps/t3code.png"
 done
-gtk-update-icon-cache "$ICON_DIR" &>/dev/null || true
+gtk-update-icon-cache "$ICON_DIR" &>/dev/null
 
 if [[ $channel == "nightly" ]]; then
   name="T3 Code (Nightly)"
@@ -105,7 +105,7 @@ update-desktop-database "$HOME/.local/share/applications"
 # `t3` on PATH, unless the user has a `t3` of their own there.
 launcher="$T3CODE_HOME/bin/t3"
 link="$HOME/.local/bin/t3"
-link_target=$(readlink "$link" || true)
+link_target=$(readlink "$link")
 if [[ ! -e $link && ! -L $link ]] || [[ $link_target == "/usr/bin/t3" || $link_target == "/usr/bin/t3-nightly" ]]; then
   mkdir -p "$(dirname "$link")"
   ln -sfn "$launcher" "$link"

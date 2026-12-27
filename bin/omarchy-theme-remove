@@ -64,11 +64,11 @@ if [[ $RESTORE == "true" ]]; then
   echo "Restored $THEME_NAME"
 elif [[ -d $THEME_PATH ]]; then
   rm -rf -- "$THEME_PATH" || exit 1
-  omarchy-notification-send "$(omarchy-i18n theme.removed)" "$THEME_NAME" || true
+  omarchy-notification-send "$(omarchy-i18n theme.removed)" "$THEME_NAME"
   echo "Removed $THEME_NAME"
 elif [[ -d $STOCK_DIR/$THEME_NAME ]]; then
   mkdir -p "$HIDDEN_DIR" && touch -- "$HIDDEN_DIR/$THEME_NAME" || exit 1
-  omarchy-notification-send "$(omarchy-i18n theme.hidden)" "$THEME_NAME" || true
+  omarchy-notification-send "$(omarchy-i18n theme.hidden)" "$THEME_NAME"
   echo "Hidden $THEME_NAME"
 else
   echo "Error: Theme '$THEME_NAME' not found." >&2

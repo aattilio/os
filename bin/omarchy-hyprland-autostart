@@ -24,7 +24,7 @@ if [[ ! -e $claim ]]; then
     if [[ -r $process_dir/environ && -r $process_dir/cmdline ]] &&
       grep -zFxq -- "HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE" "$process_dir/environ" &&
       grep -zFxq -- "$OMARCHY_PATH/shell" "$process_dir/cmdline"; then
-      mkdir -- "$claim" 2>/dev/null || true
+      mkdir -- "$claim" 2>/dev/null
       exit 1
     fi
   done

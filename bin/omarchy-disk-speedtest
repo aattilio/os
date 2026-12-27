@@ -28,13 +28,13 @@ stop_workers() {
   local pid
   for pid in "${worker_pids[@]}"; do
     [[ -n $pid ]] || continue
-    pkill -TERM -P "$pid" 2>/dev/null || true
-    kill "$pid" 2>/dev/null || true
-    pkill -TERM -P "$pid" 2>/dev/null || true
+    pkill -TERM -P "$pid" 2>/dev/null
+    kill "$pid" 2>/dev/null
+    pkill -TERM -P "$pid" 2>/dev/null
   done
   for pid in "${worker_pids[@]}"; do
     [[ -n $pid ]] || continue
-    wait "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null
   done
   worker_pids=()
 }
@@ -51,8 +51,8 @@ cleanup() {
   trap '' TERM INT
   rm -f ${pending_file:+"$pending_file"}
   if [[ -n $sleep_pid ]]; then
-    kill "$sleep_pid" 2>/dev/null || true
-    wait "$sleep_pid" 2>/dev/null || true
+    kill "$sleep_pid" 2>/dev/null
+    wait "$sleep_pid" 2>/dev/null
     sleep_pid=""
   fi
   stop_workers
@@ -132,7 +132,7 @@ pending_file=""
 
 for (( i = 0; i < parallel; i++ )); do
   pending_file=$(mktemp "$target_dir/disk-speedtest-XXXXXX.dat")
-  chattr +C "$pending_file" 2>/dev/null || true
+  chattr +C "$pending_file" 2>/dev/null
   exec {fd}<>"$pending_file"
   rm -f "$pending_file"
   pending_file=""
@@ -191,7 +191,7 @@ run_phase() {
   while (( SECONDS < deadline )) && (( $(alive_workers) > 0 )); do
     sleep 1 &
     sleep_pid=$!
-    wait "$sleep_pid" || true
+    wait "$sleep_pid"
     sleep_pid=""
     after=$(device_sectors "$phase")
     # awk reads only a dot as the decimal point, and EPOCHREALTIME uses the

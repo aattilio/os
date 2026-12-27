@@ -49,10 +49,10 @@ for file in "${webapp_desktop_files[@]}"; do
 done
 
 if omarchy-cmd-present update-desktop-database; then
-  update-desktop-database "$APP_DIR" &>/dev/null || true
+  update-desktop-database "$APP_DIR" &>/dev/null
 fi
 
-omarchy-theme-set-icons || true
-gtk-update-icon-cache "$DATA_HOME/icons/hicolor" &>/dev/null || true
+omarchy-theme-set-icons
+gtk-update-icon-cache "$DATA_HOME/icons/hicolor" &>/dev/null
 
 echo "Web apps removed successfully."

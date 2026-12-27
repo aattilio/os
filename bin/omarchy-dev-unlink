@@ -53,7 +53,7 @@ default_target="/usr/share/omarchy"
 # Preserve the source checkout line, as omarchy-dev-link does: dropping it
 # would silently disable the source-driven local update flow.
 conf_file=${OMARCHY_CONF_FILE:-/etc/omarchy.conf}
-source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2>/dev/null | head -n1 || true)
+source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2>/dev/null | head -n1)
 {
   printf 'export OMARCHY_PATH="%s"\n' "$default_target"
   if [[ -n $source_line ]]; then

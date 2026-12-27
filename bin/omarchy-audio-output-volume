@@ -57,7 +57,7 @@ if [[ $action == "mute-toggle" ]]; then
   now_us=${EPOCHREALTIME//[!0-9]/}
   now=$(( 10#$now_us / 1000 ))
   last=0
-  [[ -r $debounce_file ]] && read -r last <"$debounce_file" || true
+  [[ -r $debounce_file ]] && read -r last <"$debounce_file"
   if ((now - last < 250)); then
     exit 0
   fi

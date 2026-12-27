@@ -20,13 +20,13 @@ if grep -Fxq 'omarchy-aarch64' <<<"$repos"; then
 fi
 if grep -Fxq 'aur' <<<"$repos"; then
   # Only flag Arch Linux ARM's retired [aur] mirror, never user-hosted repos.
-  aur_servers=$(pacman-conf --config "$pacman_conf" --repo aur Server 2>/dev/null || true)
+  aur_servers=$(pacman-conf --config "$pacman_conf" --repo aur Server 2>/dev/null)
   if grep -Eiq 'archlinuxarm\.org' <<<"$aur_servers"; then
     warnings+=("$(omarchy-i18n update.legacyMacAurRepo "$pacman_conf")")
   fi
 fi
 if grep -Fxq 'omarchy' <<<"$repos"; then
-  usage=$(pacman-conf --config "$pacman_conf" --repo omarchy Usage 2>/dev/null || true)
+  usage=$(pacman-conf --config "$pacman_conf" --repo omarchy Usage 2>/dev/null)
   if [[ -n $usage ]] && ! grep -Fxq 'All' <<<"$usage" &&
     { ! grep -Fxq 'Sync' <<<"$usage" || ! grep -Fxq 'Install' <<<"$usage" || ! grep -Fxq 'Upgrade' <<<"$usage"; }; then
     warnings+=("$(omarchy-i18n update.legacyMacUsage "$(tr '\n' ' ' <<<"$usage" | sed 's/ $//')")")

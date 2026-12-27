@@ -130,7 +130,7 @@ apply_kernel() {
     cat "$backup" >"$LIMINE_CONF"
     rm -f "$backup"
     if [[ -n $previous && $previous != "$kernel" && $(first_menu_kernel) != "$previous" ]]; then
-      limine-mkinitcpio "$previous" || true
+      limine-mkinitcpio "$previous"
     fi
     echo "Error: $kernel did not become the first boot entry; the previous boot order is restored." >&2
     exit 1

@@ -62,4 +62,4 @@ if [[ -n $requested_profile ]]; then
   printf '%s\n' "$requested_profile" >"$state_file" || exit
 fi
 
-OMARCHY_POWERPROFILES_LOCKED=0 omarchy-shell -q battery refreshPowerProfile >/dev/null 2>&1 || true
+OMARCHY_POWERPROFILES_LOCKED=0 omarchy-shell -q battery refreshPowerProfile >/dev/null 2>&1

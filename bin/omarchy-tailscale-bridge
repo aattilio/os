@@ -202,7 +202,7 @@ browser_rules() {
   local file
   for file in "${BROWSER_FLAGS[@]}"; do
     [[ -f $CONFIG_HOME/$file ]] && grep -A1 -x -F -e "$PAC_COMMENT" "$CONFIG_HOME/$file"
-  done | sort -u || true
+  done | sort -u
 }
 
 # A browser only reads its flags when it starts. With no windows open, the
@@ -211,7 +211,7 @@ browser_rules() {
 offer_browser_restart() {
   [[ $1 == "$(browser_rules)" ]] && return
   if ! omarchy-runs-browser; then
-    omarchy-restart-browser --quiet || true
+    omarchy-restart-browser --quiet
   else
     notify "$(omarchy-i18n tailscale.bridgeRestartBrowser "$2")" "$(omarchy-i18n tailscale.bridgeRestartBrowserHint)" \
       --action "$(omarchy-i18n tailscale.bridgeRestartBrowserAction)" omarchy-restart-browser --force
@@ -231,11 +231,11 @@ record_magicdns() {
 }
 
 refresh_shell() {
-  omarchy-shell -q omarchy.tailscale refresh >/dev/null 2>&1 || true
+  omarchy-shell -q omarchy.tailscale refresh >/dev/null 2>&1
 }
 
 notify() {
-  omarchy-notification-send -g "󰌘" "$@" || true
+  omarchy-notification-send -g "󰌘" "$@"
 }
 
 add() {
@@ -243,7 +243,7 @@ add() {
   name=$(slug "$tailnet")
   [[ -n $name ]] || { echo "No tailnet given." >&2; exit 1; }
 
-  account=$(tailscale switch --list --json 2>/dev/null | jq -r --arg t "$tailnet" 'first(.[] | select(.tailnet == $t) | .account) // empty' || true)
+  account=$(tailscale switch --list --json 2>/dev/null | jq -r --arg t "$tailnet" 'first(.[] | select(.tailnet == $t) | .account) // empty')
 
   local rules_before
   rules_before=$(browser_rules)
@@ -267,7 +267,7 @@ add() {
     sleep 0.1
   done
 
-  status=$(bridge_status "$name" || true)
+  status=$(bridge_status "$name")
   if [[ $(jq -r '"\(.BackendState) \(.CurrentTailnet.Name)"' <<<"$status") == "Running $tailnet" ]]; then
     record_magicdns "$name" "$(jq -r '.CurrentTailnet.MagicDNSSuffix // empty' <<<"$status")"
     echo "$tailnet is already bridged. Reach its machines as <machine>.$name.local."
@@ -282,7 +282,7 @@ add() {
   refresh_shell
 
   for _ in {1..100}; do
-    url=$(bridge_status "$name" | jq -r '.AuthURL // empty' || true)
+    url=$(bridge_status "$name" | jq -r '.AuthURL // empty')
     [[ -n $url ]] && break
     kill -0 "$up" 2>/dev/null || break
     sleep 0.2
@@ -302,12 +302,12 @@ add() {
   # The browser signs in with whichever account it's on, which can be a
   # different tailnet. Don't leave the bridge there.
   local joined
-  status=$(bridge_status "$name" || true)
+  status=$(bridge_status "$name")
   joined=$(jq -r '.CurrentTailnet.Name // empty' <<<"$status")
   if [[ $joined != "$tailnet" ]]; then
     echo "That signed in to $joined instead of $tailnet. Run this again and pick ${account:-$tailnet}." >&2
     notify -u critical "$(omarchy-i18n tailscale.bridgeWrongTailnet "$joined")" "$(omarchy-i18n tailscale.bridgeSignInAs "${account:-$tailnet}")"
-    bridge_tailscale "$name" logout >/dev/null 2>&1 || true
+    bridge_tailscale "$name" logout >/dev/null 2>&1
     add_failed "$name" "$attempt"
   fi
 
@@ -334,10 +334,10 @@ teardown() (
   fi
 
   if [[ -S $(socket "$1") ]]; then
-    timeout 5 tailscale --socket="$(socket "$1")" logout >/dev/null 2>&1 || true
+    timeout 5 tailscale --socket="$(socket "$1")" logout >/dev/null 2>&1
   fi
   # shellcheck disable=SC2046
-  systemctl --user disable --now $(units "$1") >/dev/null 2>&1 || true
+  systemctl --user disable --now $(units "$1") >/dev/null 2>&1
   rm -rf "${STATE_ROOT:?}/$1"
   write_config
 ) 9>"$STATE_ROOT/.lock"

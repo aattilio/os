@@ -6,7 +6,7 @@ omarchy_path=${OMARCHY_PATH:-/usr/share/omarchy}
 omarchy_path=${omarchy_path%/}
 
 if [[ $omarchy_path != "/usr/share/omarchy" ]]; then
-  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null || true)
+  hash=$(git -C "$omarchy_path" rev-parse --short HEAD 2>/dev/null)
 
   if [[ -n $hash ]]; then
     echo "dev ($hash)"

@@ -10,7 +10,7 @@ export OMARCHY_PATH="${OMARCHY_PATH:-$(cd -- "$(dirname -- "$SCRIPT_PATH")/.." &
 export PATH="$OMARCHY_PATH/bin:/usr/local/bin:/usr/bin:$PATH"
 
 parse_url() {
-  jq -r '.url // empty' 2>/dev/null <<<"$1" || true
+  jq -r '.url // empty' 2>/dev/null <<<"$1"
 }
 
 copy_url() {

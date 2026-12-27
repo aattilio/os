@@ -29,9 +29,9 @@ abort_wifi_scans() {
     [[ -r $net_path/$iface/operstate && $(<"$net_path/$iface/operstate") == up ]] || continue
     [[ $iface =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$ ]] || continue
     if (( EUID == 0 )); then
-      "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1 || true
+      "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1
     elif command -v sudo >/dev/null 2>&1; then
-      sudo -n "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1 || true
+      sudo -n "$iw_bin" dev "$iface" scan abort >/dev/null 2>&1
     fi
   done
   shopt -u nullglob

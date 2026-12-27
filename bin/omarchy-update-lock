@@ -11,13 +11,13 @@ lock_path="$lock_dir/omarchy-update.lock"
 
 ensure_lock_dir() {
   if [[ -z ${XDG_RUNTIME_DIR:-} && ! -e $lock_dir ]]; then
-    mkdir -m 700 -- "$lock_dir" 2>/dev/null || true
+    mkdir -m 700 -- "$lock_dir" 2>/dev/null
   fi
 
   # Never chmod a pre-existing permissive directory: that could expose or
   # pre-place a lock before tightening it. Only a directory created here gets
   # its mode set; every existing directory must already be private.
-  if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir && $(stat -c %a -- "$lock_dir" 2>/dev/null || true) == "700" ]]; then
+  if [[ -d $lock_dir && ! -L $lock_dir && -O $lock_dir && $(stat -c %a -- "$lock_dir" 2>/dev/null) == "700" ]]; then
     return 0
   fi
 
@@ -30,7 +30,7 @@ lock_is_held() {
 
   [[ -n ${OMARCHY_UPDATE_LOCK_FD:-} && -e /proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD ]] || return 1
 
-  lock_fd_path=$(readlink -f "/proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD" 2>/dev/null || true)
+  lock_fd_path=$(readlink -f "/proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD" 2>/dev/null)
   [[ $lock_fd_path == "$(readlink -m "$lock_path")" ]] &&
     flock -n "$OMARCHY_UPDATE_LOCK_FD"
 }
@@ -59,7 +59,7 @@ case "${1:-}" in
     if ! flock -n "$OMARCHY_UPDATE_LOCK_FD"; then
       echo "$(omarchy-i18n update.alreadyRunning)"
       owner_pid=""
-      read -r owner_pid <"/proc/self/fd/$OMARCHY_UPDATE_LOCK_FD" || true
+      read -r owner_pid <"/proc/self/fd/$OMARCHY_UPDATE_LOCK_FD"
       if [[ $owner_pid =~ ^[0-9]+$ ]]; then
         echo "Update lock acquired by PID $owner_pid."
       fi

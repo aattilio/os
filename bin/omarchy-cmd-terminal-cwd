@@ -22,7 +22,7 @@ if [[ -n $terminal_pid ]]; then
     shell_pid=""
     for children_file in /proc/"$terminal_pid"/task/*/children; do
       [[ -r $children_file ]] || continue
-      read -ra children <"$children_file" || true
+      read -ra children <"$children_file"
       for child in "${children[@]}"; do
         (( child > ${shell_pid:-0} )) && shell_pid=$child
       done

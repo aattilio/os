@@ -10,7 +10,7 @@ if (( $# != 0 )) || [[ -z ${OMARCHY_SOURCE_PATH:-} ]]; then
   exit 2
 fi
 
-remote=$(omarchy-local-source-remote "$OMARCHY_SOURCE_PATH" || true)
+remote=$(omarchy-local-source-remote "$OMARCHY_SOURCE_PATH")
 if [[ -z $remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote." >&2
   exit 1

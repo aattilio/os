@@ -166,7 +166,7 @@ if (( can_fast_path )) && resolve_plain_terminal &&
       term_args+=("$TERMINAL_DIR_ARG" "$cwd")
     fi
   else
-    cd "$cwd" || true
+    cd "$cwd"
   fi
 
   if [[ -n $fast_app_id ]]; then

@@ -90,7 +90,7 @@ fi
 
 # Personal agent rules live in ~/.agents/AGENTS.md beside the skills, linked
 # into each harness that reads its own global instructions file.
-"$OMARCHY_PATH/bin/omarchy-agent-instructions" >/dev/null || true
+"$OMARCHY_PATH/bin/omarchy-agent-instructions" >/dev/null
 
 mkdir -p ~/Downloads ~/Pictures ~/Videos ~/.config/gtk-3.0
 xdg-user-dirs-update --set TEMPLATES "$HOME"
@@ -104,7 +104,7 @@ for dir in DOWNLOAD:Downloads PICTURES:Pictures VIDEOS:Videos DOCUMENTS:Document
   grep -q "^XDG_${dir%%:*}_DIR=" "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs" 2>/dev/null ||
     { mkdir -p "$HOME/${dir#*:}" && xdg-user-dirs-update --set "${dir%%:*}" "$HOME/${dir#*:}"; }
 done
-rmdir ~/Templates ~/Public ~/Desktop 2>/dev/null || true
+rmdir ~/Templates ~/Public ~/Desktop 2>/dev/null
 touch ~/.config/gtk-3.0/bookmarks
 for dir in Downloads Projects Pictures Videos; do
   bookmark="file://$HOME/$dir $dir"

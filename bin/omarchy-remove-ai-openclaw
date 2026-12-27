@@ -13,7 +13,7 @@ unit_dir="$HOME/.config/systemd/user"
 # the process is alive.
 unit_stopped() {
   local state
-  state=$(systemctl --user is-active "$1" 2>/dev/null) || true
+  state=$(systemctl --user is-active "$1" 2>/dev/null)
   [[ $state == inactive || $state == failed ]]
 }
 
@@ -38,10 +38,10 @@ for unit_file in "$unit_dir"/openclaw-gateway.service "$unit_dir"/openclaw-node.
     # unit, and .reconcile-*.bak what `openclaw update` leaves when it
     # refreshes one, so they go with the unit.
     rm -f "$unit_file" "$unit_file.bak" "$unit_file".reconcile-*.bak "$unit_dir/default.target.wants/$unit"
-    systemctl --user daemon-reload 2>/dev/null || true
+    systemctl --user daemon-reload 2>/dev/null
     # A unit that had been failing stays listed as "not-found failed" after
     # its file is gone until its failed state is reset.
-    systemctl --user reset-failed "$unit" 2>/dev/null || true
+    systemctl --user reset-failed "$unit" 2>/dev/null
     rm -f "$HOME/.local/state/omarchy/openclaw-stopped/$role"
   else
     echo "Could not stop $unit; OpenClaw was not removed." >&2
@@ -66,7 +66,7 @@ rm -rf "$HOME/.local/state/omarchy/openclaw-stopped"
 # The web app launcher and icon omarchy-install-ai-openclaw created.
 rm -f "$HOME/.local/share/applications/OpenClaw.desktop"
 rm -f "$HOME/.local/share/icons/hicolor/256x256/apps/openclaw.png"
-gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null || true
+gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null
 
 # ~/.openclaw stays unless asked: the chats, memories, and credentials in
 # there are the user's agent, and finding them intact after a reinstall is the

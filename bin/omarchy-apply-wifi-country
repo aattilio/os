@@ -30,5 +30,5 @@ else
 fi
 
 if [[ ${1:-} != "--persist-only" && -n $(iw phy 2>/dev/null) ]]; then
-  set-wireless-regdom || true
+  set-wireless-regdom
 fi

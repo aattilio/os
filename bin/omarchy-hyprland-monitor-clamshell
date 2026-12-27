@@ -244,7 +244,7 @@ enable_internal_output() {
   # this recovers from (#16307). Otherwise the choice to run elsewhere stands,
   # and this is reached every two seconds by the docked poll.
   omarchy-hw-external-monitors || other_output_enabled || enable="disabled = false, "
-  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", ${enable}mode = \"$mode\", position = \"$position\", scale = $scale })" >/dev/null 2>&1 || true
+  hyprctl eval "hl.monitor({ output = \"$INTERNAL\", ${enable}mode = \"$mode\", position = \"$position\", scale = $scale })" >/dev/null 2>&1
 }
 
 sync_internal_scale() {
@@ -284,7 +284,7 @@ dpms_internal() {
   local action="$1"
 
   [[ -n $INTERNAL ]] || return 0
-  hyprctl dispatch "hl.dsp.dpms({ action = \"$action\", monitor = \"$INTERNAL\" })" >/dev/null 2>&1 || true
+  hyprctl dispatch "hl.dsp.dpms({ action = \"$action\", monitor = \"$INTERNAL\" })" >/dev/null 2>&1
 }
 
 enable_internal() {
@@ -323,8 +323,8 @@ disable_internal() {
   fi
 }
 
-omarchy-hyprland-monitor-internal recover >/dev/null 2>&1 || true
-omarchy-hyprland-monitor-internal-mirror recover >/dev/null 2>&1 || true
+omarchy-hyprland-monitor-internal recover >/dev/null 2>&1
+omarchy-hyprland-monitor-internal-mirror recover >/dev/null 2>&1
 
 if omarchy-hw-clamshell && omarchy-hyprland-monitor-external-active; then
   disable_internal

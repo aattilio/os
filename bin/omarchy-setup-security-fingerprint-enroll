@@ -199,7 +199,7 @@ enroll() {
   omarchy-hw-fingerprint >&2 || fail no-reader
   # libfprint-git conflicts with stock libfprint, which --ask 4 replaces in one
   # transaction. A reader on a vendor's TOD fork keeps that fork instead.
-  libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null || true)
+  libfprint_owner=$(pacman -Qqo /usr/lib/libfprint-2.so.2 2>/dev/null)
   if [[ -n $libfprint_owner && $libfprint_owner != "libfprint" && $libfprint_owner != "libfprint-git" ]]; then
     packages=(fprintd usbutils)
   fi
@@ -218,7 +218,7 @@ enroll() {
     # A reader its platform keeps off until the owner agrees (Touch ID) is
     # turned on by the terminal setup, which explains and asks first; the
     # panel hands over to it.
-    hook=$(omarchy-lifecycle-dispatch --resolve enable-fingerprint 2>/dev/null || true)
+    hook=$(omarchy-lifecycle-dispatch --resolve enable-fingerprint 2>/dev/null)
     [[ -n $hook ]] && fail platform
     fail no-reader
   fi

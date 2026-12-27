@@ -18,7 +18,7 @@ set -euo pipefail
 modules=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
 
 if omarchy-hw-match "Surface Laptop Ultra"; then
-  mapfile -t pkgbases < <(grep -lFx linux-omarchy "${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}"/*/pkgbase 2>/dev/null || true)
+  mapfile -t pkgbases < <(grep -lFx linux-omarchy "${OMARCHY_KERNEL_MODULES_DIR:-/usr/lib/modules}"/*/pkgbase 2>/dev/null)
   (( ${#pkgbases[@]} )) || { echo "No linux-omarchy module tree found" >&2; exit 1; }
 
   for pkgbase in "${pkgbases[@]}"; do

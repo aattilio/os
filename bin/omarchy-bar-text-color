@@ -13,7 +13,7 @@ background_path=""
 screen_size=""
 widget_spans=""
 
-shift 4 2>/dev/null || true
+shift 4 2>/dev/null
 while (($# > 0)); do
   case "$1" in
   --background)
@@ -50,7 +50,7 @@ valid_hex "$background_color" || fallback
 omarchy-cmd-present magick || fallback
 
 if [[ -z $background_path ]]; then
-  background_path=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)
+  background_path=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
 fi
 [[ -f $background_path ]] || fallback
 
@@ -61,7 +61,7 @@ if [[ -z $screen_size ]]; then
       | (if ((.transform // 0) % 2) == 1 then [.height, .width] else [.width, .height] end) as $dims
       | (.scale // 1) as $scale
       | "\(($dims[0] / $scale) | round)x\(($dims[1] / $scale) | round)"
-    ' 2>/dev/null || true)
+    ' 2>/dev/null)
   fi
 fi
 [[ $screen_size =~ ^([0-9]+)x([0-9]+)$ ]] || fallback
@@ -163,7 +163,7 @@ samples=$(MAGICK_MEMORY_LIMIT=512MiB \
   -scale "${screen_width}x${screen_height}^" \
   -gravity center -extent "${screen_width}x${screen_height}" \
   -gravity NorthWest -crop "$crop" +repage \
-  -alpha off -colorspace sRGB -sample "$sample_geometry" -depth 8 -compress none ppm:- 2>/dev/null || true)
+  -alpha off -colorspace sRGB -sample "$sample_geometry" -depth 8 -compress none ppm:- 2>/dev/null)
 [[ -n $samples ]] || fallback
 
 [[ $widget_spans =~ ^[0-9.,-]*$ ]] || widget_spans=""
@@ -294,7 +294,7 @@ result=$(awk -v fg="$text_color" -v bg="$background_color" -v spans="$widget_spa
       print best_color
     }
   }
-' <<<"$samples" 2>/dev/null || true)
+' <<<"$samples" 2>/dev/null)
 
 if [[ $result == "mist" ]] || valid_hex "$result"; then
   printf '%s\n' "$result"

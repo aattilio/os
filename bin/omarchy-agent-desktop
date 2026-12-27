@@ -134,7 +134,7 @@ install_desktop() {
   fi
 
   if [[ -n $desktop_id ]] && find_desktop_file "$desktop_id" >/dev/null; then
-    flock -u 9 2>/dev/null || true
+    flock -u 9 2>/dev/null
     exec 9>&-
     return 0
   fi
@@ -142,7 +142,7 @@ install_desktop() {
   # In the foreground, since the app opens once it is there. A failure says so itself.
   local status=0
   omarchy-install-progress --foreground --open "$desktop_id" "$display_name" omarchy-pkg-add-curated "$package" || status=$?
-  flock -u 9 2>/dev/null || true
+  flock -u 9 2>/dev/null
   exec 9>&-
   (( status == 0 )) || exit "$status"
 }
@@ -277,7 +277,7 @@ if [[ $agent == "claude" || $agent == "codex" ]]; then
     [[ -n $match ]] || continue
     address=${match%%$'\t'*}
     win_pid=${match#*$'\t'}
-    win_dir=$(pid_user_data_dir "$win_pid" 2>/dev/null || true)
+    win_dir=$(pid_user_data_dir "$win_pid" 2>/dev/null)
     resolved_win_dir=""
     [[ -n $win_dir ]] && resolved_win_dir=$(realpath -m "$win_dir" 2>/dev/null || printf '%s' "$win_dir")
     matched=false
@@ -317,8 +317,8 @@ elif [[ $agent == "agy" ]]; then
     address=${matches[0]%%$'\t'*}
     win_pid=${matches[0]#*$'\t'}
     different=false
-    running_email=$(pid_env_var "$win_pid" OMARCHY_AGENT_ACCOUNT_EMAIL 2>/dev/null || true)
-    running_acct=$(pid_env_var "$win_pid" OMARCHY_AGENT_ACCOUNT 2>/dev/null || true)
+    running_email=$(pid_env_var "$win_pid" OMARCHY_AGENT_ACCOUNT_EMAIL 2>/dev/null)
+    running_acct=$(pid_env_var "$win_pid" OMARCHY_AGENT_ACCOUNT 2>/dev/null)
     if [[ -n $running_email && -n $account_email ]]; then
       [[ ${running_email,,} != "${account_email,,}" ]] && different=true
     elif [[ -n $running_acct && -n $account_id ]]; then
@@ -332,7 +332,7 @@ elif [[ $agent == "agy" ]]; then
     if [[ $different == "true" ]]; then
       exited=false
       if [[ -n $win_pid ]]; then
-        kill -TERM "$win_pid" 2>/dev/null || true
+        kill -TERM "$win_pid" 2>/dev/null
         for _ in {1..50}; do
           if ! kill -0 "$win_pid" 2>/dev/null; then
             exited=true

@@ -59,7 +59,7 @@ filter_list() {
   fi
   filtered=$({
     if [[ -n $patterns ]]; then
-      grep -E -f <(printf '%s\n' "$patterns") <(full_list) || true
+      grep -E -f <(printf '%s\n' "$patterns") <(full_list)
     fi
     if [[ -n $groups ]]; then
       while IFS= read -r group; do

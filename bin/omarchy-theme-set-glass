@@ -161,7 +161,7 @@ else
   if (( ${#candidates[@]} > 0 )); then
     while IFS= read -r matched; do
       remove_block "$matched" "#" "" || status=1
-    done < <(grep -lF "# omarchy-glass begin" "${candidates[@]}" 2>/dev/null || true)
+    done < <(grep -lF "# omarchy-glass begin" "${candidates[@]}" 2>/dev/null)
   fi
 fi
 

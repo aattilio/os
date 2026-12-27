@@ -44,7 +44,7 @@ corner_radius() {
   local instance=() radius
 
   [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || instance=(--instance 0)
-  radius=$(hyprctl "${instance[@]}" -j getoption decoration:rounding 2>/dev/null | jq -r '.int // empty' 2>/dev/null || true)
+  radius=$(hyprctl "${instance[@]}" -j getoption decoration:rounding 2>/dev/null | jq -r '.int // empty' 2>/dev/null)
   [[ $radius =~ ^[0-9]+$ ]] || radius=0
   echo "$radius"
 }

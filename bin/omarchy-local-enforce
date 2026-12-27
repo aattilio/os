@@ -35,7 +35,7 @@ fi
 # files (foot alpha, GTK backdrop import). With no glassy toggle the glass
 # command only cleans.
 if omarchy-cmd-present omarchy-theme-set-glass; then
-  omarchy-theme-set-glass >/dev/null 2>&1 || true
+  omarchy-theme-set-glass >/dev/null 2>&1
 fi
 
 # Zed renders fully opaque too: the glass machinery once wrote a native window
@@ -59,7 +59,7 @@ fi
 
 # 4. Reload Hyprland and retint terminals when running inside a live session.
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-  omarchy-restart-hyprctl >/dev/null 2>&1 || true
-  omarchy-restart-terminal >/dev/null 2>&1 || true
-  omarchy-theme-set-foot >/dev/null 2>&1 || true
+  omarchy-restart-hyprctl >/dev/null 2>&1
+  omarchy-restart-terminal >/dev/null 2>&1
+  omarchy-theme-set-foot >/dev/null 2>&1
 fi

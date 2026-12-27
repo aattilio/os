@@ -39,7 +39,7 @@ active_reminder_timers() {
 }
 
 refresh_indicator() {
-  omarchy-shell -q omarchy.indicators refresh >/dev/null 2>&1 || true
+  omarchy-shell -q omarchy.indicators refresh >/dev/null 2>&1
 }
 
 open_interactive() {
@@ -124,10 +124,10 @@ clear_reminders() {
   units=$(systemctl --user list-timers --all --no-legend --no-pager "omarchy-reminder-*.timer" 2>/dev/null | awk '{ print $(NF - 1), $NF }')
 
   if [[ -n $units ]]; then
-    xargs -r systemctl --user stop <<<"$units" || true
+    xargs -r systemctl --user stop <<<"$units"
   fi
 
-  rm -f "$reminder_dir"/omarchy-reminder-*.message 2>/dev/null || true
+  rm -f "$reminder_dir"/omarchy-reminder-*.message 2>/dev/null
   refresh_indicator
   omarchy-notification-send -u low -g 󰢌 "$(omarchy-i18n reminder.cleared)"
 }
@@ -166,7 +166,7 @@ clear)
 esac
 
 minutes=${1:-}
-shift || true
+shift
 message="$*"
 custom_message="$message"
 
@@ -195,7 +195,7 @@ if [[ -n $custom_message ]]; then
 fi
 
 systemd-run --user --quiet --collect --on-active="${minutes}m" --unit="$unit" \
-  bash -c 'omarchy-notification-send -g 󰢌 "$(omarchy-i18n reminder.title)" "$1"; rm -f "$2"; omarchy-shell -q omarchy.indicators refresh >/dev/null 2>&1 || true' bash "$message" "$message_file"
+  bash -c 'omarchy-notification-send -g 󰢌 "$(omarchy-i18n reminder.title)" "$1"; rm -f "$2"; omarchy-shell -q omarchy.indicators refresh >/dev/null 2>&1' bash "$message" "$message_file"
 
 refresh_indicator
 omarchy-notification-send -u low -g 󰢌 "$confirmation_title" "$confirmation"

@@ -43,7 +43,7 @@ for theme in "${themes[@]}"; do
 
       if compgen -G "$packaged_themes/$theme/backgrounds/loops/$stem.*" >/dev/null ||
         compgen -G "$user_themes/$theme/backgrounds/loops/$stem.*" >/dev/null; then
-        ((already++)) || true
+        ((already++))
         continue
       fi
 
@@ -56,10 +56,10 @@ for theme in "${themes[@]}"; do
       height=${size#*x}
       if [[ -z $width || -z $height || $size != *x* ]]; then
         echo "omarchy-theme-bg-loop-generate: cannot read the size of $still" >&2
-        ((failed++)) || true
+        ((failed++))
         continue
       fi
-      (( width -= width % 2, height -= height % 2 )) || true
+      (( width -= width % 2, height -= height % 2 ))
 
       # The drift scales with the picture, so the movement reads the same on
       # a laptop panel and on a 4K wallpaper. Both offsets are zero on the
@@ -78,11 +78,11 @@ for theme in "${themes[@]}"; do
         -vf "zoompan=z='1+0.02*sin(PI*on/96)':x='iw/2-(iw/zoom/2)+$drift_x*sin(2*PI*on/96)':y='ih/2-(ih/zoom/2)+$drift_y*(cos(2*PI*on/96)-1)/2':d=1:s=${width}x${height}:fps=12,format=yuv420p" \
         -c:v libx264 -preset ultrafast -crf 34 -pix_fmt yuv420p -movflags +faststart \
         "$output" </dev/null; then
-        ((generated++)) || true
+        ((generated++))
       else
         rm -f "$output"
         echo "omarchy-theme-bg-loop-generate: failed for $still" >&2
-        ((failed++)) || true
+        ((failed++))
       fi
     done < <(find "$backgrounds" -maxdepth 1 -type f \( \
       -iname '*.webp' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \

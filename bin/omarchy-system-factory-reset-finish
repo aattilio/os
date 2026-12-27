@@ -44,8 +44,8 @@ abort() {
   # Keep wipe-pending so the wipe retries next boot, and so provisioning stays
   # gated (it refuses to create a user on a half-wiped system).
   log "$1 — aborting; the wipe will retry on the next boot"
-  umount "$TOP_MNT" 2>/dev/null || true
-  rmdir "$TOP_MNT" 2>/dev/null || true
+  umount "$TOP_MNT" 2>/dev/null
+  rmdir "$TOP_MNT" 2>/dev/null
   exit 1
 }
 
@@ -157,10 +157,10 @@ main() {
   repair_snapshots_dir
 
   umount "$TOP_MNT"
-  rmdir "$TOP_MNT" 2>/dev/null || true
+  rmdir "$TOP_MNT" 2>/dev/null
 
   log "trimming free space"
-  fstrim -a 2>/dev/null || true
+  fstrim -a 2>/dev/null
 
   rm -f "$PROVISIONING_DIR/wipe-pending" "$PROVISIONING_DIR/wipe-degraded"
   rm -f /etc/systemd/system/sysinit.target.wants/omarchy-system-factory-reset-finish.service

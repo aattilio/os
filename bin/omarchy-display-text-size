@@ -160,7 +160,7 @@ reset_gtk_font_size() {
     omarchy-gtk-settings gtk-4.0 "gtk-font-name=$gtk4_font_family $gtk4_font_points"
     rm -f "$gtk_font_default_file"
   fi
-  gsettings reset org.gnome.desktop.interface text-scaling-factor >/dev/null 2>&1 || true
+  gsettings reset org.gnome.desktop.interface text-scaling-factor >/dev/null 2>&1
 }
 
 # ---- terminal font point size ----
@@ -189,12 +189,12 @@ set_terminal_size() {
     else
       printf '\nfont_size %s.0\n' "$pt" >>~/.config/kitty/kitty.conf
     fi
-    pkill -USR1 kitty 2>/dev/null || true
+    pkill -USR1 kitty 2>/dev/null
   fi
 
   if [[ -f ~/.config/ghostty/config ]]; then
     sed --follow-symlinks -i -E "s/^font-size = .*/font-size = $pt/" ~/.config/ghostty/config
-    pkill -SIGUSR2 ghostty 2>/dev/null || true
+    pkill -SIGUSR2 ghostty 2>/dev/null
   fi
 
   if [[ -f ~/.config/foot/foot.ini ]]; then
@@ -212,7 +212,7 @@ set_terminal_size() {
       local new_id
       new_id="$(omarchy-notification-send \
         "$(omarchy-i18n display.restartFootForFontSize)" \
-        "${replace[@]}" -p 2>/dev/null)" || true
+        "${replace[@]}" -p 2>/dev/null)"
       [[ $new_id =~ ^[0-9]+$ ]] && printf '%s\n' "$new_id" >"$id_file"
     fi
   fi

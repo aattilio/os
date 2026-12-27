@@ -13,9 +13,9 @@ restart_audio_services() {
   fi
 
   echo -e "\nAudio services did not restart cleanly. Forcing stuck services down...\n"
-  systemctl --user cancel >/dev/null 2>&1 || true
-  systemctl --user kill --kill-whom=all --signal=KILL "${services[@]}" >/dev/null 2>&1 || true
-  systemctl --user reset-failed "${services[@]}" >/dev/null 2>&1 || true
+  systemctl --user cancel >/dev/null 2>&1
+  systemctl --user kill --kill-whom=all --signal=KILL "${services[@]}" >/dev/null 2>&1
+  systemctl --user reset-failed "${services[@]}" >/dev/null 2>&1
 
   timeout 25s systemctl --user start pipewire.service pipewire-pulse.service wireplumber.service
 }
@@ -64,10 +64,10 @@ audio_process_blocked_on_usb() {
   for pid in /proc/[0-9]*; do
     [[ -r $pid/comm && -r $pid/wchan ]] || continue
 
-    name=$(cat "$pid/comm" 2>/dev/null || true)
+    name=$(cat "$pid/comm" 2>/dev/null)
     [[ $name == "wireplumber" || $name == "pipewire" ]] || continue
 
-    wchan=$(cat "$pid/wchan" 2>/dev/null || true)
+    wchan=$(cat "$pid/wchan" 2>/dev/null)
     [[ $wchan == usb_* || $wchan == *usb* ]] && return 0
   done
 
@@ -83,7 +83,7 @@ usb_audio_devices() {
   for card in /sys/class/sound/card*; do
     [[ -e $card && $card =~ /card([0-9]+)$ ]] || continue
 
-    device=$(usb_device_for_card "${BASH_REMATCH[1]}" || true)
+    device=$(usb_device_for_card "${BASH_REMATCH[1]}")
     unique=$(append_unique "$device" "${devices[@]}")
     [[ -n $unique ]] && devices+=("$unique")
   done
@@ -97,16 +97,16 @@ clear_usb_audio_defaults() {
   [[ -d $state_dir ]] || return 0
 
   if [[ -f $state_dir/default-nodes ]]; then
-    cp "$state_dir/default-nodes" "$state_dir/default-nodes.bak.$(date +%s)" 2>/dev/null || true
+    cp "$state_dir/default-nodes" "$state_dir/default-nodes.bak.$(date +%s)" 2>/dev/null
     sed -i \
       -e '/^default\.configured\.audio\.sink=alsa_output\.usb-/d' \
       -e '/^default\.configured\.audio\.sink\.[0-9]\+=alsa_output\.usb-/d' \
-      "$state_dir/default-nodes" 2>/dev/null || true
+      "$state_dir/default-nodes" 2>/dev/null
   fi
 
   if [[ -f $state_dir/default-routes ]]; then
-    cp "$state_dir/default-routes" "$state_dir/default-routes.bak.$(date +%s)" 2>/dev/null || true
-    sed -i '/^alsa_card\.usb-/d' "$state_dir/default-routes" 2>/dev/null || true
+    cp "$state_dir/default-routes" "$state_dir/default-routes.bak.$(date +%s)" 2>/dev/null
+    sed -i '/^alsa_card\.usb-/d' "$state_dir/default-routes" 2>/dev/null
   fi
 }
 
@@ -129,12 +129,12 @@ stuck_usb_audio_devices() {
     owner_pid=$(awk '/^owner_pid[[:space:]]*:/ { print $3; exit }' "$status")
     [[ -n $owner_pid && -r /proc/$owner_pid/comm ]] || continue
 
-    owner_name=$(cat "/proc/$owner_pid/comm" 2>/dev/null || true)
+    owner_name=$(cat "/proc/$owner_pid/comm" 2>/dev/null)
     [[ $owner_name == "wireplumber" || $owner_name == "pipewire" ]] || continue
     [[ $status =~ /card([0-9]+)/ ]] || continue
 
     card="${BASH_REMATCH[1]}"
-    device=$(usb_device_for_card "$card" || true)
+    device=$(usb_device_for_card "$card")
     unique=$(append_unique "$device" "${devices[@]}")
     [[ -n $unique ]] && devices+=("$unique")
   done
@@ -203,14 +203,14 @@ recover_stuck_usb_audio() {
   (( reset_count > 0 ))
 }
 
-restart_audio_services || true
+restart_audio_services
 
 if ! wpctl_healthy; then
   echo -e "\nPipeWire is still not responding. Checking for stuck USB audio devices..."
 
   if recover_stuck_usb_audio; then
     echo -e "\nRestarting audio services after USB audio reset...\n"
-    restart_audio_services || true
+    restart_audio_services
   else
     echo "No stuck USB audio device was detected automatically."
   fi

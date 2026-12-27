@@ -20,7 +20,7 @@ sh "$installer"
 
 # Herdr's installer copies its own SVG onto scalable/apps/herdr-app.svg, which
 # follows an active icon-set symlink and overwrites current/icons/herdr-app.svg.
-omarchy-theme-set-icons || true
+omarchy-theme-set-icons
 
 # An updated user's current theme may have been staged before this template existed.
 if [[ ! -f $HOME/.local/state/omarchy/current/theme/herdr-app.json ]]; then

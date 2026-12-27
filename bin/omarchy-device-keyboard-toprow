@@ -56,7 +56,7 @@ if [[ -z $state ]]; then
   elif grep -qx 'options hid_asus fnlock_default=0' "$conf" 2>/dev/null; then
     echo mediakeys
   else
-    fnlock=$(param hid_asus fnlock_default || param asus_wmi fnlock_default || true)
+    fnlock=$(param hid_asus fnlock_default || param asus_wmi fnlock_default)
     case $fnlock:$(param hid_apple fnmode) in
       Y:* | 1:* | :0 | :2) echo fnkeys ;;
       N:* | 0:* | :1) echo mediakeys ;;

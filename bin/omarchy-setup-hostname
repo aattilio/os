@@ -36,6 +36,6 @@ config="${XDG_CONFIG_HOME:-$HOME/.config}"
 for lock in "$config"/*/SingletonLock "$config"/*/*/SingletonLock; do
   holder=$(readlink "$lock" 2>/dev/null) || continue
   if [[ $holder =~ ^"$old"-([0-9]+)$ ]]; then
-    ln -sfn "$new-${BASH_REMATCH[1]}" "$lock" || true
+    ln -sfn "$new-${BASH_REMATCH[1]}" "$lock"
   fi
 done

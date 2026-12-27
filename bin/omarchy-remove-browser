@@ -15,9 +15,9 @@ set_fallback_default_browser() {
 
   # Hand links to whichever of the two Chromium-family defaults stays behind.
   if [[ $1 != "google-chrome.desktop" ]] && omarchy-cmd-present google-chrome-stable; then
-    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser google-chrome.desktop || true
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser google-chrome.desktop
   elif [[ $1 != "chromium.desktop" ]] && omarchy-cmd-present chromium; then
-    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser chromium.desktop || true
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser chromium.desktop
   fi
 }
 

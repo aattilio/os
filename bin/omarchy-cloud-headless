@@ -29,7 +29,7 @@ find_vkms_card() {
   for card in "$sys_root"/class/drm/card[0-9]*; do
     name=${card##*/}
     [[ $name == *-* || ! -e $dri_dir/$name ]] && continue
-    target=$(readlink "$card/device" 2>/dev/null || true)
+    target=$(readlink "$card/device" 2>/dev/null)
     if [[ ${target##*/} == vkms* ]] || grep -qi 'vkms' "$card/device/uevent" 2>/dev/null; then
       printf '%s/%s\n' "$dri_dir" "$name"
       return 0
@@ -83,7 +83,7 @@ while ! drm_ready && (( waited < wait_limit * 10 )); do
   (( waited += 1 ))
 done
 
-vkms_card=$(find_vkms_card || true)
+vkms_card=$(find_vkms_card)
 if [[ -z ${AQ_DRM_DEVICES:-} && -z $vkms_card ]] && expect_vkms; then
   echo "omarchy-cloud-headless: vkms did not become ready under $dri_dir" >&2
   exit 1
@@ -134,7 +134,7 @@ fi
 # passwordless keyring, agent skill symlinks, and marks shipped migrations done
 # so `omarchy update` never replays desktop migrations onto a cloud VM.
 if ! omarchy-done check finalize-user; then
-  OMARCHY_THEME_HEADLESS=1 omarchy-provision-user --first-install >/dev/null || true
+  OMARCHY_THEME_HEADLESS=1 omarchy-provision-user --first-install >/dev/null
 fi
 
 exec Hyprland

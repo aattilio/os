@@ -36,8 +36,8 @@ t3_cli() {
     echo "Could not open $T3CODE_APPIMAGE." >&2
     status=1
   fi
-  kill "$t3_cli_mounter" 2>/dev/null || true
-  wait "$t3_cli_mounter" 2>/dev/null || true
+  kill "$t3_cli_mounter" 2>/dev/null
+  wait "$t3_cli_mounter" 2>/dev/null
   rm -rf "$t3_cli_work"
   trap - EXIT INT TERM
   return "$status"

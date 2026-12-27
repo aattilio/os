@@ -7,13 +7,13 @@ set -e
 PREFIX="$HOME/Games/battlenet"
 
 # Stop any running Battle.net / wine processes tied to this prefix.
-pkill -f "$PREFIX" 2>/dev/null || true
+pkill -f "$PREFIX" 2>/dev/null
 sleep 1
 
 rm -rf "$PREFIX"
 rm -f "$HOME/.local/share/applications/battlenet.desktop"
 rm -f "$HOME/.cache/omarchy/Battle.net-Setup.exe"
-update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null
 
 echo
 echo "Battle.net and its Proton prefix at $PREFIX have been removed."

@@ -71,7 +71,7 @@ pause_instance() {
 
   hyprctl_instance "$runtime_dir" "$signature" eval \
     'hl.config({ misc = { disable_autoreload = true }, debug = { suppress_errors = true } })' \
-    >/dev/null 2>&1 || true
+    >/dev/null 2>&1
 }
 
 # A transaction that upgraded Hyprland replaced the binary under the running
@@ -99,13 +99,13 @@ resume_instance() {
   if [[ -d $runtime_dir ]] && ! running_replaced_binary "$runtime_dir" "$signature"; then
     hyprctl_instance "$runtime_dir" "$signature" eval \
       "hl.config({ debug = { suppress_errors = $suppress_errors } })" \
-      >/dev/null 2>&1 || true
+      >/dev/null 2>&1
 
-    hyprctl_instance "$runtime_dir" "$signature" reload >/dev/null 2>&1 || true
+    hyprctl_instance "$runtime_dir" "$signature" reload >/dev/null 2>&1
 
     hyprctl_instance "$runtime_dir" "$signature" eval \
       "hl.config({ misc = { disable_autoreload = $disable_autoreload }, debug = { suppress_errors = $suppress_errors } })" \
-      >/dev/null 2>&1 || true
+      >/dev/null 2>&1
   fi
 
   rm -f "$state_file"
@@ -126,6 +126,6 @@ case "$command" in
       [[ -f $state_file ]] || continue
       resume_instance "$state_file"
     done
-    rmdir "$state_dir" 2>/dev/null || true
+    rmdir "$state_dir" 2>/dev/null
     ;;
 esac

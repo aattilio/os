@@ -43,5 +43,5 @@ fi
 TITLE=$(grep -Pzoi '<title>\s*\K[^<]*[^<\s](?=\s*</title>)' "$VIBES/$GAME_NAME/index.html" 2>/dev/null | head -zn1 | tr -d '\0')
 
 rm -rf "${VIBES:?}/$GAME_NAME"
-omarchy-notification-send -u low -g 󰊴 "$(omarchy-i18n games.vibesRemoved)" "${TITLE:-$GAME_NAME}" || true
+omarchy-notification-send -u low -g 󰊴 "$(omarchy-i18n games.vibesRemoved)" "${TITLE:-$GAME_NAME}"
 echo "Removed $GAME_NAME"

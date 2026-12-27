@@ -42,5 +42,5 @@ fi
 # Once it is gone, omarchy-screensaver-current answers Terminal Effects, or the
 # shipped screensaver this one stood in for.
 rm -rf "${SCREENSAVERS:?}/$NAME"
-omarchy-notification-send "$(omarchy-i18n screensaver.removed)" "$NAME" || true
+omarchy-notification-send "$(omarchy-i18n screensaver.removed)" "$NAME"
 echo "Removed $NAME"

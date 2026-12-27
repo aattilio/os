@@ -13,7 +13,7 @@ pacman_args=()
 if [[ -n ${OMARCHY_PACMAN_CMDLINE:-} ]]; then
   read -r -a pacman_args <<<"$OMARCHY_PACMAN_CMDLINE"
 elif [[ -r /proc/$PPID/cmdline ]]; then
-  mapfile -d '' -t pacman_args <"/proc/$PPID/cmdline" || true
+  mapfile -d '' -t pacman_args <"/proc/$PPID/cmdline"
 fi
 
 is_system_upgrade=0

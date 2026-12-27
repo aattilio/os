@@ -74,4 +74,4 @@ fi
 if [[ ${OMARCHY_REMOVE_NOTIFY:-true} != "false" ]]; then
   omarchy-notification-send -u low -g  "$(omarchy-i18n tui.removed)" "$APP_NAME"
 fi
-update-desktop-database "$DESKTOP_DIR" &>/dev/null || true
+update-desktop-database "$DESKTOP_DIR" &>/dev/null

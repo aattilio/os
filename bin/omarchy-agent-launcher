@@ -22,5 +22,5 @@ if [[ $agent =~ ^[a-z0-9-]+$ && -f $OMARCHY_PATH/default/applications/$entry ]];
   # stays pending until it can be.
   mkdir -p "$applications" || exit 1
   install -m 644 "$OMARCHY_PATH/default/applications/$entry" "$applications/$entry" || exit 1
-  update-desktop-database "$applications" 2>/dev/null || true
+  update-desktop-database "$applications" 2>/dev/null
 fi

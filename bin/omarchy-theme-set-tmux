@@ -56,7 +56,7 @@ queue_tmux_environment() {
 apply_tmux_commands() {
   (( ${#TMUX_COMMANDS[@]} > 0 )) || return 0
 
-  printf '%s\n' "${TMUX_COMMANDS[@]}" | tmux source-file - >/dev/null 2>&1 || true
+  printf '%s\n' "${TMUX_COMMANDS[@]}" | tmux source-file - >/dev/null 2>&1
 }
 
 load_tmux_pane_ttys() {
@@ -121,7 +121,7 @@ sync_tmux_pane_colors() {
   [[ -n $theme_osc ]] || return 0
 
   for pane_tty in "${TMUX_PANE_TTYS[@]}"; do
-    printf '%b' "$theme_osc" >"$pane_tty" 2>/dev/null || true
+    printf '%b' "$theme_osc" >"$pane_tty" 2>/dev/null
   done
 }
 
@@ -142,7 +142,7 @@ signal_tmux_panes() {
   for pane_tty in "${TMUX_PANE_TTYS[@]}"; do
     tpgid=${tty_tpgid[${pane_tty#/dev/}]:-}
     [[ -n $tpgid ]] || continue
-    kill -WINCH "-$tpgid" 2>/dev/null || true
+    kill -WINCH "-$tpgid" 2>/dev/null
   done
 }
 

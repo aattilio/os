@@ -84,7 +84,7 @@ boot_chain_ready() {
 
 ca_enrolled() {
   local out
-  out=$(sudo omarchy-boot-secure status 2>/dev/null || true)
+  out=$(sudo omarchy-boot-secure status 2>/dev/null)
   [[ $out == *"PASS  omarchy CA in db"* ]]
 }
 
@@ -103,7 +103,7 @@ firmware_writable() {
 has_sbctl_keys() {
   local keys_dir="" conf="${TEST_ROOT}/etc/sbctl/sbctl.conf"
   if [[ -f $conf ]]; then
-    keys_dir=$(sudo sbctl --disable-landlock --json --config "$conf" setup --print-config 2>/dev/null | jq -r '.keydir // empty' 2>/dev/null || true)
+    keys_dir=$(sudo sbctl --disable-landlock --json --config "$conf" setup --print-config 2>/dev/null | jq -r '.keydir // empty' 2>/dev/null)
     if [[ -n $keys_dir && -n $TEST_ROOT && $keys_dir != "$TEST_ROOT"* ]]; then
       keys_dir="${TEST_ROOT}${keys_dir}"
     fi
@@ -128,7 +128,7 @@ is_pending_reboot() {
   fi
   [[ -r $PROC_BOOT_ID ]] || return 1
   current=$(<"$PROC_BOOT_ID")
-  stored=$(sudo cat "$BOOT_STORE/.secure-boot-pending-reboot" 2>/dev/null || true)
+  stored=$(sudo cat "$BOOT_STORE/.secure-boot-pending-reboot" 2>/dev/null)
   [[ -n $current && $stored == "$current" ]]
 }
 
@@ -367,8 +367,8 @@ enable_secure_boot() {
   sudo omarchy-boot-secure enable --yes 2>"$err" || rc=$?
 
   if (( rc != 0 )) && is_awaiting_firmware_restart &&
-    boot_chain_ready "$(sudo omarchy-boot-secure status 2>/dev/null || true)"; then
-    grep -v "still in Setup Mode" "$err" >&2 || true
+    boot_chain_ready "$(sudo omarchy-boot-secure status 2>/dev/null)"; then
+    grep -v "still in Setup Mode" "$err" >&2
     rc=0
   else
     cat "$err" >&2
@@ -394,11 +394,11 @@ needs_sudo_for_hw_check() {
 }
 
 aarch64_installed_kernel_ver() {
-  { pacman -Q linux-omarchy 2>/dev/null || true; } | awk 'NR == 1 { print $2 }'
+  { pacman -Q linux-omarchy 2>/dev/null; } | awk 'NR == 1 { print $2 }'
 }
 
 aarch64_installed_vmlinuz_path() {
-  { pacman -Ql linux-omarchy 2>/dev/null || true; } | awk '$2 ~ /^\/usr\/lib\/modules\/[^\/]+\/vmlinuz$/ { print $2; exit }'
+  { pacman -Ql linux-omarchy 2>/dev/null; } | awk '$2 ~ /^\/usr\/lib\/modules\/[^\/]+\/vmlinuz$/ { print $2; exit }'
 }
 
 aarch64_signed_pkg_kernel_ver() {
@@ -718,7 +718,7 @@ promoted)
   if confirm "Try finishing again now?"; then
     # --apply fetches the package again if it went missing.
     sudo omarchy-boot-switch --apply
-    sudo systemctl restart omarchy-boot-confirm.service || true
+    sudo systemctl restart omarchy-boot-confirm.service
     exec "$0"
   fi
   # Until the finish is through, every login says where it stands.

@@ -151,7 +151,7 @@ write_esp_credentials() {
 
 failed=0
 
-mapfile -t backends < <(omarchy-boot-backend --managed 2>/dev/null || true)
+mapfile -t backends < <(omarchy-boot-backend --managed 2>/dev/null)
 write_esp_credentials /etc/default/limine "${backends[@]}" || failed=1
 
 install -d -m 0755 -o root -g root "$SYSTEM_DIR"

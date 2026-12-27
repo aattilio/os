@@ -105,8 +105,8 @@ skip_services() {
 # memory until something actually plays. Bluetooth stays off until started
 # manually with `omarchy bluetooth start`.
 stop_services() {
-  systemctl --user stop pipewire-pulse.service wireplumber.service pipewire.service 2>/dev/null || true
-  sudo -n /usr/bin/systemctl stop bluetooth.service 2>/dev/null || true
+  systemctl --user stop pipewire-pulse.service wireplumber.service pipewire.service 2>/dev/null
+  sudo -n /usr/bin/systemctl stop bluetooth.service 2>/dev/null
 }
 
 if (( $# > 1 )); then

@@ -8,7 +8,7 @@ set -euo pipefail
 
 checkout=${1:?Missing source checkout}
 while IFS= read -r remote; do
-  url=$(git -C "$checkout" remote get-url "$remote" 2>/dev/null || true)
+  url=$(git -C "$checkout" remote get-url "$remote" 2>/dev/null)
   case "$url" in
     https://github.com/aattilio/os|https://github.com/aattilio/os.git|git@github.com:aattilio/os|git@github.com:aattilio/os.git|ssh://git@github.com/aattilio/os|ssh://git@github.com/aattilio/os.git)
       printf '%s\n' "$remote"

@@ -15,7 +15,7 @@ for arg in "$@"; do
   fi
 done
 
-mapfile -t orphans < <(pacman -Qtdq 2>/dev/null || true)
+mapfile -t orphans < <(pacman -Qtdq 2>/dev/null)
 (( ${#orphans[@]} )) || exit 0
 
 echo -e "\e[32m\n$(omarchy-i18n update.orphans)\e[0m"

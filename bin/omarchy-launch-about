@@ -90,7 +90,7 @@ write_about_config() {
   language_file=${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}
   if [[ -f $language_file ]]; then
     candidate=""
-    read -r candidate <"$language_file" || true
+    read -r candidate <"$language_file"
     candidate=${candidate//[[:space:]]/}
     if [[ $candidate =~ ^[a-z]{2,3}(-[A-Za-z]{2})?$ && -f $OMARCHY_PATH/default/i18n/$candidate/cli.json ]]; then
       language=$candidate
@@ -108,7 +108,7 @@ write_about_config() {
   stamp=$(printf '%s\n' "$language"; stat -c '%y:%s' \
     "$OMARCHY_FASTFETCH_DIR/config.jsonc" \
     "$OMARCHY_PATH/default/i18n/$language/cli.json" \
-    "$OMARCHY_PATH/default/i18n/en/cli.json" 2>/dev/null || true)
+    "$OMARCHY_PATH/default/i18n/en/cli.json" 2>/dev/null)
   if [[ -f $ABOUT_CONFIG && -f $stamp_file && $(<"$stamp_file") == "$stamp" ]]; then
     return 0
   fi

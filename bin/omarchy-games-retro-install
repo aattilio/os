@@ -100,6 +100,6 @@ Categories=Game;Emulator;
 EOF
 
 chmod +x "$desktop_file"
-update-desktop-database "$desktop_dir" &>/dev/null || true
+update-desktop-database "$desktop_dir" &>/dev/null
 
 omarchy-notification-send -g 󰯉 "$(omarchy-i18n games.installed "$game_name")" "$(omarchy-i18n games.startHint)"

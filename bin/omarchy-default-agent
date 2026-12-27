@@ -141,11 +141,11 @@ fi
 
 # An installed harness gets a launcher of its own beside Agent, as signing in
 # to a subscription adds one, and claude, codex or grok its account dispatcher.
-omarchy-agent-launcher "$agent" || true
+omarchy-agent-launcher "$agent"
 omarchy-agent-account-dispatch "$agent"
 
 # The harness reads the shared ~/.agents/AGENTS.md from its first session.
-omarchy-agent-instructions "$agent" >/dev/null || true
+omarchy-agent-instructions "$agent" >/dev/null
 
 [[ $selecting == "true" ]] && exit 0
 

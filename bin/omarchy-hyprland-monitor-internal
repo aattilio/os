@@ -10,7 +10,7 @@ MIRROR_TOGGLE="internal-monitor-mirror"
 INTERNAL=$(omarchy-hyprland-monitor-laptop)
 
 wake() {
-  hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null 2>&1 || true
+  hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null 2>&1
 }
 
 on() {

@@ -126,7 +126,7 @@ pin_desktop() {
   local id
   # An API key has no app of its own; OpenCode only runs it.
   if [[ -z $key_provider ]] && id=$(omarchy-agent-app-id "$provider"); then
-    omarchy-dock pin "$id" >/dev/null 2>&1 || true
+    omarchy-dock pin "$id" >/dev/null 2>&1
   fi
 }
 
@@ -155,7 +155,7 @@ finish() {
   # installer is passwordless through etc/sudoers.d/omarchy-chromium-claude
   # and does nothing once the extension is seeded.
   if [[ $provider == "claude" ]]; then
-    interruptible omarchy-install-chromium-claude </dev/null >/dev/null 2>&1 || true
+    interruptible omarchy-install-chromium-claude </dev/null >/dev/null 2>&1
   fi
   if [[ $events == "true" ]]; then
     printf '@@omarchy done %s\n' "$1"
@@ -295,7 +295,7 @@ if [[ $need_cli == "true" ]]; then
   fi
 elif [[ $need_desktop == "true" ]]; then
   # The CLI is there to sign in with, whether or not the app makes it.
-  install_agent "$(omarchy-i18n agents.installingDesktop)" omarchy-pkg-add-curated "$desktop_package" || true
+  install_agent "$(omarchy-i18n agents.installingDesktop)" omarchy-pkg-add-curated "$desktop_package"
 fi
 # A CLI installed outside Omarchy has no account dispatcher yet.
 omarchy-agent-account-dispatch "$harness"

@@ -72,7 +72,7 @@ apply_floor() {
   for uid in $(loginctl list-users --no-legend | awk '{ print $1 }'); do
     for pid in $(pgrep -U "$uid"); do
       # A process can exit between the listing and the write
-      uclampset -m "$floor" -a -p "$pid" >/dev/null 2>&1 || true
+      uclampset -m "$floor" -a -p "$pid" >/dev/null 2>&1
     done
   done
 }

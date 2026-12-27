@@ -239,8 +239,8 @@ settle_gateway() {
     echo "Could not stop the OpenClaw gateway service to repair it. Stop it, then run omarchy-install-openclaw-cli --now again." >&2
     return 1
   fi
-  "$runtime_command" doctor --fix --non-interactive </dev/null || true
-  systemctl --user start openclaw-gateway.service || true
+  "$runtime_command" doctor --fix --non-interactive </dev/null
+  systemctl --user start openclaw-gateway.service
   gateway_serves && return 0
   echo "The OpenClaw gateway does not answer after moving to $prefix. See: journalctl --user -u openclaw-gateway.service" >&2
   return 1
@@ -257,7 +257,7 @@ rehome_services() {
   for role in "${moving[@]}"; do
     if unsettled "$role"; then
       echo "Moving the OpenClaw $role service to $prefix..."
-      "$runtime_command" "$role" install --force "${pin[@]}" || true
+      "$runtime_command" "$role" install --force "${pin[@]}"
     fi
     # Whether a gateway that was running is up is settle_gateway's to judge,
     # through systemd's restart wait or after an exit doctor can repair.
@@ -268,10 +268,10 @@ rehome_services() {
     # Installing a service enables and starts it; one the user had left
     # stopped or disabled goes back to that.
     if [[ " ${running[*]} " != *" $role "* ]]; then
-      systemctl --user stop "openclaw-$role.service" || true
+      systemctl --user stop "openclaw-$role.service"
     fi
     if [[ " ${enabled[*]} " != *" $role "* ]]; then
-      systemctl --user disable "openclaw-$role.service" 2>/dev/null || true
+      systemctl --user disable "openclaw-$role.service" 2>/dev/null
     fi
     if [[ $role == gateway && " ${running[*]} " == *" gateway "* ]]; then
       settle_gateway || return 1
@@ -381,7 +381,7 @@ if [[ $seeding == "true" ]]; then
   # Every choice the installer reads from the environment is named, so an
   # OPENCLAW_INSTALL_METHOD or OPENCLAW_PREFIX left in a shell cannot move it.
   echo "Setting up OpenClaw in $prefix..."
-  bash "$seed/install-cli.sh" --install-method npm --prefix "$prefix" --version "$seed/openclaw.tgz" --no-onboard || true
+  bash "$seed/install-cli.sh" --install-method npm --prefix "$prefix" --version "$seed/openclaw.tgz" --no-onboard
   if ! runtime_runs; then
     echo "OpenClaw setup did not complete. Re-run this command after resolving the installer error." >&2
     exit 1

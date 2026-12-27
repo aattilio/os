@@ -140,7 +140,7 @@ mv -fT "$temp" "$file"
 
 if [[ ${result+x} ]]; then
   omarchy-restart-hyprctl
-  omarchy-shell -q omarchy.workspaces refresh >/dev/null 2>&1 || true
+  omarchy-shell -q omarchy.workspaces refresh >/dev/null 2>&1
   selected_labels=()
   for layout in "$@"; do selected_labels+=("$(layout_label "$layout")"); done
   jq -cn '$ARGS.positional' --args "${selected_labels[@]}"
@@ -148,4 +148,4 @@ if [[ ${result+x} ]]; then
 fi
 
 omarchy-restart-hyprctl
-omarchy-shell -q omarchy.workspaces refresh || true
+omarchy-shell -q omarchy.workspaces refresh

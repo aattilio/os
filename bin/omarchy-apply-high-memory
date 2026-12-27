@@ -36,7 +36,7 @@ high_memory_kib=58720256
 reserve_mib=11264
 swap_max_mib=8192
 
-total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' "$meminfo" 2>/dev/null || true)
+total_kib=$(awk '$1 == "MemTotal:" { print $2; exit }' "$meminfo" 2>/dev/null)
 if [[ ! $total_kib =~ ^[0-9]+$ ]] || (( total_kib == 0 )); then
   exit 0
 fi

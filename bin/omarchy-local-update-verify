@@ -13,7 +13,7 @@ fi
 
 sha=$1
 checkout=$OMARCHY_SOURCE_PATH
-remote=$(omarchy-local-source-remote "$checkout" || true)
+remote=$(omarchy-local-source-remote "$checkout")
 if [[ -z $remote ]] ||
   ! branch=$(git -C "$checkout" branch --show-current) ||
   [[ $branch != "local" ]]; then

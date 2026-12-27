@@ -44,7 +44,7 @@ refuse() {
 # FAT serial number names more than one partition.
 spec_device() {
   local link
-  if [[ $1 == UUID=* ]] && (($(lsblk -nro UUID 2>/dev/null | grep -cxF "${1#UUID=}" || true) > 1)); then
+  if [[ $1 == UUID=* ]] && (($(lsblk -nro UUID 2>/dev/null | grep -cxF "${1#UUID=}") > 1)); then
     return 0
   fi
   case $1 in
@@ -63,7 +63,7 @@ spec_device() {
 # refusing where the two disagree.
 resolve() {
   local role=$1 mountpoint=$2 ftype="" fspec="" fdev="" ltype="" lsource="" ldev=""
-  read -r ftype fspec < <(awk -v m="$mountpoint" '$1 !~ /^#/ && $2 == m { print $3, $1; exit }' "$fstab" 2>/dev/null) || true
+  read -r ftype fspec < <(awk -v m="$mountpoint" '$1 !~ /^#/ && $2 == m { print $3, $1; exit }' "$fstab" 2>/dev/null)
   [[ -z $fspec ]] || fdev=$(spec_device "$fspec")
   if [[ $ftype == "vfat" && -z $fdev ]]; then
     refuse "fstab's $fspec for $mountpoint names no one partition that can be found"
@@ -71,8 +71,8 @@ resolve() {
   if ((live)); then
     # A path through an automount mounts it; one that stays autofs isn't
     # mounted, and one whose device never comes isn't waited on for long.
-    timeout 10 ls -d "$mountpoint/." >/dev/null 2>&1 || true
-    read -r ltype lsource < <(findmnt -n -o FSTYPE,SOURCE --mountpoint "$mountpoint" 2>/dev/null | tail -n 1) || true
+    timeout 10 ls -d "$mountpoint/." >/dev/null 2>&1
+    read -r ltype lsource < <(findmnt -n -o FSTYPE,SOURCE --mountpoint "$mountpoint" 2>/dev/null | tail -n 1)
     [[ $ltype != "autofs" ]] || ltype=""
     [[ -z $ltype || -z $lsource ]] || ldev=$(readlink -f "${lsource%%\[*}")
   fi
@@ -101,7 +101,7 @@ count_xbootldrs() {
   disk=$(lsblk -dno PKNAME "$1" 2>/dev/null) || disk=""
   [[ -n $disk ]] || refuse "which disk $1 is on can't be told"
   listing=$(lsblk -nro PARTTYPE "/dev/$disk" 2>/dev/null) || refuse "the partitions on /dev/$disk can't be listed"
-  xbootldrs=$(grep -cxF "$XBOOTLDR_TYPE" <<<"$listing" || true)
+  xbootldrs=$(grep -cxF "$XBOOTLDR_TYPE" <<<"$listing")
 }
 
 if [[ -z $efi_type && -z $boot_type ]]; then
@@ -128,14 +128,14 @@ else
     ((xbootldrs == 0)) || refuse "/boot is the ESP at /efi again, though an XBOOTLDR partition is on its disk"
     esp=/efi boot=/efi
   else
-    efi_parttype=$(lsblk -dno PARTTYPE "$efi_dev" 2>/dev/null || true)
+    efi_parttype=$(lsblk -dno PARTTYPE "$efi_dev" 2>/dev/null)
     [[ $efi_parttype == "$ESP_TYPE" ]] ||
       refuse "/efi ($efi_dev) isn't an EFI system partition (type ${efi_parttype:-unreadable})"
-    parttype=$(lsblk -dno PARTTYPE "$boot_dev" 2>/dev/null || true)
+    parttype=$(lsblk -dno PARTTYPE "$boot_dev" 2>/dev/null)
     [[ $parttype == "$XBOOTLDR_TYPE" ]] ||
       refuse "/boot ($boot_dev) is vfat beside the ESP at /efi but isn't an XBOOTLDR partition (type ${parttype:-unreadable})"
-    efi_disk=$(lsblk -dno PKNAME "$efi_dev" 2>/dev/null || true)
-    boot_disk=$(lsblk -dno PKNAME "$boot_dev" 2>/dev/null || true)
+    efi_disk=$(lsblk -dno PKNAME "$efi_dev" 2>/dev/null)
+    boot_disk=$(lsblk -dno PKNAME "$boot_dev" 2>/dev/null)
     [[ -n $efi_disk && $efi_disk == "$boot_disk" ]] ||
       refuse "the XBOOTLDR partition $boot_dev isn't on the same disk as the ESP $efi_dev, so systemd-boot wouldn't read it"
     count_xbootldrs "$efi_dev"

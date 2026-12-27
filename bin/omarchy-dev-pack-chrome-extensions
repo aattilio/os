@@ -82,7 +82,7 @@ for source in "$extensions_dir"/*/; do
 
   if [[ ! -f $crx ]]; then
     google-chrome-stable --headless=new --no-first-run --user-data-dir="$work/profile" \
-      --pack-extension="$stage" --pack-extension-key="$key" >/dev/null 2>&1 || true
+      --pack-extension="$stage" --pack-extension-key="$key" >/dev/null 2>&1
     [[ -f $stage.crx ]] || { echo "Chrome did not pack $name" >&2; exit 1; }
     install -m 644 "$stage.crx" "$crx"
     echo "Packed $name $version"

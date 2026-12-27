@@ -12,8 +12,8 @@ if [[ -z $node_id || -z $source_name ]]; then
   exit 1
 fi
 
-wpctl set-default "$node_id" 2>/dev/null || true
-pactl set-default-source "$source_name" 2>/dev/null || true
+wpctl set-default "$node_id" 2>/dev/null
+pactl set-default-source "$source_name" 2>/dev/null
 
 # A filter's own capture (the input half of a filter chain, loopback or echo
 # canceller, which PipeWire joins to its output by node.link-group) is the
@@ -24,5 +24,5 @@ LC_ALL=C pactl list source-outputs 2>/dev/null | awk '
   /^Source Output #/ { if (id != "" && !filter) print id; id = substr($3, 2); filter = 0 }
   /^[[:space:]]*node\.link-group = / { filter = 1 }
   END { if (id != "" && !filter) print id }' | while read -r output; do
-  [[ -n $output ]] && pactl move-source-output "$output" "$source_name" 2>/dev/null || true
+  [[ -n $output ]] && pactl move-source-output "$output" "$source_name" 2>/dev/null
 done

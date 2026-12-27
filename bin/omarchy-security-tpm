@@ -99,7 +99,7 @@ acquire_password_lock() {
     PASSWORD_LOCK_PID=$PASSWORD_LOCK_HOLDER_PID
     PASSWORD_LOCK_WFD=${PASSWORD_LOCK_HOLDER[1]}
     local reply="" status=0
-    IFS= read -r reply <&"${PASSWORD_LOCK_HOLDER[0]}" || true
+    IFS= read -r reply <&"${PASSWORD_LOCK_HOLDER[0]}"
     if [[ $reply != "ok" ]]; then
       wait "$PASSWORD_LOCK_PID" 2>/dev/null || status=$?
       if (( status == 75 )); then
@@ -107,7 +107,7 @@ acquire_password_lock() {
       fi
       exit 1
     fi
-    trap 'exec {PASSWORD_LOCK_WFD}>&- 2>/dev/null || true; wait "$PASSWORD_LOCK_PID" 2>/dev/null || true' EXIT
+    trap 'exec {PASSWORD_LOCK_WFD}>&- 2>/dev/null; wait "$PASSWORD_LOCK_PID" 2>/dev/null' EXIT
     return 0
   fi
 
@@ -182,7 +182,7 @@ run_tpm2_with_spinner() {
   pid=$!
   secret=""
   if [[ -t 1 ]]; then
-    gum spin --spinner dot --title "$title" -- bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 0.1; done' _ "$pid" </dev/null || true
+    gum spin --spinner dot --title "$title" -- bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 0.1; done' _ "$pid" </dev/null
   else
     echo "$title"
   fi
@@ -202,7 +202,7 @@ sync_boot_images() {
 
 show_status() {
   if [[ -n $TEST_ROOT ]] || (( EUID == 0 )) || sudo -n true 2>/dev/null; then
-    run_tpm2_helper __reconcile >/dev/null 2>&1 || true
+    run_tpm2_helper __reconcile >/dev/null 2>&1
   fi
   if tpm2_state --disabling; then
     echo "Disabling TPM2 disk unlock is incomplete."

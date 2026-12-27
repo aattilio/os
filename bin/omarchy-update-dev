@@ -39,7 +39,7 @@ preserve_local_commits() {
   # accumulate into ghost branches and silent drift.
   while IFS= read -r old_branch; do
     [[ -n $old_branch ]] || continue
-    git -C "$checkout" branch -D "$old_branch" >/dev/null 2>&1 || true
+    git -C "$checkout" branch -D "$old_branch" >/dev/null 2>&1
   done < <(git -C "$checkout" for-each-ref --sort=-creatordate --format='%(refname:short)' 'refs/heads/backup/local-unpublished-*' | tail -n +2)
   echo "Preserved unpublished commits on branch $backup; resetting $checkout to $remote/local."
 }
@@ -54,13 +54,13 @@ fi
 
 # A configured downstream source must never fall back to merging another
 # remote, even during interrupted-update recovery.
-downstream_remote=$(omarchy-local-source-remote "$checkout" || true)
+downstream_remote=$(omarchy-local-source-remote "$checkout")
 if [[ -n ${OMARCHY_SOURCE_PATH:-} && -z $downstream_remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote in $checkout." >&2
   exit 1
 fi
 
-upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null)
 
 # The update's own commits — merge commits included — must not depend on the
 # user having configured a git identity: a fresh install has none, and a
@@ -123,12 +123,12 @@ recover_interrupted_update() {
 
   if [[ -e $checkout/.git/rebase-merge || -e $checkout/.git/rebase-apply ]]; then
     echo "Aborting the interrupted rebase left in $checkout."
-    git -C "$checkout" rebase --abort 2>/dev/null || git -C "$checkout" rebase --quit 2>/dev/null || true
+    git -C "$checkout" rebase --abort 2>/dev/null || git -C "$checkout" rebase --quit 2>/dev/null
   fi
 
   if [[ -e $checkout/.git/CHERRY_PICK_HEAD ]]; then
     echo "Aborting the interrupted cherry-pick left in $checkout."
-    git -C "$checkout" cherry-pick --abort 2>/dev/null || true
+    git -C "$checkout" cherry-pick --abort 2>/dev/null
   fi
 
   if [[ -e $merge_marker && ! -e $checkout/.git/MERGE_HEAD ]]; then
@@ -142,11 +142,11 @@ recover_interrupted_update() {
       exit 1
     fi
     {
-      read -r merge_started_at || true
-      read -r merge_target || true
+      read -r merge_started_at
+      read -r merge_target
     } <"$merge_marker"
-    merge_head=$(git -C "$checkout" rev-parse MERGE_HEAD 2>/dev/null || true)
-    current_head=$(git -C "$checkout" rev-parse HEAD 2>/dev/null || true)
+    merge_head=$(git -C "$checkout" rev-parse MERGE_HEAD 2>/dev/null)
+    current_head=$(git -C "$checkout" rev-parse HEAD 2>/dev/null)
     if [[ -z $merge_started_at || $current_head != "$merge_started_at" || $merge_head != "$merge_target" ]]; then
       echo "Error: a merge is already in progress in $checkout; finish or abort it before updating." >&2
       exit 1
@@ -262,11 +262,11 @@ elif git -C "$checkout" remote get-url upstream >/dev/null 2>&1; then
   # the user's branch. On conflicting hunks, keep the local branch while taking
   # non-conflicting upstream changes.
   fetch_filtered upstream "+refs/heads/$upstream_branch:$upstream_ref"
-  git -C "$checkout" symbolic-ref refs/remotes/upstream/HEAD "$upstream_ref" 2>/dev/null || true
+  git -C "$checkout" symbolic-ref refs/remotes/upstream/HEAD "$upstream_ref" 2>/dev/null
   merge_with_local_wins "$upstream_ref" "upstream/$upstream_branch"
   enforce_local_policy
 else
-  upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+  upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null)
   if [[ -z $upstream ]]; then
     echo -e "\e[33m\n$(omarchy-i18n update.devCheckoutSkipped)\e[0m"
     exit 0

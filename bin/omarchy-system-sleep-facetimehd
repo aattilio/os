@@ -62,7 +62,7 @@ notify_seats() {
   local uid user
   while read -r uid user; do
     runuser -u "$user" -- env XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-      omarchy-notification-send -u critical "$1" "$2" >/dev/null 2>&1 || true
+      omarchy-notification-send -u critical "$1" "$2" >/dev/null 2>&1
   done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '$4 ~ /^seat/ { print $2, $3 }' | sort -u)
 }
 

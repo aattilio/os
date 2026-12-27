@@ -71,9 +71,9 @@ dashboard_url() {
 # where --force rewrites and enables it.
 if ! url=$(dashboard_url); then
   if systemctl --user is-enabled --quiet openclaw-gateway.service 2>/dev/null; then
-    timeout 60 openclaw gateway start >&2 || true
+    timeout 60 openclaw gateway start >&2
   else
-    timeout 120 openclaw gateway install --force >&2 || true
+    timeout 120 openclaw gateway install --force >&2
   fi
 
   # A first-ever service install (unit write, daemon-reload, first boot)

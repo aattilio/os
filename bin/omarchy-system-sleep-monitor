@@ -27,8 +27,8 @@ monitor_sleep_events() {
   monitor_pid=$SLEEP_EVENTS_PID
 
   cleanup_monitor() {
-    kill "$monitor_pid" 2>/dev/null || true
-    wait "$monitor_pid" 2>/dev/null || true
+    kill "$monitor_pid" 2>/dev/null
+    wait "$monitor_pid" 2>/dev/null
   }
   trap cleanup_monitor EXIT
 

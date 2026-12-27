@@ -107,7 +107,7 @@ if [[ -n $webapp_template ]]; then
 
     for source_icon in "$WEB_APP_ICON_DIR/$icon_name".*; do
       [[ -f $source_icon ]] || continue
-      mime_type=$(file --brief --mime-type "$source_icon" 2>/dev/null || true)
+      mime_type=$(file --brief --mime-type "$source_icon" 2>/dev/null)
       [[ $mime_type == image/* ]] || continue
       byte_count=$(stat -c '%s' "$source_icon" 2>/dev/null) || continue
       if (( byte_count > 1048576 )); then
@@ -203,7 +203,7 @@ done
 draw_rev=${EPOCHREALTIME//[!0-9]/}
 links_rev=0
 if [[ -r $CURRENT/icons.revision ]]; then
-  IFS=$'\t ' read -r _ prev_links_rev _ <"$CURRENT/icons.revision" || true
+  IFS=$'\t ' read -r _ prev_links_rev _ <"$CURRENT/icons.revision"
   [[ $prev_links_rev =~ ^[0-9]+$ ]] && links_rev=$prev_links_rev
 fi
 if (( links_changed )); then

@@ -68,9 +68,9 @@ write_state_atomic() {
 }
 
 remove_unit_and_state() {
-  systemctl --user disable "$unit_name" >/dev/null 2>&1 || true
+  systemctl --user disable "$unit_name" >/dev/null 2>&1
   rm -f "$unit_file" "$state_file"
-  systemctl --user daemon-reload >/dev/null 2>&1 || true
+  systemctl --user daemon-reload >/dev/null 2>&1
 }
 
 disarm_without_reload() {
@@ -231,11 +231,11 @@ cmd_set() {
   if [[ $agent == "local" ]]; then
     if [[ -z $local_model ]]; then
       local pinned=""
-      pinned=$(cat "$HOME/.config/omarchy/defaults/local-model" 2>/dev/null || true)
+      pinned=$(cat "$HOME/.config/omarchy/defaults/local-model" 2>/dev/null)
       if [[ -n $pinned ]] && { [[ $pinned == */* ]] || omarchy-models status --json 2>/dev/null | jq -e --arg recipe "$pinned" '.models[$recipe]' >/dev/null; }; then
         local_model=$pinned
       else
-        local_model=$(omarchy-models status --json 2>/dev/null | jq -r '.last // empty' || true)
+        local_model=$(omarchy-models status --json 2>/dev/null | jq -r '.last // empty')
       fi
     fi
     if [[ -n $local_model ]]; then
@@ -275,7 +275,7 @@ cmd_set() {
     if [[ -n ${!home_env:-} ]]; then
       account_env_value=${!home_env}
     else
-      account_env_value=$(omarchy-agent-account-home "$agent" 2>/dev/null || true)
+      account_env_value=$(omarchy-agent-account-home "$agent" 2>/dev/null)
     fi
   fi
 
@@ -417,7 +417,7 @@ cmd_run() {
   if [[ -n $dir ]]; then
     if [[ ! -d $dir ]]; then
       echo "Saved working directory no longer exists: $dir" >&2
-      omarchy-notification-send -u critical "$(omarchy-i18n agents.resumeDirMissing)" "$(omarchy-i18n agents.resumeDirMissingBody "$dir")" >/dev/null 2>&1 || true
+      omarchy-notification-send -u critical "$(omarchy-i18n agents.resumeDirMissing)" "$(omarchy-i18n agents.resumeDirMissingBody "$dir")" >/dev/null 2>&1
       return 1
     fi
     cd -- "$dir"
@@ -446,7 +446,7 @@ cmd_run() {
   if [[ -n ${INVOCATION_ID:-} ]]; then
     # Passwordless login reaches graphical-session.target before Wi-Fi finishes
     # DHCP; wait briefly so the resumed agent does not fail its first request.
-    nm-online -q -t 30 || true
+    nm-online -q -t 30
   fi
 
   exec omarchy-agent "${agent_args[@]}"
@@ -458,7 +458,7 @@ case "${1:-status}" in
     cmd_set "$@"
     ;;
   status)
-    shift || true
+    shift
     cmd_status "$@"
     ;;
   off)

@@ -103,13 +103,13 @@ kv_set() {
   local file=$1 key=$2 value=$3 tmp
   tmp=$(mktemp "$file.XXXXXX")
   if [[ -f $file ]]; then
-    grep -v "^$key=" "$file" >"$tmp" || true
+    grep -v "^$key=" "$file" >"$tmp"
   fi
   printf '%s=%s\n' "$key" "$value" >>"$tmp"
   chmod 0644 "$tmp"
-  sync "$tmp" 2>/dev/null || true
+  sync "$tmp" 2>/dev/null
   mv -f "$tmp" "$file"
-  sync "$(dirname "$file")" 2>/dev/null || true
+  sync "$(dirname "$file")" 2>/dev/null
 }
 
 state_get() { kv_get "$STORE/state" "$1"; }
@@ -203,9 +203,9 @@ assemble_cmdline() {
     # No drop-ins, or one of only comments, is no failure under errexit and
     # pipefail: each step succeeds whether or not it prints anything.
     if [[ -f $root/etc/kernel/cmdline ]]; then cat "$root/etc/kernel/cmdline"; fi
-    if [[ -n $defaults && -f $defaults ]]; then grep -v '^[[:space:]]*#' "$defaults" || true; fi
+    if [[ -n $defaults && -f $defaults ]]; then grep -v '^[[:space:]]*#' "$defaults"; fi
     for file in "$root"/etc/cmdline.d/*.conf; do
-      if [[ -f $file ]]; then grep -v '^[[:space:]]*#' "$file" || true; fi
+      if [[ -f $file ]]; then grep -v '^[[:space:]]*#' "$file"; fi
     done
   } | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'
 }
@@ -374,15 +374,15 @@ cmd_import() {
       echo "CMDLINE=$cmdline"
       echo "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     } >"$dir.new/manifest"
-    sync "$dir.new/vmlinuz" ${signed_vmlinuz:+"$dir.new/vmlinuz.efi.signed"} "$dir.new/initramfs.img" "$dir.new/manifest" "$dir.new" 2>/dev/null || true
+    sync "$dir.new/vmlinuz" ${signed_vmlinuz:+"$dir.new/vmlinuz.efi.signed"} "$dir.new/initramfs.img" "$dir.new/manifest" "$dir.new" 2>/dev/null
     mv "$dir.new" "$dir"
-    sync "$(dirname "$dir")" 2>/dev/null || true
+    sync "$(dirname "$dir")" 2>/dev/null
   fi
 
   mkdir -p "$STORE/current"
   ln -sfn "../images/$image" "$STORE/current/.$pkgbase.new"
   mv -T "$STORE/current/.$pkgbase.new" "$STORE/current/$pkgbase"
-  sync "$STORE/current" 2>/dev/null || true
+  sync "$STORE/current" 2>/dev/null
   log "boot image for $pkgbase $kver is $image"
 }
 
@@ -408,10 +408,10 @@ derive_image() {
     rm -rf "$dir.new"
     mkdir -p "$dir.new"
     cp --reflink=auto "$src_dir/vmlinuz" "$src_dir/initramfs.img" ${signed_src:+"$signed_src"} "$dir.new/"
-    { grep -v '^CMDLINE=' "$src_dir/manifest" || true; printf 'CMDLINE=%s\n' "$cmdline"; } >"$dir.new/manifest"
-    sync "$dir.new/vmlinuz" ${signed_src:+"$dir.new/vmlinuz.efi.signed"} "$dir.new/initramfs.img" "$dir.new/manifest" "$dir.new" 2>/dev/null || true
+    { grep -v '^CMDLINE=' "$src_dir/manifest"; printf 'CMDLINE=%s\n' "$cmdline"; } >"$dir.new/manifest"
+    sync "$dir.new/vmlinuz" ${signed_src:+"$dir.new/vmlinuz.efi.signed"} "$dir.new/initramfs.img" "$dir.new/manifest" "$dir.new" 2>/dev/null
     mv "$dir.new" "$dir"
-    sync "$(dirname "$dir")" 2>/dev/null || true
+    sync "$(dirname "$dir")" 2>/dev/null
   fi
   echo "$image"
 }
@@ -436,9 +436,9 @@ cmd_pin() {
     kver=$(image_get "$image" KVER)
     if [[ -d $dir/snapshot/usr/lib/modules/$kver ]]; then
       printf '%s\n' "$image" >"$dir/.omarchy-boot-image.new"
-      sync "$dir/.omarchy-boot-image.new" 2>/dev/null || true
+      sync "$dir/.omarchy-boot-image.new" 2>/dev/null
       mv -f "$dir/.omarchy-boot-image.new" "$dir/omarchy-boot-image"
-      sync "$dir" 2>/dev/null || true
+      sync "$dir" 2>/dev/null
       log "pinned snapshot $num to $image"
       return 0
     fi
@@ -508,12 +508,12 @@ uki_inputs() {
     elif [[ -d $path ]]; then
       find -L "$path" -type f -exec sha256sum {} + | sort
     fi
-  done < <(sed -n 's/^[^#=]*=//p' "$UKI_CONFIG" | grep -o '/[^[:space:]]*' || true)
+  done < <(sed -n 's/^[^#=]*=//p' "$UKI_CONFIG" | grep -o '/[^[:space:]]*')
 }
 build_work_dir() {
   local dir=$1 need tmp_free
   need=$(( ($(stat -c %s "$dir/vmlinuz") + $(stat -c %s "$dir/initramfs.img")) * 2 + 64 * 1024 * 1024 ))
-  tmp_free=$(df --output=avail -B1 /tmp 2>/dev/null | tail -1 || true)
+  tmp_free=$(df --output=avail -B1 /tmp 2>/dev/null | tail -1)
   if [[ -w /tmp && $tmp_free =~ ^[0-9]+$ ]] && ((tmp_free > need)); then
     mktemp -d /tmp/omarchy-boot-build.XXXXXX
   else
@@ -564,7 +564,7 @@ reclaim_uki_space() {
       rm -f "$STORE/published/$base.key"
     fi
     log "removed $base"
-    sync "$BOOT/EFI/Linux" 2>/dev/null || true
+    sync "$BOOT/EFI/Linux" 2>/dev/null
     free=$(df --output=avail -B1 "$BOOT" | tail -1)
     if ((free > need)); then
       return 0
@@ -702,13 +702,13 @@ set_loader_editor_no() {
   local conf=$ESP/loader/loader.conf tmp
   mkdir -p "$(dirname "$conf")"
   tmp=$(mktemp "$conf.XXXXXX")
-  { grep -v '^editor ' "$conf" 2>/dev/null || true; echo "editor no"; } >"$tmp"
+  { grep -v '^editor ' "$conf" 2>/dev/null; echo "editor no"; } >"$tmp"
   if cmp -s "$tmp" "$conf"; then
     rm -f "$tmp"
   else
-    sync "$tmp" 2>/dev/null || true
+    sync "$tmp" 2>/dev/null
     mv -f "$tmp" "$conf"
-    sync "$(dirname "$conf")" 2>/dev/null || true
+    sync "$(dirname "$conf")" 2>/dev/null
   fi
 }
 
@@ -861,7 +861,7 @@ render_secure_boot_entries() {
 
     local cur_default="" keep_conf keep_dir
     if [[ ${OMARCHY_BOOT_DEFER_DEFAULT:-} == "1" ]]; then
-      cur_default=$(sed -n 's/^default //p' "$ESP/loader/loader.conf" 2>/dev/null | tail -1 || true)
+      cur_default=$(sed -n 's/^default //p' "$ESP/loader/loader.conf" 2>/dev/null | tail -1)
     fi
     for keep_conf in "$oneshot" "$cur_default"; do
       [[ $keep_conf == omarchy-"$ns"-*.conf ]] || continue
@@ -1112,7 +1112,7 @@ cmd_sync() {
         [[ -n $keep_dir && $(basename "$file") == "$keep_dir" ]] && continue
         rm -rf "$file"
       done
-      rmdir "$BOOT/omarchy-$ns" 2>/dev/null || true
+      rmdir "$BOOT/omarchy-$ns" 2>/dev/null
     fi
   fi
 
@@ -1142,13 +1142,13 @@ set_loader_default() {
   fi
   mkdir -p "$(dirname "$conf")"
   tmp=$(mktemp "$conf.XXXXXX")
-  { grep -v '^default ' "$conf" 2>/dev/null || true; echo "default $1"; } >"$tmp"
+  { grep -v '^default ' "$conf" 2>/dev/null; echo "default $1"; } >"$tmp"
   if cmp -s "$tmp" "$conf"; then
     rm -f "$tmp"
   else
-    sync "$tmp" 2>/dev/null || true
+    sync "$tmp" 2>/dev/null
     mv -f "$tmp" "$conf"
-    sync "$(dirname "$conf")" 2>/dev/null || true
+    sync "$(dirname "$conf")" 2>/dev/null
   fi
 }
 
@@ -1208,7 +1208,7 @@ cmd_windows() {
     edit_marked "$tmp" "$TIMEOUT_MARK" "timeout $WINDOWS_TIMEOUT" keep >"$tmp.new" && mv -f "$tmp.new" "$tmp"
     # Only a lone timeout 0, Omarchy's own, is raised.
     if ! marked "$tmp" "$TIMEOUT_MARK" "timeout $WINDOWS_TIMEOUT" &&
-      (($(grep -cE '^[[:space:]]*timeout([[:space:]]|$)' "$tmp" || true) == 1)) && grep -qx 'timeout 0' "$tmp"; then
+      (($(grep -cE '^[[:space:]]*timeout([[:space:]]|$)' "$tmp") == 1)) && grep -qx 'timeout 0' "$tmp"; then
       awk -v mark="$TIMEOUT_MARK" -v line="timeout $WINDOWS_TIMEOUT" '$0 == "timeout 0" { print mark; print line; next } { print }' "$tmp" >"$tmp.new" &&
         mv -f "$tmp.new" "$tmp"
     fi
@@ -1228,9 +1228,9 @@ cmd_windows() {
   staged=$(mktemp "$conf.XXXXXX")
   cat "$tmp" >"$staged"
   rm -rf "$work"
-  sync "$staged" 2>/dev/null || true
+  sync "$staged" 2>/dev/null
   mv -f "$staged" "$conf"
-  sync "$(dirname "$conf")" 2>/dev/null || true
+  sync "$(dirname "$conf")" 2>/dev/null
 }
 
 # Images kept: current ones, any a snapshot is pinned to (listed or not), the
@@ -1370,7 +1370,7 @@ cmd_status() {
     [[ -d $image ]] && echo "  $(basename "$image")  $(image_get "$(basename "$image")" KVER)"
   done
   echo "entries:"
-  sed 's/^/  /' "$STORE/entries" 2>/dev/null || true
+  sed 's/^/  /' "$STORE/entries" 2>/dev/null
   [[ -f $STORE/restore/journal ]] && echo "restore: $(kv_get "$STORE/restore/journal" STATE) (snapshot $(kv_get "$STORE/restore/journal" SOURCE))"
   return 0
 }
@@ -1483,7 +1483,7 @@ cmd_restore_stage() {
     # Whole parameters: an offset of 1234 is not resume_offset=12345.
     if [[ " $cmdline " != *" resume_offset=$offset "* ]]; then
       image=$(derive_image "$image" "$(sed -E "s/resume_offset=[0-9]+/resume_offset=$offset/" <<<"$cmdline")")
-      sed -i -E "s/resume_offset=[0-9]+/resume_offset=$offset/" "$TOP/$staged"/etc/cmdline.d/*.conf "$TOP/$staged/etc/kernel/cmdline" 2>/dev/null || true
+      sed -i -E "s/resume_offset=[0-9]+/resume_offset=$offset/" "$TOP/$staged"/etc/cmdline.d/*.conf "$TOP/$staged/etc/kernel/cmdline" 2>/dev/null
     fi
   fi
 
@@ -1542,7 +1542,7 @@ cmd_restore_cancel() {
   [[ -n $staged && -d $TOP/$staged ]] && btrfs -q subvolume delete "$TOP/$staged" >/dev/null
   mv -f "$journal" "$STORE/restore/cancelled-$(kv_get "$journal" TX)"
   drop_hibernation_block
-  bootctl set-oneshot "" >/dev/null 2>&1 || true
+  bootctl set-oneshot "" >/dev/null 2>&1
   cmd_sync
   log "restore cancelled"
 }
@@ -1561,7 +1561,7 @@ cmd_restore_commit() {
 
   if [[ $state == "failed" ]]; then
     staged=$(kv_get "$journal" STAGED)
-    [[ -d $TOP/$staged ]] && btrfs -q subvolume delete "$TOP/$staged" >/dev/null || true
+    [[ -d $TOP/$staged ]] && btrfs -q subvolume delete "$TOP/$staged" >/dev/null
     mv -f "$journal" "$STORE/restore/failed-$tx"
     drop_hibernation_block
     cmd_sync >&2
@@ -1584,7 +1584,7 @@ cmd_restore_commit() {
 
   ln -sfn "../images/$image" "$STORE/current/.$(image_get "$image" PKGBASE).new"
   mv -T "$STORE/current/.$(image_get "$image" PKGBASE).new" "$STORE/current/$(image_get "$image" PKGBASE)"
-  sync "$STORE/current" 2>/dev/null || true
+  sync "$STORE/current" 2>/dev/null
 
   # The restored root has the kernels it had then. A current image of another
   # kernel that this root lacks at that version would boot it with modules it
@@ -1696,7 +1696,7 @@ cmd_secure_disable() {
     rm -rf "$file"
     log "removed Type 1 directory $(basename "$file")"
   done
-  rmdir "$BOOT/omarchy-$ns" 2>/dev/null || true
+  rmdir "$BOOT/omarchy-$ns" 2>/dev/null
   gc_images
 }
 

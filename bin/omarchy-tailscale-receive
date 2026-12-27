@@ -84,7 +84,7 @@ announce() {
 
   # Announcing is best-effort: the file is already delivered, and under `set -e`
   # a notification outage would otherwise kill the long-running receiver.
-  omarchy-notification-send "${args[@]}" --exec xdg-open "$path" || true
+  omarchy-notification-send "${args[@]}" --exec xdg-open "$path"
 }
 
 # The sender reserves a UUID-based filename for clipboard transfers. The
@@ -112,7 +112,7 @@ deliver_clipboard() {
   omarchy-notification-send --app-name Taildrop -g 󰒊 -u critical --sticky --transient \
     "${image_args[@]}" --body-text "$description" "$(omarchy-i18n clipboard.received)" \
     --action "$(omarchy-i18n clipboard.putOnClipboard)" bash -c \
-    'wl-copy --type "$1" <"$2" && rm -f -- "$2"' clipboard --with "$mime" "$payload" || true
+    'wl-copy --type "$1" <"$2" && rm -f -- "$2"' clipboard --with "$mime" "$payload"
 }
 
 deliver() {
@@ -120,7 +120,7 @@ deliver() {
 
   while IFS= read -r -d '' staged; do
     if [[ -f $staged && ! -L $staged && ${staged##*/} =~ ^omarchy-clipboard-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(\ \([0-9]+\))?\.(txt|png|jpeg|webp|gif|bmp|tiff)$ ]]; then
-      deliver_clipboard "$staged" "${BASH_REMATCH[3]}" || true
+      deliver_clipboard "$staged" "${BASH_REMATCH[3]}"
       continue
     fi
     target=$(claim_path "$staged") || continue

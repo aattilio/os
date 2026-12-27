@@ -30,10 +30,10 @@ RELAY= INUSE=0
 read_relay() {
   RELAY=
   if [[ -r $procs ]]; then
-    read -r RELAY <"$procs" 2>/dev/null || true
+    read -r RELAY <"$procs" 2>/dev/null
   fi
   if [[ -z $RELAY ]]; then
-    RELAY="$(systemctl --user show -p MainPID --value "$unit" 2>/dev/null || true)"
+    RELAY="$(systemctl --user show -p MainPID --value "$unit" 2>/dev/null)"
     [[ $RELAY =~ ^[1-9][0-9]*$ ]] || RELAY=
   fi
 }

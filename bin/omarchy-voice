@@ -42,7 +42,7 @@ is_voice_pid() {
   [[ $pid =~ ^[0-9]+$ ]] || return 1
   kill -0 "$pid" 2>/dev/null || return 1
   [[ -r /proc/$pid/cmdline ]] || return 1
-  cmdline=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)
+  cmdline=$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null)
   [[ $cmdline == *"omarchy_voice"* ]]
 }
 
@@ -56,9 +56,9 @@ running_pid() {
 
 ensure_voice_runtime_dir() {
   if [[ ! -e $VOICE_RUNTIME_DIR ]]; then
-    mkdir -m 700 -- "$VOICE_RUNTIME_DIR" 2>/dev/null || true
+    mkdir -m 700 -- "$VOICE_RUNTIME_DIR" 2>/dev/null
   fi
-  if [[ ! -d $VOICE_RUNTIME_DIR || -L $VOICE_RUNTIME_DIR || ! -O $VOICE_RUNTIME_DIR || $(stat -c %a -- "$VOICE_RUNTIME_DIR" 2>/dev/null || true) != "700" ]]; then
+  if [[ ! -d $VOICE_RUNTIME_DIR || -L $VOICE_RUNTIME_DIR || ! -O $VOICE_RUNTIME_DIR || $(stat -c %a -- "$VOICE_RUNTIME_DIR" 2>/dev/null) != "700" ]]; then
     echo "omarchy-voice: refusing to use an unsafe runtime directory: $VOICE_RUNTIME_DIR" >&2
     return 1
   fi
@@ -73,21 +73,21 @@ acquire_cli_lock() {
 stop_session() {
   local pid=""
   if pid=$(running_pid); then
-    kill -TERM "$pid" 2>/dev/null || true
+    kill -TERM "$pid" 2>/dev/null
     local i
     for (( i = 0; i < 60; i++ )); do
       is_voice_pid "$pid" || break
       sleep 0.05
     done
     if is_voice_pid "$pid"; then
-      kill -KILL "$pid" 2>/dev/null || true
+      kill -KILL "$pid" 2>/dev/null
     fi
   fi
   rm -f -- "$VOICE_PID_FILE"
   if [[ -d $VOICE_RUNTIME_DIR ]]; then
-    printf '{"active":false,"phase":"idle"}\n' >"$VOICE_STATE_FILE" 2>/dev/null || true
+    printf '{"active":false,"phase":"idle"}\n' >"$VOICE_STATE_FILE" 2>/dev/null
   fi
-  omarchy-shell -q voice close >/dev/null 2>&1 || true
+  omarchy-shell -q voice close >/dev/null 2>&1
 }
 
 start_session() {
@@ -137,8 +137,8 @@ start_session() {
       </dev/null >"$VOICE_LOG_FILE" 2>&1 9>&- &
     local child=$!
     printf '%s\n' "$child" >"$VOICE_PID_FILE"
-    chmod 0600 "$VOICE_PID_FILE" 2>/dev/null || true
-    disown "$child" 2>/dev/null || true
+    chmod 0600 "$VOICE_PID_FILE" 2>/dev/null
+    disown "$child" 2>/dev/null
   fi
 }
 
@@ -226,7 +226,7 @@ effect)
     run_py effect "$@"
   else
     run_py effect "$@"
-    omarchy-shell -q voice setEffect "$1" >/dev/null 2>&1 || true
+    omarchy-shell -q voice setEffect "$1" >/dev/null 2>&1
   fi
   ;;
 brain)

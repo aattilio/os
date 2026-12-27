@@ -47,7 +47,7 @@ with_rebuild_lock() {
 
 # Catches a fast pacman transaction that starts and finishes while mkinitcpio runs.
 pacman_db_stamp() {
-  [[ -d $PACMAN_LOCAL_DB ]] && stat -c '%Y:%Z' "$PACMAN_LOCAL_DB" 2>/dev/null || true
+  [[ -d $PACMAN_LOCAL_DB ]] && stat -c '%Y:%Z' "$PACMAN_LOCAL_DB" 2>/dev/null
 }
 
 # Only the kernel package owns modules.builtin (pkgbase may be the aarch64 shim's, the directory
@@ -149,9 +149,9 @@ rebuild_systemd_boot() {
   fi
   if ((failed == 0 && built && !deferred)); then
     if ((used_prebuilt)); then
-      touch "$PREBUILT_MARKER" 2>/dev/null || true
+      touch "$PREBUILT_MARKER" 2>/dev/null
     elif ((${#only[@]} == 0)); then
-      rm -f "$PREBUILT_MARKER" 2>/dev/null || true
+      rm -f "$PREBUILT_MARKER" 2>/dev/null
     fi
   fi
   return "$failed"
@@ -178,7 +178,7 @@ pacman_kernels() {
 
 record_initcpio_state() {
   if command -v omarchy-boot-sync-initcpio >/dev/null 2>&1; then
-    omarchy-boot-sync-initcpio --record || true
+    omarchy-boot-sync-initcpio --record
   fi
 }
 

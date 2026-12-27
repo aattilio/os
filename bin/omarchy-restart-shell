@@ -253,5 +253,5 @@ fi
 # unit is therefore an unanswered invitation — re-run it so its toast
 # reappears on the new shell. Answered invitations have already exited
 # and been collected, so the glob no longer matches them.
-systemctl --user try-restart 'omarchy-*-invitation.service' 2>/dev/null || true
+systemctl --user try-restart 'omarchy-*-invitation.service' 2>/dev/null
 exit 0

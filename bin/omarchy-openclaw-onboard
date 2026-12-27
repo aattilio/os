@@ -59,7 +59,7 @@ trap 'rm -f "$started"' EXIT
 wizard_pid=$!
 
 stop_wizard() {
-  kill -TERM "$wizard_pid" 2>/dev/null || true
+  kill -TERM "$wizard_pid" 2>/dev/null
 }
 # Any signal at this script, whether Ctrl-C from the terminal or a kill aimed
 # at its pid alone, takes the wizard down with it rather than leaving it

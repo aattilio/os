@@ -65,7 +65,7 @@ for name in "$locale" "$base"; do
     break
   fi
 done
-localedef -i "$input" -c -f UTF-8 -A /usr/share/locale/locale.alias "$locale" >/dev/null || true
+localedef -i "$input" -c -f UTF-8 -A /usr/share/locale/locale.alias "$locale" >/dev/null
 if ! localedef --list-archive | grep -Fx "$base.utf8" >/dev/null; then
   echo "Could not generate $locale" >&2
   exit 1

@@ -25,7 +25,7 @@ card_label="${CARD_LABEL:-Front Camera}"
 
 find_loopback_node() {
   local name
-  name="$(grep -Flx "$card_label" "$sys_v4l_dir"/*/name 2>/dev/null | head -n1 || true)"
+  name="$(grep -Flx "$card_label" "$sys_v4l_dir"/*/name 2>/dev/null | head -n1)"
   [[ -n $name ]] || return 1
   basename "$(dirname "$name")"
 }
@@ -72,7 +72,7 @@ if [[ -n ${SENSOR_SUBDEV:-} && -n ${SENSOR_DIGITAL_GAIN:-} ]]; then
     [[ -r $subdev_name ]] || continue
     if grep -qs "^${SENSOR_SUBDEV} " "$subdev_name"; then
       subdev=$(basename "$(dirname "$subdev_name")")
-      v4l2-ctl -d "$dev_dir/$subdev" -c "digital_gain=$SENSOR_DIGITAL_GAIN" || true
+      v4l2-ctl -d "$dev_dir/$subdev" -c "digital_gain=$SENSOR_DIGITAL_GAIN"
     fi
   done
 fi

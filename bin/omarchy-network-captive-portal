@@ -26,7 +26,7 @@ tailscale_status=""
 # resolution of ping.omacom.io until temporarily paused.
 read_tailscale_status() {
   if omarchy-cmd-present tailscale; then
-    tailscale_status=$(tailscale status --json 2>/dev/null || true)
+    tailscale_status=$(tailscale status --json 2>/dev/null)
   fi
 }
 
@@ -88,7 +88,7 @@ pause_tailscale() {
 # session leader, so its own `setsid omarchy-launch-app` would fork the browser off and
 # report success before the browser had even started.
 cleanup() {
-  flock 8 2>/dev/null || true
+  flock 8 2>/dev/null
   rm -f "$session_file"
 
   if (( paused_corp_dns )); then
@@ -124,13 +124,13 @@ cleanup() {
   fi
 
   if [[ -n $session_dir && -d $session_dir ]]; then
-    rmdir "$session_dir/windows" 2>/dev/null || true
-    rmdir "$session_dir" 2>/dev/null || true
+    rmdir "$session_dir/windows" 2>/dev/null
+    rmdir "$session_dir" 2>/dev/null
   fi
 }
 
 cleanup_secondary() {
-  flock 8 2>/dev/null || true
+  flock 8 2>/dev/null
   if [[ -n $reopen_profile && -d $reopen_profile ]]; then
     if ! pgrep -f -- "--user-data-dir=$reopen_profile" >/dev/null 2>&1; then
       rm -rf "$reopen_profile"
@@ -139,16 +139,16 @@ cleanup_secondary() {
   if [[ -n $win_file ]]; then
     rm -f "$win_file"
   fi
-  exec 7>&- 2>/dev/null || true
+  exec 7>&- 2>/dev/null
   if [[ -n $session_dir && -d $session_dir ]]; then
     local active_session=""
-    IFS= read -r active_session <"$session_file" 2>/dev/null || true
+    IFS= read -r active_session <"$session_file" 2>/dev/null
     if [[ $active_session != "$session_dir" ]]; then
-      rmdir "$session_dir/windows" 2>/dev/null || true
-      rmdir "$session_dir" 2>/dev/null || true
+      rmdir "$session_dir/windows" 2>/dev/null
+      rmdir "$session_dir" 2>/dev/null
     fi
   fi
-  flock -u 8 2>/dev/null || true
+  flock -u 8 2>/dev/null
 }
 
 launcher=0
@@ -212,7 +212,7 @@ close_portal_window() {
   if [[ -n $session_dir && -d $session_dir/windows ]]; then
     for entry in "$session_dir/windows"/*; do
       [[ -f $entry ]] || continue
-      IFS= read -r win_pid <"$entry" || true
+      IFS= read -r win_pid <"$entry"
       [[ $win_pid =~ ^[0-9]+$ ]] && (( win_pid > 0 )) && pids+=("$win_pid")
     done
   fi
@@ -233,11 +233,11 @@ close_portal_window() {
       seen=1
       for pid in "${pids[@]}"; do
         if jq -e --argjson pid "$pid" 'any(.[]; .pid == $pid)' <<<"$clients" >/dev/null; then
-          hyprctl dispatch "hl.dsp.window.close({ window = \"pid:$pid\" })" >/dev/null || true
+          hyprctl dispatch "hl.dsp.window.close({ window = \"pid:$pid\" })" >/dev/null
         fi
       done
       if jq -e --arg class "$class" 'any(.[]; .class | test($class))' <<<"$clients" >/dev/null; then
-        hyprctl dispatch "hl.dsp.window.close({ window = \"class:$class\" })" >/dev/null || true
+        hyprctl dispatch "hl.dsp.window.close({ window = \"class:$class\" })" >/dev/null
       fi
     elif (( seen )); then
       break
@@ -255,7 +255,7 @@ wait_until_online() {
   local wstate=0
 
   # nmcli translates its answer, so read it in the C locale.
-  until [[ $(LC_ALL=C timeout 5 nmcli networking connectivity check 2>/dev/null || true) == "full" ]]; do
+  until [[ $(LC_ALL=C timeout 5 nmcli networking connectivity check 2>/dev/null) == "full" ]]; do
     wstate=0
     portal_window_state || wstate=$?
     if (( wstate == 2 )); then
@@ -305,7 +305,7 @@ if flock -n 9; then
     close_portal_window
   fi
 else
-  IFS= read -r session_dir <"$session_file" 2>/dev/null || true
+  IFS= read -r session_dir <"$session_file" 2>/dev/null
   if [[ -n $session_dir && -d $session_dir ]]; then
     mkdir -p "$session_dir/windows"
     win_file="$session_dir/windows/$$"
@@ -317,12 +317,12 @@ else
     open_portal_window "$reopen_profile"
     printf '%s\n' "$launcher" >&7
     flock -u 8
-    wait "$launcher" 2>/dev/null || true
+    wait "$launcher" 2>/dev/null
   else
     flock -u 8
     reopen_profile=$(mktemp -d "$runtime_dir/omarchy-captive-portal-profile.XXXXXX")
     trap cleanup_secondary EXIT
     open_portal_window "$reopen_profile"
-    wait "$launcher" 2>/dev/null || true
+    wait "$launcher" 2>/dev/null
   fi
 fi

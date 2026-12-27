@@ -25,7 +25,7 @@ notify_cancelled() {
       HOME="$home" XDG_RUNTIME_DIR="/run/user/$uid" \
       DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
       bash -c 'omarchy-notification-send -u critical "$(omarchy-i18n hibernate.wifiCancelledTitle)" "$(omarchy-i18n hibernate.wifiCancelledBody)"' \
-      >/dev/null 2>&1 || true
+      >/dev/null 2>&1
   done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '$4 ~ /^seat/ { print $2, $3 }' | sort -u)
 }
 

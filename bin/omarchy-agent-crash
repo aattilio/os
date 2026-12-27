@@ -27,7 +27,7 @@ skill="$OMARCHY_PATH/default/agents/skills/omarchy-diagnose-crash/SKILL.md"
 
 # Looked up live so a hand-run PID still gets a timestamp. A rotated-away core
 # only costs the timestamp, so failure is tolerated.
-when=$(coredumpctl list "$pid" --no-pager --no-legend 2>/dev/null | tail -1 | cut -d' ' -f1-4) || true
+when=$(coredumpctl list "$pid" --no-pager --no-legend 2>/dev/null | tail -1 | cut -d' ' -f1-4)
 when=${when:-unknown}
 
 prompt=$(

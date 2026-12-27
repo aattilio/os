@@ -32,7 +32,7 @@ compute_hash() {
   local -a paths=()
   local pattern path rel digest content_digest
   local shopt_nullglob
-  shopt_nullglob=$(shopt -p nullglob || true)
+  shopt_nullglob=$(shopt -p nullglob)
   shopt -s nullglob
 
   for pattern in \
@@ -79,7 +79,7 @@ has_managed_backend() {
     if [[ -n $backend && $backend != "none" ]]; then
       return 0
     fi
-  done < <("$BACKEND_CMD" --managed 2>/dev/null || true)
+  done < <("$BACKEND_CMD" --managed 2>/dev/null)
   return 1
 }
 
@@ -119,7 +119,7 @@ case ${1:-} in
   current_hash=$(compute_hash)
   previous_hash=""
   if [[ -f $STATE ]]; then
-    previous_hash=$(tr -d '[:space:]' <"$STATE" 2>/dev/null || true)
+    previous_hash=$(tr -d '[:space:]' <"$STATE" 2>/dev/null)
   fi
 
   if [[ $previous_hash == "$current_hash" ]]; then

@@ -92,10 +92,10 @@ resolve_mkinitcpio_hooks() {
   bash -c '
     HOOKS=()
     for cfg in "$@"; do
-      source "$cfg" 2>/dev/null || true
+      source "$cfg" 2>/dev/null
     done
     printf "%s\n" "${HOOKS[*]:-}"
-  ' _ "${files[@]}" 2>/dev/null || true
+  ' _ "${files[@]}" 2>/dev/null
 }
 
 # Returns 0 when the platform's boot package owns LUKS key slots (e.g. Apple
@@ -104,10 +104,10 @@ resolve_mkinitcpio_hooks() {
 platform_manages_luks_slots() {
   local dispatcher="${SCRIPT_DIR}/omarchy-lifecycle-dispatch"
   if [[ -n $TEST_ROOT ]]; then
-    dispatcher=$(command -v omarchy-lifecycle-dispatch 2>/dev/null || true)
+    dispatcher=$(command -v omarchy-lifecycle-dispatch 2>/dev/null)
     [[ -n $dispatcher ]] || return 1
   elif [[ ! -x $dispatcher ]]; then
-    dispatcher=$(command -v omarchy-lifecycle-dispatch 2>/dev/null || true)
+    dispatcher=$(command -v omarchy-lifecycle-dispatch 2>/dev/null)
     [[ -n $dispatcher ]] || return 0
   fi
   local handler="" rc=0
@@ -128,7 +128,7 @@ supports_omarchy_splash_encrypt() {
 
 tpm2_pin_enroll_mode() {
   local help_out
-  help_out=$(systemd-cryptenroll --help 2>&1 || true)
+  help_out=$(systemd-cryptenroll --help 2>&1)
   if [[ $help_out == *"--tpm2-with-pin=BOOL|direct"* ]]; then
     echo "direct"
   else
@@ -152,7 +152,7 @@ luks_tpm2_pin_tokens() {
     (.tokens // {}) | to_entries[] |
     select(.value.type == "systemd-tpm2" and .value["tpm2-pin"] == true) |
     "\(.key) \((.value.keyslots // [""])[0])"
-  ' <<<"$1" 2>/dev/null || true
+  ' <<<"$1" 2>/dev/null
 }
 
 luks_omarchy_tpm2_slots() {
@@ -160,7 +160,7 @@ luks_omarchy_tpm2_slots() {
     (.tokens // {}) | to_entries[] |
     select(.value.type == "omarchy-tpm2") |
     (.value.keyslots // [])[]
-  ' <<<"$1" 2>/dev/null || true
+  ' <<<"$1" 2>/dev/null
 }
 
 luks_omarchy_tpm2_token_id() {
@@ -169,7 +169,7 @@ luks_omarchy_tpm2_token_id() {
     (.tokens // {}) | to_entries[] |
     select(.value.type == "systemd-tpm2" and .value["tpm2-pin"] == true and (((.value.keyslots // [])[0] // "") as $s | ($owned | index($s)) != null)) |
     .key
-  ' <<<"$1" 2>/dev/null | head -n 1 || true
+  ' <<<"$1" 2>/dev/null | head -n 1
 }
 
 # Generate a 24-character recovery key (6 groups of 4, 29 chars total — matching
@@ -184,7 +184,7 @@ luks_recovery_slots() {
     (.tokens // {}) | to_entries[] |
     select(.value.type == "omarchy-recovery" or .value.type == "systemd-recovery") |
     (.value.keyslots // [])[]
-  ' <<<"$1" 2>/dev/null || true
+  ' <<<"$1" 2>/dev/null
 }
 
 luks_omarchy_recovery_slots() {
@@ -192,7 +192,7 @@ luks_omarchy_recovery_slots() {
     (.tokens // {}) | to_entries[] |
     select(.value.type == "omarchy-recovery") |
     (.value.keyslots // [])[]
-  ' <<<"$1" 2>/dev/null || true
+  ' <<<"$1" 2>/dev/null
 }
 
 luks_passphrase_slots() {
@@ -200,7 +200,7 @@ luks_passphrase_slots() {
     ((.tokens // {}) | to_entries | map(.value.keyslots // []) | add // [] | unique) as $tok_slots |
     (.keyslots // {}) | keys[] |
     select(. as $k | ($tok_slots | index($k)) == null)
-  ' <<<"$1" 2>/dev/null || true
+  ' <<<"$1" 2>/dev/null
 }
 
 luks_mark_token_slot() {
@@ -215,16 +215,16 @@ luks_mark_omarchy_tpm2_slot() {
 
 luks_prune_omarchy_tokens() {
   local dev=$1 meta tid
-  meta=$(luks_json_metadata "$dev" 2>/dev/null || true)
+  meta=$(luks_json_metadata "$dev" 2>/dev/null)
   [[ -n $meta ]] || return 0
   while read -r tid; do
     [[ -n $tid ]] || continue
-    cryptsetup token remove --token-id "$tid" "$dev" >/dev/null 2>&1 || true
+    cryptsetup token remove --token-id "$tid" "$dev" >/dev/null 2>&1
   done < <(jq -r '
     (.tokens // {}) | to_entries[] |
     select((.value.type == "omarchy-tpm2" or .value.type == "omarchy-recovery") and ((.value.keyslots // []) | length == 0)) |
     .key
-  ' <<<"$meta" 2>/dev/null || true)
+  ' <<<"$meta" 2>/dev/null)
 }
 
 write_atomic_file() {
@@ -240,7 +240,7 @@ write_atomic_file() {
     rm -f -- "$tmp"
     return 1
   fi
-  sync "$tmp" 2>/dev/null || true
+  sync "$tmp" 2>/dev/null
   if ! mv -f "$tmp" "$dst"; then
     rm -f -- "$tmp"
     return 1
@@ -323,8 +323,8 @@ read_two_secrets() {
   _s1=""
   _s2=""
   if [[ ! -t 0 ]]; then
-    IFS= read -r -d '' _s1 || true
-    IFS= read -r -d '' _s2 || true
+    IFS= read -r -d '' _s1
+    IFS= read -r -d '' _s2
   fi
 }
 
@@ -356,7 +356,7 @@ stage_recovery_key_for_user() {
     trap '\''rm -f -- "${tmp:-}"'\'' EXIT
     chmod 0600 "$tmp"
     cat >"$tmp"
-    sync "$tmp" 2>/dev/null || true
+    sync "$tmp" 2>/dev/null
     mv -f "$tmp" "$dst"
     sync -f "$dir"
   ' _ "$dir" || return 1
@@ -420,9 +420,9 @@ enroll_core_locked() (
   local dev uuid ver meta_before
   dev=$(root_luks_device) || return 1
   [[ -n $dev ]] || return 1
-  ver=$(luks_version "$dev" || true)
+  ver=$(luks_version "$dev")
   [[ $ver == "2" ]] || return 1
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   [[ -n $uuid ]] || return 1
   meta_before=$(luks_json_metadata "$dev") || return 1
 
@@ -473,10 +473,10 @@ enroll_core_locked() (
           done < <(luks_tpm2_pin_tokens "$meta_rb")
         fi
       fi
-      [[ -n $new_slot ]] && systemd-cryptenroll --wipe-slot="$new_slot" "$dev" >/dev/null 2>&1 || true
-      [[ -n $new_recovery_slot ]] && systemd-cryptenroll --wipe-slot="$new_recovery_slot" "$dev" >/dev/null 2>&1 || true
+      [[ -n $new_slot ]] && systemd-cryptenroll --wipe-slot="$new_slot" "$dev" >/dev/null 2>&1
+      [[ -n $new_recovery_slot ]] && systemd-cryptenroll --wipe-slot="$new_recovery_slot" "$dev" >/dev/null 2>&1
       if (( staged_rk )); then
-        clear_staged_recovery_key_for_user "$stage_user" || true
+        clear_staged_recovery_key_for_user "$stage_user"
       fi
       luks_prune_omarchy_tokens "$dev"
       rm -f -- "$PENDING_FILE"
@@ -582,7 +582,7 @@ enroll_core_locked() (
     local meta_final tpm_tid rk_slot
     meta_final=$(luks_json_metadata "$dev") || return 1
     tpm_tid=$(luks_omarchy_tpm2_token_id "$meta_final")
-    rk_slot=$(luks_recovery_slots "$meta_final" | head -n 1 || true)
+    rk_slot=$(luks_recovery_slots "$meta_final" | head -n 1)
     [[ -n $tpm_tid && -n $rk_slot ]] || return 1
     while read -r s; do
       [[ -n $s ]] || continue
@@ -616,9 +616,9 @@ disable_core_locked() (
   local dev uuid ver meta_before tpm_tid
   dev=$(root_luks_device) || return 1
   [[ -n $dev ]] || return 1
-  ver=$(luks_version "$dev" || true)
+  ver=$(luks_version "$dev")
   [[ $ver == "2" ]] || return 1
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   [[ $uuid == "$STATE_UUID" ]] || return 1
   meta_before=$(luks_json_metadata "$dev") || return 1
 
@@ -674,7 +674,7 @@ disable_core_locked() (
     rm -rf -- "$cred_dir"
     trap - EXIT HUP INT TERM
     if ! verify_bare_slot "$pass_slot"; then
-      systemd-cryptenroll --wipe-slot="$pass_slot" "$dev" >/dev/null 2>&1 || true
+      systemd-cryptenroll --wipe-slot="$pass_slot" "$dev" >/dev/null 2>&1
       return 1
     fi
   fi
@@ -731,7 +731,7 @@ settle_tpm2_locked() (
   local dev uuid meta pending_out="" _slot
   dev=$(root_luks_device) || return 1
   [[ -n $dev ]] || return 1
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   [[ -n $uuid ]] || return 1
   meta=$(luks_json_metadata "$dev") || return 1
 
@@ -785,9 +785,9 @@ reconcile_locked() (
   local _slot
   dev=$(root_luks_device 2>/dev/null) || return 0
   [[ -n $dev ]] || return 0
-  ver=$(luks_version "$dev" 2>/dev/null || true)
+  ver=$(luks_version "$dev" 2>/dev/null)
   [[ $ver == "2" ]] || return 0
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   [[ -n $uuid ]] || return 0
   meta=$(luks_json_metadata "$dev" 2>/dev/null) || return 0
   [[ -n $meta ]] || return 0
@@ -816,7 +816,7 @@ reconcile_locked() (
       # pending PIN slots). Leave any other pending state for __rotate/__settle.
       [[ -z $bare_slots ]] || return 0
       (( ${#tpm_slot_list[@]} == 1 )) || return 0
-      live_slot=$(jq -r --arg tid "$tpm_tid" '(.tokens[$tid].keyslots // [])[0] // ""' <<<"$meta" 2>/dev/null || true)
+      live_slot=$(jq -r --arg tid "$tpm_tid" '(.tokens[$tid].keyslots // [])[0] // ""' <<<"$meta" 2>/dev/null)
       [[ -n $live_slot ]] || return 0
       pending_out=$(pending_unmarked_slots "$uuid" "$meta" 2>/dev/null) || return 0
       [[ -z $pending_out || $pending_out == "$live_slot" ]] || return 0
@@ -829,7 +829,7 @@ reconcile_locked() (
       # into completed TPM2-only state.
       return 0
     fi
-    live_slot=$(jq -r --arg tid "$tpm_tid" '(.tokens[$tid].keyslots // [])[0] // ""' <<<"$meta" 2>/dev/null || true)
+    live_slot=$(jq -r --arg tid "$tpm_tid" '(.tokens[$tid].keyslots // [])[0] // ""' <<<"$meta" 2>/dev/null)
     if [[ -n $live_slot && ( $STATE_UUID != "$uuid" || $STATE_SLOT != "$live_slot" ) ]]; then
       write_state "$uuid" "$live_slot" || return 1
     fi
@@ -844,9 +844,9 @@ preflight_locked() (
 
   local dev ver uuid meta bare_slots omarchy_rk_slots other_rk_slots
   if read_state; then
-    dev=$(root_luks_device 2>/dev/null || true)
-    if [[ -n $dev ]] && [[ $(luks_version "$dev" 2>/dev/null || true) == "2" ]]; then
-      meta=$(luks_json_metadata "$dev" 2>/dev/null || true)
+    dev=$(root_luks_device 2>/dev/null)
+    if [[ -n $dev ]] && [[ $(luks_version "$dev" 2>/dev/null) == "2" ]]; then
+      meta=$(luks_json_metadata "$dev" 2>/dev/null)
       omarchy_rk_slots=$(luks_omarchy_recovery_slots "$meta" | paste -sd, -)
       other_rk_slots=$(jq -r '
         (.tokens // {}) | to_entries[] |
@@ -889,12 +889,12 @@ preflight_locked() (
     echo "TPM2 cryptsetup plugin is not installed." >&2
     return 1
   fi
-  ver=$(luks_version "$dev" 2>/dev/null || true)
+  ver=$(luks_version "$dev" 2>/dev/null)
   if [[ $ver != "2" ]]; then
     echo "Your root drive uses LUKS1. TPM2 disk unlock requires LUKS2." >&2
     return 1
   fi
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   meta=$(luks_json_metadata "$dev") || return 1
   bare_slots=$(luks_passphrase_slots "$meta" | paste -sd, -)
   printf 'MODE=enable\nUUID=%s\nBARE_SLOTS=%s\n' "$uuid" "$bare_slots"
@@ -911,9 +911,9 @@ rotate_locked() (
   local dev ver uuid meta pending_out="" _slot
   dev=$(root_luks_device 2>/dev/null) || return 0
   [[ -n $dev ]] || return 0
-  ver=$(luks_version "$dev" 2>/dev/null || true)
+  ver=$(luks_version "$dev" 2>/dev/null)
   [[ $ver == "2" ]] || return 0
-  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null || true)
+  uuid=$(lsblk -dno UUID "$dev" 2>/dev/null)
   meta=$(luks_json_metadata "$dev" 2>/dev/null) || return 0
 
   local -a stale=()

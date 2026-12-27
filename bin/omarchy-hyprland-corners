@@ -39,5 +39,5 @@ done
 
 omarchy-restart-hyprctl
 # T3 Code reads the new rounding from Hyprland, so it follows after the reload.
-omarchy-theme-set-t3code || true
+omarchy-theme-set-t3code
 omarchy-notification-send -u low -g 󰘇 "$LABEL"

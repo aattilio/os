@@ -49,7 +49,7 @@ stop_timeout_dst=/etc/systemd/system/fprintd.service.d/10-stop-timeout.conf
 
 # Keep the privileged probe pinned to /usr/bin; failure is not empty enrollment.
 if [[ -x /usr/bin/fprintd-list ]]; then
-  fingerprint_status=$(/usr/bin/fprintd-list "$target_user" 2>&1 || true)
+  fingerprint_status=$(/usr/bin/fprintd-list "$target_user" 2>&1)
 else
   fingerprint_status="no"
 fi

@@ -30,7 +30,7 @@ if pkill -u "$current_user" -x "$browsers"; then
   pgrep -u "$current_user" -x "$browsers" >/dev/null && exit 1
 fi
 
-systemctl --user restart omarchy-browser-prewarm.service 2>/dev/null || true
+systemctl --user restart omarchy-browser-prewarm.service 2>/dev/null
 
 if [[ -n ${reopen:-} ]]; then
   setsid omarchy-launch-browser >/dev/null 2>&1 &

@@ -14,7 +14,7 @@ use_whisper() {
   # Selecting Whisper after its mode also switches Voxtype's explicit dictation source.
   voxtype config set engine whisper >/dev/null
   # The installer switches models before the service exists.
-  systemctl --user try-restart voxtype.service 2>/dev/null || true
+  systemctl --user try-restart voxtype.service 2>/dev/null
 }
 
 case "${1:-}" in

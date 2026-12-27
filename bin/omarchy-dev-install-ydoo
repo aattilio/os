@@ -31,7 +31,7 @@ EOF
 
 modprobe uinput
 udevadm control --reload-rules
-udevadm trigger /dev/uinput 2>/dev/null || true
+udevadm trigger /dev/uinput 2>/dev/null
 
 if [[ -e /dev/uinput ]]; then
   chgrp input /dev/uinput
@@ -39,12 +39,12 @@ if [[ -e /dev/uinput ]]; then
 fi
 '
 
-systemctl --user reset-failed ydotool.service >/dev/null 2>&1 || true
+systemctl --user reset-failed ydotool.service >/dev/null 2>&1
 systemctl --user start ydotool.service
 
 if ! systemctl --user is-active --quiet ydotool.service; then
   echo "omarchy-dev-install-ydoo: ydotool.service did not start" >&2
-  systemctl --user status ydotool.service --no-pager >&2 || true
+  systemctl --user status ydotool.service --no-pager >&2
   exit 1
 fi
 

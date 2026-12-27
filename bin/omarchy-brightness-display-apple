@@ -35,7 +35,7 @@ find_apple_display_device() {
   local device=""
 
   if [[ -n $device_cache && -r $device_cache ]]; then
-    read -r cached <"$device_cache" || true
+    read -r cached <"$device_cache"
     # Trust a cached value only if it still names a hiddev character device. A
     # stale or unexpected cache (a regular file, a non-hiddev node) is ignored and
     # we re-detect instead of handing an arbitrary path to asdcontrol. The globs
@@ -71,14 +71,14 @@ current_brightness() {
 
 retry_with_fresh_device() {
   rm -f "$device_cache"
-  device="$(find_apple_display_device || true)"
+  device="$(find_apple_display_device)"
   if [[ -z $device ]]; then
     echo "No Apple Display HID device found" >&2
     exit 1
   fi
 }
 
-device="$(find_apple_display_device || true)"
+device="$(find_apple_display_device)"
 if [[ -z $device ]]; then
   echo "No Apple Display HID device found" >&2
   exit 1

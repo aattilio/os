@@ -267,7 +267,7 @@ add_function_values() {
     else
       add_gradient_function_value "$token" || return 1
     fi
-  done < <(grep -hEo "$MIX_TOKEN_PATTERN|$GRADIENT_TOKEN_PATTERN" "${template_files[@]}" 2>/dev/null || true)
+  done < <(grep -hEo "$MIX_TOKEN_PATTERN|$GRADIENT_TOKEN_PATTERN" "${template_files[@]}" 2>/dev/null)
 }
 
 strip_shell_section_header() {

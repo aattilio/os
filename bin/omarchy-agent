@@ -220,7 +220,7 @@ if [[ $pick == "true" && $force_cli != "true" && $inline != "true" && $check_onl
   fi
 fi
 
-agent_location=$(type -aP "$agent" | grep -vFm1 /omarchy/agent-accounts/bin/ || true)
+agent_location=$(type -aP "$agent" | grep -vFm1 /omarchy/agent-accounts/bin/)
 if [[ -z $agent_location || $agent_location == "/usr/bin/$agent" || $agent_location == "/bin/$agent" ]]; then
   omarchy-agent-cpu-supported "$agent" || exit 1
 fi

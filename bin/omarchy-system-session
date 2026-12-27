@@ -200,7 +200,7 @@ cmd_cleanup_env() {
     done <"$CLEANUP_FILE"
     rm -f -- "$CLEANUP_FILE"
   fi
-  systemctl --user unset-environment "${!vars[@]}" >/dev/null 2>&1 || true
+  systemctl --user unset-environment "${!vars[@]}" >/dev/null 2>&1
 }
 
 (( $# == 1 )) || usage

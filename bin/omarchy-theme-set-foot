@@ -32,7 +32,7 @@ write_tty() {
   local tty="$1"
   [[ $tty == /dev/pts/* && -z ${seen_ttys[$tty]:-} ]] || return 0
   seen_ttys[$tty]=1
-  { printf '%s' "$foot_osc" >"$tty"; } 2>/dev/null || true
+  { printf '%s' "$foot_osc" >"$tty"; } 2>/dev/null
 }
 
 for foot_pid in $foot_pids; do
@@ -46,7 +46,7 @@ for foot_pid in $foot_pids; do
           found=true
         fi
       done <"$fdinfo"
-    } 2>/dev/null || true
+    } 2>/dev/null
   done
   [[ $found == true ]] && continue
 

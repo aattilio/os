@@ -69,7 +69,7 @@ report_failed_theme_commands() {
   echo "Theme retint failed: ${FAILED_THEME_COMMANDS[*]}" >&2
   if [[ $detached == "detached" ]]; then
     omarchy-notification-send "$(omarchy-i18n theme.notAppliedEverywhere)" \
-      "$(omarchy-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1 || true
+      "$(omarchy-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1
   fi
 }
 
@@ -115,7 +115,7 @@ snapshot_current_background() {
   if owe render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
     echo "$snapshot"
   else
-    current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+    current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null)
     snapshot_background_path "$current_background" "previous"
   fi
 }
@@ -131,7 +131,7 @@ remember_current_theme_background() {
   local current_background state_file
 
   state_file=$(theme_background_state_file "$PREVIOUS_THEME_NAME") || return
-  current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+  current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null)
   [[ -f $current_background ]] || return
 
   mkdir -p "$THEME_BACKGROUND_STATE_PATH"
@@ -142,7 +142,7 @@ background_transition_uses_snapshots() {
   local next_background="$1"
   local current_background
 
-  current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+  current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null)
   ! is_video_path "$current_background" && ! is_video_path "$next_background"
 }
 
@@ -163,7 +163,7 @@ choose_theme_background() {
   (( ${#backgrounds[@]} > 0 )) || return 1
 
   if [[ $PREVIOUS_THEME_NAME == "$THEME_NAME" ]]; then
-    current_background=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
+    current_background=$(readlink "$CURRENT_BACKGROUND_LINK" 2>/dev/null)
     if [[ $theme_path != $CURRENT_THEME_PATH && ${current_background%/*} == $current_theme_backgrounds ]]; then
       current_background="$theme_path/backgrounds/${current_background##*/}"
     fi
@@ -185,8 +185,8 @@ choose_theme_background() {
     return
   fi
 
-  state_file=$(theme_background_state_file "$THEME_NAME" 2>/dev/null || true)
-  remembered_background=$(cat "$state_file" 2>/dev/null || true)
+  state_file=$(theme_background_state_file "$THEME_NAME" 2>/dev/null)
+  remembered_background=$(cat "$state_file" 2>/dev/null)
   if [[ $theme_path != $CURRENT_THEME_PATH && ${remembered_background%/*} == $current_theme_backgrounds ]]; then
     remembered_background="$theme_path/backgrounds/${remembered_background##*/}"
   fi
@@ -220,7 +220,7 @@ set_theme_background() {
   if [[ -z $CHOSEN_THEME_BACKGROUND || ! -f $CHOSEN_THEME_BACKGROUND ]]; then
     if ! choose_theme_background; then
       omarchy-notification-send -u low "$(omarchy-i18n theme.noBackground)"
-      shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
+      shell_ipc shell applyTheme "$colors_payload" "$shell_payload"
       return
     fi
   fi
@@ -242,7 +242,7 @@ set_theme_background() {
         return
       fi
       # A shell an update could not restart only knows to drop the cover.
-      shell_ipc shell finishThemeIntro "$theme_id" || true
+      shell_ipc shell finishThemeIntro "$theme_id"
     fi
   fi
   new_background_snapshot=""
@@ -257,15 +257,15 @@ set_theme_background() {
 
   if [[ -f $OLD_BACKGROUND_SNAPSHOT && -f $new_background_snapshot ]]; then
     shell_ipc background themeTransition "$OLD_BACKGROUND_SNAPSHOT" "$new_background_snapshot" "$new_background" "$colors_payload" "$shell_payload" || \
-      shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
+      shell_ipc shell applyTheme "$colors_payload" "$shell_payload"
     (sleep 3; rm -f "$OLD_BACKGROUND_SNAPSHOT" "$new_background_snapshot") </dev/null >/dev/null 2>&1 9>&- &
   elif [[ -f $new_background_snapshot ]]; then
     shell_ipc background themeTransition "" "$new_background_snapshot" "$new_background" "$colors_payload" "$shell_payload" || \
-      shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
+      shell_ipc shell applyTheme "$colors_payload" "$shell_payload"
     (sleep 3; rm -f "$new_background_snapshot") </dev/null >/dev/null 2>&1 9>&- &
   else
     shell_ipc background themeTransition "$OLD_BACKGROUND_SNAPSHOT" "$new_background" "$new_background" "$colors_payload" "$shell_payload" || \
-      shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
+      shell_ipc shell applyTheme "$colors_payload" "$shell_payload"
     if [[ -f $OLD_BACKGROUND_SNAPSHOT ]]; then
       (sleep 3; rm -f "$OLD_BACKGROUND_SNAPSHOT") </dev/null >/dev/null 2>&1 9>&- &
     fi
@@ -411,7 +411,7 @@ if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
   wait_for_theme_intro pending themeIntroBusy
 fi
 
-PREVIOUS_THEME_NAME=$(cat "$CURRENT_THEME_NAME_PATH" 2>/dev/null || true)
+PREVIOUS_THEME_NAME=$(cat "$CURRENT_THEME_NAME_PATH" 2>/dev/null)
 remember_current_theme_background
 
 # Setup clean next theme directory (for atomic theme config swapping)
@@ -446,7 +446,7 @@ if [[ -z $(find -L "$NEXT_THEME_PATH/backgrounds" "$HOME/.config/omarchy/backgro
   \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
      -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
   -print -quit 2>/dev/null) ]]; then
-  omarchy-theme-bg-generate "$NEXT_THEME_PATH" || true
+  omarchy-theme-bg-generate "$NEXT_THEME_PATH"
 fi
 
 CHOSEN_THEME_BACKGROUND=""
@@ -481,7 +481,7 @@ if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
         owe intro-prepare "$THEME_BACKGROUND_INTRO" >/dev/null 2>&1 9>&- &
         INTRO_PREPARE_PID=$!
       fi
-      shell_ipc shell prepareThemeIntro "$OLD_BACKGROUND_SNAPSHOT" "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")" "" "" || true
+      shell_ipc shell prepareThemeIntro "$OLD_BACKGROUND_SNAPSHOT" "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH")" "" ""
     elif background_transition_uses_snapshots "$CHOSEN_THEME_BACKGROUND"; then
       OLD_BACKGROUND_SNAPSHOT=$(snapshot_current_background)
 
@@ -502,8 +502,8 @@ fi
 # Generate dynamic configs
 if ! omarchy-theme-set-templates; then
   if [[ $THEME_BACKGROUND_COVER == "true" ]]; then
-    [[ -z $INTRO_PREPARE_PID ]] || wait "$INTRO_PREPARE_PID" 2>/dev/null || true
-    shell_ipc shell cancelThemeIntro "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH" 2>/dev/null)" || true
+    [[ -z $INTRO_PREPARE_PID ]] || wait "$INTRO_PREPARE_PID" 2>/dev/null
+    shell_ipc shell cancelThemeIntro "$(stat -Lc '%d:%i' "$NEXT_THEME_PATH" 2>/dev/null)"
   fi
   [[ -z $OLD_BACKGROUND_SNAPSHOT ]] || rm -f "$OLD_BACKGROUND_SNAPSHOT"
   [[ -z $PREPARED_BACKGROUND_SNAPSHOT ]] || rm -f "$PREPARED_BACKGROUND_SNAPSHOT"
@@ -540,13 +540,13 @@ if [[ $THEME_HEADLESS == "1" ]]; then
   # No shell/session bus exists during ISO chroot finalization, but the first
   # real login still needs a current background symlink for omarchy-shell to
   # render.
-  [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]] || set_theme_background_link || true
+  [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]] || set_theme_background_link
   # The app retints don't run headless, but the first login should already
   # show Omarchy's app icons in the theme's colors.
-  omarchy-theme-set-icons || true
-  omarchy-theme-set-cursors || true
+  omarchy-theme-set-icons
+  omarchy-theme-set-cursors
 elif [[ $OMARCHY_THEME_SKIP_BACKGROUND == "1" ]]; then
-  shell_ipc shell applyTheme "$colors_payload" "$shell_payload" || true
+  shell_ipc shell applyTheme "$colors_payload" "$shell_payload"
 else
   set_theme_background
 fi

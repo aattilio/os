@@ -4,7 +4,7 @@
 
 # Skip the physical sink an active speaker tuning fronts: rotating onto it would
 # silently bypass the tuning rather than pick a different output.
-fronted=$(omarchy-audio-tuning fronted-sink 2>/dev/null || true)
+fronted=$(omarchy-audio-tuning fronted-sink 2>/dev/null)
 
 # pactl translates availability, headers and yes/no; parse them in the C locale.
 current_sink_name=$(timeout 2 pactl get-default-sink)

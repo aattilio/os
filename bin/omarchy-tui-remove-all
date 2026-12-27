@@ -33,7 +33,7 @@ for file in "${tui_desktop_files[@]}"; do
 done
 
 if omarchy-cmd-present update-desktop-database; then
-  update-desktop-database "$APP_DIR" &>/dev/null || true
+  update-desktop-database "$APP_DIR" &>/dev/null
 fi
 
 echo "TUIs removed successfully."

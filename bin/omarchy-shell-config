@@ -13,7 +13,7 @@ fail() {
 
 refresh_shell_config() {
   if ! omarchy-shell shell reloadConfig >/dev/null 2>&1; then
-    omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+    omarchy-shell -q shell rescanPlugins >/dev/null 2>&1
   fi
 }
 

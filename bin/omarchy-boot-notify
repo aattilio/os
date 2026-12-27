@@ -41,7 +41,7 @@ notice_id=$(state_get notice_id)
 
 [[ -n $snapshot || (-n $notice_id && $(cat "$seen_file" 2>/dev/null) != "$notice_id") ]] || exit 0
 
-omarchy-notification-wait || true
+omarchy-notification-wait
 
 if [[ -n $snapshot ]]; then
   omarchy-notification-send -u critical --transient -g "󰁯" "$(omarchy-i18n boot.runningSnapshot.title "$snapshot")" \

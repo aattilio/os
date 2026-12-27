@@ -49,7 +49,7 @@ if [[ -z $device ]]; then
   options="rw,noatime,compress=zstd:1,ssd,discard=async,space_cache=v2,subvol=/@tmp,nosuid,nodev"
 else
   [[ -b $device ]] || { echo "Error: $device is not a block device" >&2; exit 1; }
-  fstype=$(blkid -o value -s TYPE "$device" 2>/dev/null || true)
+  fstype=$(blkid -o value -s TYPE "$device" 2>/dev/null)
   [[ $fstype == "btrfs" ]] || { echo "Error: $device is not btrfs (got: ${fstype:-unknown}); /tmp needs a subvolume" >&2; exit 1; }
   uuid=$(blkid -o value -s UUID "$device")
 
@@ -74,9 +74,9 @@ else
       slave=$(ls "/sys/class/block/$kname/slaves/" 2>/dev/null | head -1)
       # The dm directory also exists for plain LVM volumes: only a crypto_LUKS
       # parent needs a boot-time unlock, an unencrypted LVM scratch is fine.
-      slave_type=$(blkid -o value -s TYPE "/dev/$slave" 2>/dev/null || true)
+      slave_type=$(blkid -o value -s TYPE "/dev/$slave" 2>/dev/null)
       luks_uuid=""
-      [[ $slave_type == "crypto_LUKS" ]] && luks_uuid=$(blkid -o value -s UUID "/dev/$slave" 2>/dev/null || true)
+      [[ $slave_type == "crypto_LUKS" ]] && luks_uuid=$(blkid -o value -s UUID "/dev/$slave" 2>/dev/null)
       if [[ -n $luks_uuid ]] \
          && ! grep -Eq "^[[:space:]]*[^#[:space:]]+[[:space:]]+(UUID=)?$luks_uuid([[:space:]]|$)" /etc/crypttab 2>/dev/null \
          && ! grep -Eq "^[[:space:]]*[^#[:space:]]+[[:space:]]+/dev/disk/by-uuid/$luks_uuid([[:space:]]|$)" /etc/crypttab 2>/dev/null \
@@ -94,7 +94,7 @@ fi
 top=/run/omarchy-disk-tmp-top
 mkdir -p "$top"
 mount -o subvolid=5 "$device" "$top"
-trap 'umount "$top" 2>/dev/null || true; rmdir "$top" 2>/dev/null || true' EXIT
+trap 'umount "$top" 2>/dev/null; rmdir "$top" 2>/dev/null' EXIT
 
 if ! btrfs subvolume show "$top/@tmp" >/dev/null 2>&1; then
   btrfs subvolume create "$top/@tmp"

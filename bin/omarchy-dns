@@ -97,7 +97,7 @@ resolved_dns() {
       print value
       exit
     }
-  ' /etc/systemd/resolved.conf 2>/dev/null || true
+  ' /etc/systemd/resolved.conf 2>/dev/null
 }
 
 current_dns_provider() {
@@ -218,7 +218,7 @@ reapply_active_dns_connections() {
     [[ -n $device && $state == connected ]] || continue
     case "$type" in
       wifi|ethernet)
-        nmcli device reapply "$device" >/dev/null 2>&1 || true
+        nmcli device reapply "$device" >/dev/null 2>&1
         ;;
     esac
   done < <(nmcli -t -f DEVICE,TYPE,STATE device status)
@@ -229,7 +229,7 @@ reload_dns_stack() {
     # Load the updated NetworkManager config first, then reapply the active
     # profiles. A single conf,dns-full reload here pushes the old active DNS
     # settings, making the shell toggle appear one selection behind.
-    nmcli general reload conf >/dev/null 2>&1 || systemctl reload NetworkManager.service 2>/dev/null || true
+    nmcli general reload conf >/dev/null 2>&1 || systemctl reload NetworkManager.service 2>/dev/null
     reapply_active_dns_connections
   fi
 
@@ -238,7 +238,7 @@ reload_dns_stack() {
   if systemctl is-active --quiet NetworkManager.service 2>/dev/null; then
     # A resolved reload/restart can leave per-link DNS stale or empty; ask
     # NetworkManager to publish DNS after resolved has reread its config.
-    nmcli general reload dns-full >/dev/null 2>&1 || true
+    nmcli general reload dns-full >/dev/null 2>&1
   fi
 }
 

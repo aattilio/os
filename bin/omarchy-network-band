@@ -133,7 +133,7 @@ available_bands() {
           for (i = 3; i <= NF; i++) name = name ":" $i
           if (name == want) print $1
         }' |
-      while read -r freq; do band_for_freq "$freq" || true; done
+      while read -r freq; do band_for_freq "$freq"; done
   } | sort -u -g | tr '\n' ' ' | sed 's/ $//'
 }
 
@@ -146,7 +146,7 @@ print_status() {
   read_link "$device"
   [[ -n $ssid ]] || return 0
 
-  band=$(band_for_freq "$freq" || true)
+  band=$(band_for_freq "$freq")
   available=$(available_bands "$device" "$ssid" "$band")
   profile=$(wifi_profile "$device")
 
@@ -182,7 +182,7 @@ set_band() {
       exit 1
     fi
     read_link "$device"
-    if [[ " $(available_bands "$device" "$ssid" "$(band_for_freq "$freq" || true)") " != *" $target "* ]]; then
+    if [[ " $(available_bands "$device" "$ssid" "$(band_for_freq "$freq")") " != *" $target "* ]]; then
       echo "Error: ${target}GHz is not available on this network." >&2
       exit 1
     fi
@@ -199,7 +199,7 @@ set_band() {
   # rather than leaving the machine stranded offline.
   if ! nmcli connection up "$profile" >/dev/null 2>&1; then
     nmcli connection modify "$profile" 802-11-wireless.band "$previous" >/dev/null
-    nmcli connection up "$profile" >/dev/null 2>&1 || true
+    nmcli connection up "$profile" >/dev/null 2>&1
     echo "Error: could not connect on ${target}; reverted to previous band." >&2
     exit 1
   fi

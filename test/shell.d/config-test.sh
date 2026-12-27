@@ -32,6 +32,30 @@ done < <(find "$ROOT" -type f -not -path '*/.git/*' -not -path '*/node_modules/*
 [[ -z $embedded ]] || fail "scripts keep non-Bash code in their own files" "$embedded"
 pass "scripts keep non-Bash code in their own files"
 
+# Runtime commands must not swallow errors with `|| true`: a failing command
+# must surface instead of being hidden. The guard covers every Bash script under
+# bin/, the root of the runtime command set.
+or_true=""
+while IFS= read -r script; do
+  IFS= read -r shebang <"$script" || true
+  [[ $shebang == "#!/bin/bash"* ]] || continue
+  if grep -qE '\|\|[[:space:]]*true\b' "$script"; then
+    or_true+="$script"$'\n'
+  fi
+done < <(find "$ROOT/bin" -type f)
+[[ -z $or_true ]] || fail "runtime commands must not swallow errors with || true" "$or_true"
+pass "runtime commands do not swallow errors with || true"
+
+# Conflict markers are forbidden anywhere in the repository.
+conflicts=""
+while IFS= read -r f; do
+  if grep -qE '^(<<<<<<<|>>>>>>>)' "$f"; then
+    conflicts+="$f"$'\n'
+  fi
+done < <(find "$ROOT" -type f -not -path '*/.git/*' -not -path '*/node_modules/*')
+[[ -z $conflicts ]] || fail "conflict markers are forbidden in the repository" "$conflicts"
+pass "no conflict markers in the repository"
+
 jq -e '.version == 1 and ([.bar.layout[("left", "centerBegin", "center", "centerEnd", "right")] | type == "array"] | all)' "$ROOT/config/omarchy/shell.json" >/dev/null
 pass "default shell.json has versioned bar layout"
 

@@ -610,14 +610,14 @@ prepare_caller_mounts() {
     CALLER_MOUNTS_NEW_STORAGE=$MOUNT_LEAF_NEW
   else
     CALLER_MOUNTS_NEW_STORAGE=$MOUNT_LEAF_NEW
-    rollback_new_caller_mounts || true
+    rollback_new_caller_mounts
     exec {storage_fd}<&-
     exec {shared_fd}<&-
     return 1
   fi
   if ! bind_mount_leaf "$shared_fd" "$shared_id" "$EXPECTED_SHARED"; then
     CALLER_MOUNTS_NEW_SHARED=$MOUNT_LEAF_NEW
-    rollback_new_caller_mounts || true
+    rollback_new_caller_mounts
     exec {storage_fd}<&-
     exec {shared_fd}<&-
     return 1
@@ -690,7 +690,7 @@ write_compose_atomically() (
   cleanup_writer() {
     rc=$?
     trap - EXIT
-    [[ -z $tmp ]] || rm -f -- "$tmp" || true
+    [[ -z $tmp ]] || rm -f -- "$tmp"
     if ((rc != 0)) && ! rollback_new_caller_mounts; then rc=1; fi
     exit "$rc"
   }
@@ -894,7 +894,7 @@ assert_mounts_safe() {
   fi
 
   if ((needs_rewrite)) && ! rewrite_compose_security; then
-    if ((mounts_prepared)); then rollback_new_caller_mounts || true; fi
+    if ((mounts_prepared)); then rollback_new_caller_mounts; fi
     return 1
   fi
 
@@ -943,7 +943,7 @@ __priv_up_wait() {
 # Print the status (empty if the container does not exist) and always succeed,
 # so a non-zero exit from priv status means the elevation itself failed
 # (authorization declined) rather than "no such container".
-__priv_status() { docker inspect --format='{{.State.Status}}' "$CONTAINER" 2>/dev/null || true; }
+__priv_status() { docker inspect --format='{{.State.Status}}' "$CONTAINER" 2>/dev/null; }
 
 __priv_remove() {
   # Rebuild/verify both pinned binds before deleting through the storage anchor.
@@ -987,9 +987,9 @@ __priv_remove() {
   # so a storage-unmount failure cannot expose shared data to deletion.
   umount -- "$EXPECTED_SHARED" || return 1
   umount -- "$EXPECTED_STORAGE" || return 1
-  docker rmi "$IMAGE" 2>/dev/null || true
+  docker rmi "$IMAGE" 2>/dev/null
   rm -f "$COMPOSE_FILE"
-  rmdir -- "$EXPECTED_STORAGE" "$EXPECTED_SHARED" "$CALLER_DATA_ROOT" 2>/dev/null || true
+  rmdir -- "$EXPECTED_STORAGE" "$EXPECTED_SHARED" "$CALLER_DATA_ROOT" 2>/dev/null
 }
 
 # --- config helpers ----------------------------------------------------------
@@ -1529,7 +1529,7 @@ To stop: omarchy-windows-vm stop"
 }
 
 stop_windows() {
-  migrate_legacy_compose 2>/dev/null || true
+  migrate_legacy_compose 2>/dev/null
   if [[ ! -f $COMPOSE_FILE ]]; then
     echo "Windows VM not configured."
     exit 1
@@ -1545,7 +1545,7 @@ stop_windows() {
 }
 
 status_windows() {
-  migrate_legacy_compose 2>/dev/null || true
+  migrate_legacy_compose 2>/dev/null
   if [[ ! -f $COMPOSE_FILE ]]; then
     echo "Windows VM not configured."
     echo "To set up: omarchy-windows-vm install"

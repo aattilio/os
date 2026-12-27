@@ -73,7 +73,7 @@ pin_lua="hl.dsp.window.pin({ window = \"$window\" })"
 if [[ $pinned == "true" ]]; then
   restored=""
   if [[ -n $geometry_file && -f $geometry_file ]]; then
-    read -r saved_width saved_height offset_x offset_y <"$geometry_file" || true
+    read -r saved_width saved_height offset_x offset_y <"$geometry_file"
     rm -f "$geometry_file"
 
     if [[ $saved_width =~ ^[0-9]+$ && $saved_height =~ ^[0-9]+$ && $offset_x =~ ^-?[0-9]+$ && $offset_y =~ ^-?[0-9]+$ ]] &&

@@ -10,5 +10,5 @@ if [[ -e /sys/class/leds/platform::micmute/brightness ]]; then
     *)   echo "Usage: $(basename "$0") <on|off>" >&2; exit 1 ;;
   esac
 
-  brightnessctl --device="platform::micmute" set "$value" >/dev/null 2>&1 || true
+  brightnessctl --device="platform::micmute" set "$value" >/dev/null 2>&1
 fi

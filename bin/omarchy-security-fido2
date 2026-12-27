@@ -146,7 +146,7 @@ setup_fido2() {
       local status=$?
 
       if safe_stage_path "$stage"; then
-        sudo rm -f -- "$stage" || true
+        sudo rm -f -- "$stage"
       fi
 
       return "$status"

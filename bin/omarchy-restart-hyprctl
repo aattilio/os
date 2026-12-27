@@ -42,4 +42,4 @@ fi
 
 # With no Hyprland running there is nothing to reload; it reads the saved
 # config when it starts, so that is not a failure for the caller.
-hyprctl "${instance[@]}" reload >/dev/null 2>&1 || true
+hyprctl "${instance[@]}" reload >/dev/null 2>&1

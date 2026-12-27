@@ -69,6 +69,6 @@ fi
 if [[ ${OMARCHY_REMOVE_NOTIFY:-true} != "false" ]]; then
   omarchy-notification-send -u low -g  "$(omarchy-i18n webapp.removed)" "$APP_NAME"
 fi
-update-desktop-database "$DESKTOP_DIR" &>/dev/null || true
-omarchy-theme-set-icons || true
-gtk-update-icon-cache "$DATA_HOME/icons/hicolor" &>/dev/null || true
+update-desktop-database "$DESKTOP_DIR" &>/dev/null
+omarchy-theme-set-icons
+gtk-update-icon-cache "$DATA_HOME/icons/hicolor" &>/dev/null

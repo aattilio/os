@@ -480,7 +480,7 @@ keybindings_cache_key() {
 
   # Fetch all Hyprland state in one batched IPC call (falls back to separate
   # calls for older Hyprland or test stubs that don't handle --batch).
-  batch=$(hyprctl --batch "j/getoption input:kb_layout ; j/getoption input:kb_variant ; devices ; binds" 2>/dev/null || true)
+  batch=$(hyprctl --batch "j/getoption input:kb_layout ; j/getoption input:kb_variant ; devices ; binds" 2>/dev/null)
 
   read -r hash _ < <(
     {
@@ -520,7 +520,7 @@ refresh_keybindings_cache() {
 
   if output_binding_records_uncached >"$tmp_file"; then
     mv "$tmp_file" "$cache_file"
-    find "$cache_dir" -maxdepth 1 -type f -name 'keybindings-*.records' ! -name "$cache_name" -delete 2>/dev/null || true
+    find "$cache_dir" -maxdepth 1 -type f -name 'keybindings-*.records' ! -name "$cache_name" -delete 2>/dev/null
   else
     rm -f "$tmp_file"
     return 1

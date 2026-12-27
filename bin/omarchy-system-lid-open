@@ -19,5 +19,5 @@ lid_closed() {
 if lid_closed; then
   omarchy-hyprland-monitor-clamshell
 elif ! wake_reply=$(omarchy-shell lock wake 2>/dev/null) || [[ $wake_reply != "ok" ]]; then
-  omarchy-system-wake >/dev/null 2>&1 || true
+  omarchy-system-wake >/dev/null 2>&1
 fi

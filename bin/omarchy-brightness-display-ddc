@@ -18,8 +18,8 @@ i2c_dev_dir=/dev
 
 cache_unavailable() {
   local reason="${1:-temporary}"
-  mkdir -p "$cache_dir" 2>/dev/null || true
-  printf 'unavailable %s %s\n' "$(date +%s)" "$reason" >"$cache_file" 2>/dev/null || true
+  mkdir -p "$cache_dir" 2>/dev/null
+  printf 'unavailable %s %s\n' "$(date +%s)" "$reason" >"$cache_file" 2>/dev/null
 }
 
 # ddcutil retries unreadable buses for seconds and traces the failures into
@@ -68,7 +68,7 @@ find_bus() {
   local now=0
 
   if [[ -r $cache_file ]]; then
-    read -r bus cached_value cached_reason <"$cache_file" || true
+    read -r bus cached_value cached_reason <"$cache_file"
   fi
 
   if [[ $bus == "unavailable" ]]; then
@@ -97,8 +97,8 @@ find_bus() {
       cache_unavailable
       return 1
     fi
-    mkdir -p "$cache_dir" 2>/dev/null || true
-    printf '%s\n' "$bus" >"$cache_file" 2>/dev/null || true
+    mkdir -p "$cache_dir" 2>/dev/null
+    printf '%s\n' "$bus" >"$cache_file" 2>/dev/null
   fi
 
   printf '%s\n' "$bus"
@@ -126,7 +126,7 @@ read_brightness() {
   local values=""
 
   if [[ -r $cache_file ]]; then
-    read -r cached_bus cached_maximum _ <"$cache_file" || true
+    read -r cached_bus cached_maximum _ <"$cache_file"
   fi
 
   bus="$(find_bus)" || return 1
@@ -141,8 +141,8 @@ read_brightness() {
   }
 
   now=$(date +%s)
-  mkdir -p "$cache_dir" 2>/dev/null || true
-  printf '%s %s %s\n' "$bus" "${values##* }" "$now" >"$cache_file" 2>/dev/null || true
+  mkdir -p "$cache_dir" 2>/dev/null
+  printf '%s %s %s\n' "$bus" "${values##* }" "$now" >"$cache_file" 2>/dev/null
   printf '%s %s\n' "$bus" "$values"
 }
 
@@ -164,7 +164,7 @@ if [[ $step =~ ^([0-9]+)%$ ]]; then
   target="${BASH_REMATCH[1]}"
   range_cache_fresh=0
   if [[ -r $cache_file ]]; then
-    read -r bus maximum range_cached_at <"$cache_file" || true
+    read -r bus maximum range_cached_at <"$cache_file"
   fi
 
   if [[ $bus =~ ^[0-9]+$ && $maximum =~ ^[0-9]+$ && $range_cached_at =~ ^[0-9]+$ ]] && (( maximum > 0 )); then

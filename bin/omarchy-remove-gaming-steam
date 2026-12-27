@@ -13,13 +13,13 @@ omarchy-lifecycle-dispatch pre-remove steam
 uid=$(id -u)
 steam_procs='steam|steamwebhelper'
 if pgrep -u "$uid" -x "$steam_procs" >/dev/null; then
-  pkill -u "$uid" -x "$steam_procs" || true
+  pkill -u "$uid" -x "$steam_procs"
   for ((i = 0; i < 50; i++)); do
     pgrep -u "$uid" -x "$steam_procs" >/dev/null || break
     sleep 0.2
   done
   if pgrep -u "$uid" -x "$steam_procs" >/dev/null; then
-    pkill -KILL -u "$uid" -x "$steam_procs" || true
+    pkill -KILL -u "$uid" -x "$steam_procs"
   fi
 fi
 

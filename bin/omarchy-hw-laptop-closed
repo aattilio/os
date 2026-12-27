@@ -19,7 +19,7 @@ has_lid_switch() {
 
   for switches in "${input_switches[@]}"; do
     [[ -r $switches ]] || continue
-    read -r -a words <"$switches" || true
+    read -r -a words <"$switches"
     (( ${#words[@]} )) || continue
     word=${words[-1]}
     [[ $word =~ ^[0-9a-fA-F]+$ ]] || continue

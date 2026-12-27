@@ -57,7 +57,7 @@ if (($# == 0)); then
   if fast_default_terminal; then
     exit 0
   fi
-  desktop_id=$(xdg-terminal-exec --print-id 2>/dev/null || true)
+  desktop_id=$(xdg-terminal-exec --print-id 2>/dev/null)
   desktop_id=${desktop_id%%:*}
   if terminal_binary_for_desktop_id "$desktop_id"; then
     echo "$TERMINAL_BINARY"

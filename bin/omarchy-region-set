@@ -79,7 +79,7 @@ done
 # Its launchers, and its web app hotkeys, which Hyprland loads on reload.
 omarchy-refresh-applications
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-  hyprctl reload >/dev/null || true
+  hyprctl reload >/dev/null
 fi
 
 omarchy-refresh-pacman

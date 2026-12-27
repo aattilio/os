@@ -8,7 +8,7 @@ set -euo pipefail
 
 # The app rewrites its config directory for as long as it runs, so a removal
 # that leaves it running deletes the directory and watches it come straight back.
-pkill -x antigravity || true
+pkill -x antigravity
 
 echo "Removing Antigravity Desktop..."
 omarchy-pkg-drop antigravity

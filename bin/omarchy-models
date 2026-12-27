@@ -39,7 +39,7 @@ if [[ ${1:-} == "use" ]]; then
     if omarchy-pkg-missing "${packages[@]}"; then
       echo "Installing ${packages[*]}"
       install=(/usr/bin/pacman -S --noconfirm --needed -- "${packages[@]}")
-      omarchy-shell -q omarchy.polkit expect "${install[*]}" "$(omarchy-i18n models.packagesReason)" >/dev/null 2>&1 || true
+      omarchy-shell -q omarchy.polkit expect "${install[*]}" "$(omarchy-i18n models.packagesReason)" >/dev/null 2>&1
       pkexec "${install[@]}"
       status=$?
       if (( status == 126 )); then

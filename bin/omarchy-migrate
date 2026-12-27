@@ -143,5 +143,5 @@ done 3< <(migration_entries)
 # and legacy notification titles. A deferred migration is still pending, so its
 # reminder stays.
 if (( ! deferred )); then
-  omarchy-notification-dismiss "Omarchy Migrations" >/dev/null 2>&1 || true
+  omarchy-notification-dismiss "Omarchy Migrations" >/dev/null 2>&1
 fi

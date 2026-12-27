@@ -84,12 +84,12 @@ kv_get() {
 kv_set() {
   local file=$1 key=$2 value=$3 tmp
   tmp=$(mktemp "$file.XXXXXX")
-  [[ -f $file ]] && { grep -v "^$key=" "$file" >"$tmp" || true; }
+  [[ -f $file ]] && { grep -v "^$key=" "$file" >"$tmp"; }
   printf '%s=%s\n' "$key" "$value" >>"$tmp"
   chmod 0644 "$tmp"
-  sync "$tmp" 2>/dev/null || true
+  sync "$tmp" 2>/dev/null
   mv -f "$tmp" "$file"
-  sync "$(dirname "$file")" 2>/dev/null || true
+  sync "$(dirname "$file")" 2>/dev/null
 }
 
 state_get() { kv_get "$STORE/state" "$1"; }
@@ -304,7 +304,7 @@ preflight() {
     problem "The root filesystem isn't the btrfs @ subvolume Omarchy installs."
   fi
   local esp_mount="" esp_fstype="" esp_source="" esp_pttype=""
-  esp_mount=$(findmnt -n -o FSTYPE,SOURCE --mountpoint "$ESP" 2>/dev/null || true)
+  esp_mount=$(findmnt -n -o FSTYPE,SOURCE --mountpoint "$ESP" 2>/dev/null)
   if [[ $esp_mount != *$'\n'* ]]; then
     read -r esp_fstype esp_source <<<"$esp_mount"
   fi
@@ -313,7 +313,7 @@ preflight() {
   else
     esp_source=${esp_source%%\[*}
     if [[ -n $esp_source ]]; then
-      esp_pttype=$(lsblk -dno PTTYPE "$esp_source" 2>/dev/null || true)
+      esp_pttype=$(lsblk -dno PTTYPE "$esp_source" 2>/dev/null)
     fi
     if [[ $esp_pttype != "gpt" ]]; then
       [[ $esp_pttype != "dos" ]] || esp_pttype="MBR/dos"
@@ -355,7 +355,7 @@ preflight() {
     else
       note "\"$entry\" won't be in systemd-boot's menu; start it from the firmware's boot menu instead."
     fi
-  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Omarchy|Snapshots|EFI fallback' || true)
+  done < <(sed -n 's#^/+\{0,1\}\([^/].*\)$#\1#p' "$ESP/limine.conf" 2>/dev/null | grep -vxE 'Omarchy|Snapshots|EFI fallback')
 
   check_cmdline
 }
@@ -369,7 +369,7 @@ once() {
 check_cmdline() {
   local kernel effective base values file stem converted=() out
   kernel=$(preferred_limine_kernel)
-  effective=$(limine-entry-tool --get-cmdline "$kernel" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//') || true
+  effective=$(limine-entry-tool --get-cmdline "$kernel" 2>/dev/null | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//')
   if [[ -z $effective || $effective != *root=* ]]; then
     problem "Limine reports no command line for $kernel."
     return
@@ -431,7 +431,7 @@ create_store() {
     [[ -n $fstab_line ]] || die "/etc/fstab has no btrfs root line to copy the store's mount from."
     fstab_line=$(store_fstab_entry <<<"$fstab_line")
     printf '# Omarchy boot images (omarchy-boot-switch)\n%s\n' "$fstab_line" >>/etc/fstab
-    systemctl daemon-reload 2>/dev/null || true
+    systemctl daemon-reload 2>/dev/null
   fi
   mkdir -p "$STORE"
   mountpoint -q "$STORE" || mount "$STORE"
@@ -504,9 +504,9 @@ install_loader() {
     if mkdir -p "$BOOT/loader/credentials" &&
       cred_tmp=$(mktemp "$BOOT/loader/credentials/.omarchy-splash.cred.XXXXXX") &&
       printf '%s\n' "$splash_colors" >"$cred_tmp" &&
-      { sync "$cred_tmp" 2>/dev/null || true; } &&
+      { sync "$cred_tmp" 2>/dev/null; } &&
       mv -f "$cred_tmp" "$BOOT/loader/credentials/omarchy-splash.cred"; then
-      sync "$BOOT/loader/credentials" 2>/dev/null || true
+      sync "$BOOT/loader/credentials" 2>/dev/null
     else
       rm -f "${cred_tmp:-}"
     fi
@@ -605,7 +605,7 @@ stage() {
   omarchy-boot-sync verify || die "The boot images don't match the installed kernels."
 
   systemctl enable omarchy-boot-confirm.service >/dev/null 2>&1
-  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1 || true
+  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1
   register_trial
   state_set phase trial
   state_set trial_started "$(date +%s)"
@@ -641,7 +641,7 @@ schedule_prebuilt_rebuild() {
     --description="Rebuild pre-built initramfs for this machine" \
     --property=Nice=10 \
     --on-active=30s \
-    /usr/bin/omarchy-boot-rebuild --prebuilt 2>/dev/null || true
+    /usr/bin/omarchy-boot-rebuild --prebuilt 2>/dev/null
 }
 
 confirm() {
@@ -691,7 +691,7 @@ confirm() {
     ;;
   active)
     local result
-    result=$(omarchy-boot-sync restore-commit || true)
+    result=$(omarchy-boot-sync restore-commit)
     case $result in
     restored:*) notice restored "${result#restored: }" ;;
     failed:*) notice restoreFailed "${result#failed: }" ;;
@@ -704,7 +704,7 @@ confirm() {
 # The newest omarchy-boot-systemd package staging fetched; nothing, and no
 # failure, when there is none.
 cached_package() {
-  ls -t "$STORE"/packages/omarchy-boot-systemd-*.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sed -n 1p || true
+  ls -t "$STORE"/packages/omarchy-boot-systemd-*.pkg.tar.* 2>/dev/null | grep -v '\.sig$' | sed -n 1p
 }
 
 # Snapshots without a boot image were taken while Limine booted the machine.
@@ -744,7 +744,7 @@ finalize() {
       return 1
     fi
     if omarchy-pkg-present limine && LC_ALL=C pacman -Qi limine | grep -qx 'Required By *: None'; then
-      pacman -R --noconfirm limine >/dev/null || true
+      pacman -R --noconfirm limine >/dev/null
     fi
     rm -f "$hooks_dir/95-omarchy-boot-trial.hook" "$hooks_dir/99-omarchy-limine.hook"
     state_set backend systemd-boot
@@ -787,7 +787,7 @@ finalize() {
     rm -rf "$ESP/EFI/limine" "$ESP/limine.conf" "$ESP/limine.conf.old" "$ESP/limine.conf.bak" "$ESP/limine_history"
     # limine-snapper-sync's copies of boot files, per machine.
     rm -rf "$ESP/$(cat "$MACHINE_ID_FILE")/limine_history"
-    rmdir "$ESP/$(cat "$MACHINE_ID_FILE")" 2>/dev/null || true
+    rmdir "$ESP/$(cat "$MACHINE_ID_FILE")" 2>/dev/null
     rm -f "$ESP"/EFI/Linux/omarchy_*.efi "$ESP/EFI/Linux/$(cat "$MACHINE_ID_FILE")"_*.efi
     # Limine's binary, whichever version: another system's loader stays.
     if [[ -f $ESP/$FALLBACK ]] && grep -qa '[Ll]imine' "$ESP/$FALLBACK"; then
@@ -892,8 +892,8 @@ install_fresh() {
     install -Dm644 "$LOADER_SOURCE" "$ESP/$FALLBACK"
   fi
 
-  systemctl enable omarchy-boot-confirm.service >/dev/null 2>&1 || true
-  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1 || true
+  systemctl enable omarchy-boot-confirm.service >/dev/null 2>&1
+  systemctl --global enable omarchy-boot-notify.service >/dev/null 2>&1
 
   if ((register)); then
     num=$(loader_entry) || die "The firmware refused a boot entry for systemd-boot."
@@ -903,13 +903,13 @@ install_fresh() {
   state_set phase active
   state_set installed "$(date +%s)"
   # Windows on this ESP shows in the menu from the first boot.
-  omarchy-boot-sync windows || true
+  omarchy-boot-sync windows
 
   # In the installer's chroot nothing may stay mounted inside the new root; it
   # mounts the store from fstab when it boots.
   if systemd-detect-virt --chroot -q; then
-    umount "$TOP" 2>/dev/null || true
-    ((store_was_mounted)) || umount "$STORE" 2>/dev/null || true
+    umount "$TOP" 2>/dev/null
+    ((store_was_mounted)) || umount "$STORE" 2>/dev/null
   fi
 }
 
@@ -933,9 +933,9 @@ revert() {
   if [[ -n $entry && -n $order ]]; then
     set_boot_order "$order" || die "Could not restore the firmware boot order. Switch state was kept."
   fi
-  efibootmgr --quiet --delete-bootnext 2>/dev/null || true
+  efibootmgr --quiet --delete-bootnext 2>/dev/null
   if [[ -n $created ]]; then
-    efibootmgr --quiet --delete-bootnum --bootnum "$created" 2>/dev/null || true
+    efibootmgr --quiet --delete-bootnum --bootnum "$created" 2>/dev/null
   fi
 
   restore_esp
@@ -948,15 +948,15 @@ revert() {
     rm -f "$file"
   done
   [[ -f $STORE/backup/kernel-cmdline ]] && cp -a "$STORE/backup/kernel-cmdline" /etc/kernel/cmdline
-  systemctl disable omarchy-boot-confirm.service >/dev/null 2>&1 || true
+  systemctl disable omarchy-boot-confirm.service >/dev/null 2>&1
 
-  umount "$STORE" 2>/dev/null || true
+  umount "$STORE" 2>/dev/null
   sed -i '/^# Omarchy boot images (omarchy-boot-switch)$/d; /[[:space:]]\/var\/lib\/omarchy\/boot[[:space:]]/d' /etc/fstab
   systemctl daemon-reload
   mkdir -p "$TOP"
   mountpoint -q "$TOP" || mount -t btrfs -o subvolid=5 "$(root_device)" "$TOP"
   [[ -d $TOP/@omarchy-boot ]] && btrfs -q subvolume delete "$TOP/@omarchy-boot" >/dev/null
-  umount "$TOP" 2>/dev/null || true
+  umount "$TOP" 2>/dev/null
   say "Omarchy boots with Limine again."
 }
 

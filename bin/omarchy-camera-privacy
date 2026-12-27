@@ -64,7 +64,7 @@ if [[ -n ${XDG_RUNTIME_DIR:-} && -d $XDG_RUNTIME_DIR && -O $XDG_RUNTIME_DIR ]]; 
 else
   lock_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
   mkdir -p "$lock_dir"
-  chmod 700 "$lock_dir" 2>/dev/null || true
+  chmod 700 "$lock_dir" 2>/dev/null
 fi
 lock_file="$lock_dir/omarchy-camera-privacy.lock"
 exec 9>"$lock_file"
@@ -86,7 +86,7 @@ if [[ $state == "off" ]]; then
     if [[ $action == "sync" ]]; then
       set_privacy_led 1
     else
-      set_privacy_led 1 2>/dev/null || true
+      set_privacy_led 1 2>/dev/null
     fi
   fi
   if [[ $action == "osd" ]]; then
@@ -97,7 +97,7 @@ else
     if [[ $action == "sync" ]]; then
       set_privacy_led 0
     else
-      set_privacy_led 0 2>/dev/null || true
+      set_privacy_led 0 2>/dev/null
     fi
   fi
   if [[ $action == "osd" ]]; then

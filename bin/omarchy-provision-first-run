@@ -41,14 +41,14 @@ FIRST_RUN_DONE="first-run-user"
 if omarchy-done check "$FIRST_RUN_DONE" && (( force == 0 )); then
   recovery_key_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/disk-recovery-key"
   if [[ -f $recovery_key_file && ! -L $recovery_key_file && -s $recovery_key_file ]]; then
-    omarchy-notification-wait || true
-    bash "$OMARCHY_PATH/install/user/first-run/disk-recovery-key.sh" || true
+    omarchy-notification-wait
+    bash "$OMARCHY_PATH/install/user/first-run/disk-recovery-key.sh"
   fi
   echo "First-run already complete."
   exit 0
 fi
 
-omarchy-provision-user "${finalize_user_args[@]}" || true
+omarchy-provision-user "${finalize_user_args[@]}"
 
 mkdir -p "$state_dir"
 

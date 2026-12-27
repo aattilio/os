@@ -41,7 +41,7 @@ if [[ -f $user_config_file ]]; then
     rm "$backup_config_file"
   else
     echo -e "\e[31mReplaced $user_config_file with new Omarchy default.\nSaved backup as ${backup_config_file}.\n\n\e[32mChanges:\e[0m"
-    diff "$user_config_file" "$backup_config_file" || true
+    diff "$user_config_file" "$backup_config_file"
   fi
 else
   cp -f "$default_config_file" "$user_config_file"

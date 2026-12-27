@@ -61,7 +61,7 @@ if [[ $kernel_eligible != "true" ]]; then
   fi
   rm -f "$sleep_conf" "$udev_rules"
   if [[ $had_rules == "true" && -d $run_udev_dir ]]; then
-    udevadm control --reload >/dev/null 2>&1 || true
+    udevadm control --reload >/dev/null 2>&1
   fi
   exit 0
 fi
@@ -107,10 +107,10 @@ chmod 0644 "$tmp_rules"
 mv -f "$tmp_rules" "$udev_rules"
 
 if [[ -d $run_udev_dir ]]; then
-  udevadm control --reload >/dev/null 2>&1 || true
+  udevadm control --reload >/dev/null 2>&1
   for dev in 0004:00:00.0 0004:01:00.0; do
     if [[ -d $pci_devices_dir/$dev ]]; then
-      udevadm trigger --action=change --sysname-match="$dev" --subsystem-match=pci >/dev/null 2>&1 || true
+      udevadm trigger --action=change --sysname-match="$dev" --subsystem-match=pci >/dev/null 2>&1
     fi
   done
 fi

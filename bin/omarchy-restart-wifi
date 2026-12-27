@@ -7,7 +7,7 @@ echo -e "Unblocking wifi...\n"
 rfkill unblock wifi
 nmcli networking on
 nmcli radio wifi on
-nmcli device wifi rescan 2>/dev/null || true
+nmcli device wifi rescan 2>/dev/null
 rfkill list wifi || exit $?
 
 hard_blocks=$(LC_ALL=C rfkill --raw --noheadings --output HARD list wifi) || exit $?

@@ -105,8 +105,8 @@ retire_mise() {
   if mise_retired; then
     return 0
   fi
-  mise rm -g "$legacy_tool" >/dev/null 2>&1 || true
-  mise uninstall --all "$legacy_tool" >/dev/null 2>&1 || true
+  mise rm -g "$legacy_tool" >/dev/null 2>&1
+  mise uninstall --all "$legacy_tool" >/dev/null 2>&1
   if mise_retired; then
     return 0
   fi
@@ -132,7 +132,7 @@ forget_legacy() {
   for saved in "$HOME/.local/bin"/.hermes-before-desktop.*/hermes; do
     if saved_wrapper "$saved"; then
       rm -f "$saved"
-      rmdir "${saved%/hermes}" 2>/dev/null || true
+      rmdir "${saved%/hermes}" 2>/dev/null
     fi
   done
 }
@@ -188,7 +188,7 @@ on_path() {
 }
 
 shadowing_hermes() {
-  type -P hermes || true
+  type -P hermes
 }
 
 # The installer writes the marker last, so it is the one thing that says a
@@ -418,6 +418,6 @@ settle_path || exit 1
 # terminal and reports to the journal.
 if [[ $set_up == "true" ]]; then
   echo "Matching Hermes to the current theme once it is set up..."
-  systemctl --user stop omarchy-hermes-theme.service 2>/dev/null || true
+  systemctl --user stop omarchy-hermes-theme.service 2>/dev/null
   systemd-run --user --quiet --collect --unit=omarchy-hermes-theme omarchy-theme-set-hermes --wait
 fi

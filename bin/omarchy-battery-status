@@ -100,8 +100,8 @@ upower_threshold_end=$(awk '/charge-end-threshold:/ { gsub(/%/, "", $2); print i
 upower_threshold_enabled=$(awk '/charge-threshold-enabled:/ { print tolower($2); exit }' <<<"$battery_info")
 upower_threshold_supported=$(awk '/charge-threshold-supported:/ { print tolower($2); exit }' <<<"$battery_info")
 
-sysfs_threshold_end=$(read_sysfs_number "$battery_path/charge_control_end_threshold" || true)
-sysfs_threshold_start=$(read_sysfs_number "$battery_path/charge_control_start_threshold" || true)
+sysfs_threshold_end=$(read_sysfs_number "$battery_path/charge_control_end_threshold")
+sysfs_threshold_start=$(read_sysfs_number "$battery_path/charge_control_start_threshold")
 
 # Sysfs charge_control_end_threshold is the kernel's ground truth: UPower 1.91+
 # prints hwdb defaults (e.g. 75/80%) in `upower -i` even when ChargeThresholdEnabled
@@ -226,8 +226,8 @@ if [[ $shell_output == "true" ]]; then
 
   health=$(compute_health "$energy_full" "$energy_full_design" "$upower_capacity")
   if [[ -z $health ]]; then
-    sysfs_full=$(read_sysfs_number "$battery_path/energy_full" || read_sysfs_number "$battery_path/charge_full" || true)
-    sysfs_design=$(read_sysfs_number "$battery_path/energy_full_design" || read_sysfs_number "$battery_path/charge_full_design" || true)
+    sysfs_full=$(read_sysfs_number "$battery_path/energy_full" || read_sysfs_number "$battery_path/charge_full")
+    sysfs_design=$(read_sysfs_number "$battery_path/energy_full_design" || read_sysfs_number "$battery_path/charge_full_design")
     health=$(compute_health "$sysfs_full" "$sysfs_design" "")
   fi
   [[ -n $health ]] && printf 'health\t%s\n' "${health}%"
@@ -238,7 +238,7 @@ if [[ $shell_output == "true" ]]; then
   # The Surface Pro 11's battery manager firmware keeps no count and reads 0;
   # the Surface EC has it, and microsoft-surface-pro-11-support writes it here.
   if [[ -z $cycles || $cycles == "0" ]]; then
-    surface_cycles=$(read_sysfs_number "$surface_battery_dir/cycle-count" || true)
+    surface_cycles=$(read_sysfs_number "$surface_battery_dir/cycle-count")
     [[ -z $surface_cycles ]] || cycles=$surface_cycles
   fi
 
@@ -271,7 +271,7 @@ if [[ $shell_output == "true" ]]; then
     if [[ -z $sysfs_threshold_end && $upower_threshold_enabled == "yes" ]] || { [[ -n $threshold_end ]] && (( threshold_end < 100 )); }; then
       limit_state="on"
     elif [[ $limit_mode == "firmware" ]] && command -v busctl >/dev/null 2>&1; then
-      if [[ $(busctl get-property org.freedesktop.UPower "$battery" org.freedesktop.UPower.Device ChargeThresholdEnabled 2>/dev/null || true) == "b true" ]]; then
+      if [[ $(busctl get-property org.freedesktop.UPower "$battery" org.freedesktop.UPower.Device ChargeThresholdEnabled 2>/dev/null) == "b true" ]]; then
         limit_state="on"
       elif [[ -f $battery_state_dir/top-up-once ]]; then
         limit_state="once"
@@ -365,7 +365,7 @@ if [[ $shell_output == "true" ]]; then
           sysfs_energy_uwh=$(( sysfs_energy_uwh + s_e_now ))
           (( ++sysfs_bat_count ))
         elif s_c_now=$(read_sysfs_number "$supply/charge_now"); then
-          s_v_design=$(read_sysfs_number "$supply/voltage_min_design" || read_sysfs_number "$supply/voltage_now" || true)
+          s_v_design=$(read_sysfs_number "$supply/voltage_min_design" || read_sysfs_number "$supply/voltage_now")
           if [[ -n ${s_v_design:-} ]] && (( s_v_design > 0 )); then
             sysfs_energy_uwh=$(( sysfs_energy_uwh + (s_c_now * s_v_design) / 1000000 ))
             (( ++sysfs_bat_count ))

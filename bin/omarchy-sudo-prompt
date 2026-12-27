@@ -18,7 +18,7 @@ command=("$program" "${@:2}")
 if [[ -n ${WAYLAND_DISPLAY:-} && ! -e ${XDG_RUNTIME_DIR:-}/omarchy-tiny ]]; then
   # The dialog says OMARCHY_SUDO_REASON over the command it runs.
   if [[ -n ${OMARCHY_SUDO_REASON:-} ]]; then
-    omarchy-shell -q omarchy.polkit expect "${command[*]}" "$OMARCHY_SUDO_REASON" &>/dev/null || true
+    omarchy-shell -q omarchy.polkit expect "${command[*]}" "$OMARCHY_SUDO_REASON" &>/dev/null
   fi
   exec pkexec "${command[@]}"
 else

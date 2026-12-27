@@ -8,12 +8,12 @@ echo "Removing Tailscale..."
 omarchy-tailscale-bridge list | cut -f1 | while read -r tailnet; do
   omarchy-tailscale-bridge remove "$tailnet"
 done
-"${OMARCHY_SUDO:-sudo}" bash -ec "tailscale down 2>/dev/null || true
-systemctl disable --now tailscaled.service 2>/dev/null || true
+"${OMARCHY_SUDO:-sudo}" bash -ec "tailscale down 2>/dev/null
+systemctl disable --now tailscaled.service 2>/dev/null
 omarchy-pkg-drop tailscale" || exit
-systemctl --user disable --now omarchy-tailscale-receive.service 2>/dev/null || true
+systemctl --user disable --now omarchy-tailscale-receive.service 2>/dev/null
 omarchy-plugin-disable omarchy.tailscale
-omarchy-webapp-remove "Tailscale" 2>/dev/null || true
+omarchy-webapp-remove "Tailscale" 2>/dev/null
 
 echo ""
 echo "Tailscale has been removed."

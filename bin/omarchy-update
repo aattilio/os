@@ -128,7 +128,7 @@ notify_authorization_lost() {
   omarchy-notification-send -u critical --sticky --transient \
     "$(omarchy-i18n update.authExpiredTitle)" \
     "$(omarchy-i18n update.authExpiredBody)" \
-    >/dev/null 2>&1 || true
+    >/dev/null 2>&1
 }
 
 # Ask for the password once, then keep sudo's timestamp fresh so long package
@@ -142,8 +142,8 @@ authorize_update() {
     return
   fi
   if [[ -n $sudo_keepalive_pid ]]; then
-    kill "$sudo_keepalive_pid" 2>/dev/null || true
-    wait "$sudo_keepalive_pid" 2>/dev/null || true
+    kill "$sudo_keepalive_pid" 2>/dev/null
+    wait "$sudo_keepalive_pid" 2>/dev/null
     sudo_keepalive_pid=""
   fi
   sudo true || return 1
@@ -164,7 +164,7 @@ authorize_update() {
       kill -0 "$update_pid" 2>/dev/null || exit 0
       if ! sudo -n true 2>/dev/null; then
         kill -0 "$update_pid" 2>/dev/null || exit 0
-        : >"$lost_file" 2>/dev/null || true
+        : >"$lost_file" 2>/dev/null
         notify_authorization_lost
         exit 1
       fi
@@ -184,7 +184,7 @@ ensure_update_authorization() {
   if [[ -n $sudo_keepalive_dir && -e $sudo_keepalive_dir/lost ]]; then
     authorize_update
   elif ! sudo -n true 2>/dev/null; then
-    [[ -z $sudo_keepalive_dir ]] || : >"$sudo_keepalive_dir/lost" 2>/dev/null || true
+    [[ -z $sudo_keepalive_dir ]] || : >"$sudo_keepalive_dir/lost" 2>/dev/null
     notify_authorization_lost
     authorize_update
   fi
@@ -193,13 +193,13 @@ ensure_update_authorization() {
 end_update_authorization() {
   [[ $update_pkexec == 1 ]] && return 0
   if [[ -n $sudo_keepalive_pid ]]; then
-    kill "$sudo_keepalive_pid" 2>/dev/null || true
-    wait "$sudo_keepalive_pid" 2>/dev/null || true
+    kill "$sudo_keepalive_pid" 2>/dev/null
+    wait "$sudo_keepalive_pid" 2>/dev/null
     sudo_keepalive_pid=""
   fi
   if [[ -n $sudo_keepalive_dir ]]; then
     if [[ -e $sudo_keepalive_dir/lost ]]; then
-      omarchy-notification-dismiss "$(omarchy-i18n update.authExpiredTitle)" >/dev/null 2>&1 || true
+      omarchy-notification-dismiss "$(omarchy-i18n update.authExpiredTitle)" >/dev/null 2>&1
     fi
     rm -rf "$sudo_keepalive_dir"
     sudo_keepalive_dir=""
@@ -378,7 +378,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
   else
     ensure_update_authorization
     if omarchy-migrate --pending >/dev/null; then
-      omarchy-restart-shell || true
+      omarchy-restart-shell
     fi
     migrate_args=()
     if [[ $update_strict == 1 ]]; then
@@ -422,7 +422,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
       -name 'restart-*-required' -print -quit 2>/dev/null) ]]; then
       services_deferred=1
     fi
-    omarchy-restart-shell || true
+    omarchy-restart-shell
     if [[ -f $HOME/.config/omarchy/hooks/post-update ]] ||
       [[ -n $(/usr/bin/find "$HOME/.config/omarchy/hooks/post-update.d" -type f \
         ! -name '*.sample' -print -quit 2>/dev/null) ]]; then
@@ -486,7 +486,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
 
   # A hidden browser would otherwise run the version it started with until logout.
   # Optional too: a browser slow to close must not skip boot verification.
-  omarchy-restart-browser --quiet || true
+  omarchy-restart-browser --quiet
 
   fi
   if (( migration_status != 0 )); then
@@ -496,7 +496,7 @@ if [[ -n ${OMARCHY_SOURCE_PATH:-} || ${1:-} == "-y" ]] || omarchy-update-confirm
   # The last sudo-capable step: the boot files every package step left, AUR
   # packages' initramfs rebuilds included, must be shown to boot the updated
   # system. Until it passes, the update neither finishes nor offers a reboot.
-  if [[ -n $(omarchy-lifecycle-dispatch --resolve update-verify 2>/dev/null || true) ]]; then
+  if [[ -n $(omarchy-lifecycle-dispatch --resolve update-verify 2>/dev/null) ]]; then
     ensure_update_authorization
   fi
   boot_verified=0

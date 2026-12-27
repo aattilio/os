@@ -121,8 +121,8 @@ set_tokyo_night_colors() {
 # install media preset, else English.
 initial_language() {
   local code=""
-  [[ -r $LANGUAGE_FILE ]] && { read -r code <"$LANGUAGE_FILE" || true; }
-  [[ -n $code || ! -r $LANGUAGE_MARKER ]] || read -r code <"$LANGUAGE_MARKER" || true
+  [[ -r $LANGUAGE_FILE ]] && { read -r code <"$LANGUAGE_FILE"; }
+  [[ -n $code || ! -r $LANGUAGE_MARKER ]] || read -r code <"$LANGUAGE_MARKER"
   jq -e --arg code "$code" 'has($code)' "$OMARCHY_PATH/default/i18n/locales.json" >/dev/null 2>&1 || code=en
   omarchy_form_use_language "$code"
 }
@@ -252,7 +252,7 @@ wait_console_stable() {
   local max_samples="${1:-100}" quiet_samples="${2:-15}"
   local previous="" current="" quiet=0 i
   for ((i = 0; i < max_samples; i++)); do
-    current=$(console_signature 2>/dev/null || true)
+    current=$(console_signature 2>/dev/null)
     if [[ -n $current && $current == "$previous" ]]; then
       quiet=$((quiet + 1))
       (( quiet >= quiet_samples )) && return 0
@@ -331,7 +331,7 @@ phase_band() {
 
 setup_progress() {
   local phase lo hi tau t span floor work completed
-  phase=$(cat "$STATE_FILE" 2>/dev/null || true)
+  phase=$(cat "$STATE_FILE" 2>/dev/null)
   [[ -n $phase ]] || phase=account
 
   if [[ $phase != "$SETUP_PHASE" ]]; then
@@ -350,7 +350,7 @@ setup_progress() {
 
   work=0
   if [[ $phase == "finalize" ]] && (( FINALIZE_TOTAL > 0 )); then
-    completed=$(grep -cE '] (Completed|Failed): ' "$LOG_FILE" 2>/dev/null || true)
+    completed=$(grep -cE '] (Completed|Failed): ' "$LOG_FILE" 2>/dev/null)
     [[ $completed =~ ^[0-9]+$ ]] || completed=0
     (( FINALIZE_BASE < 0 )) && FINALIZE_BASE=$completed
     completed=$((completed - FINALIZE_BASE))
@@ -504,20 +504,20 @@ greeter_screen() {
     # Guard both: `kill` returns non-zero if ttfx already exited (crash, or a
     # resize race), and `wait` reports ttfx's kill signal (143) — either would
     # abort provisioning under `set -e` and drop straight to the login screen.
-    kill "$anim" 2>/dev/null || true
-    wait "$anim" 2>/dev/null || true
+    kill "$anim" 2>/dev/null
+    wait "$anim" 2>/dev/null
     anim=""
   }
 
   # Let the console settle before the first paint, then size the font to it.
-  wait_console_stable 100 15 || true
+  wait_console_stable 100 15
   fit_console_font
-  wait_console_stable 30 5 || true
+  wait_console_stable 30 5
 
   trap 'resized=1' WINCH
 
   _greeter_draw
-  drawn_sig=$(console_signature 2>/dev/null || true)
+  drawn_sig=$(console_signature 2>/dev/null)
 
   # Wait for Return, but keep watching the geometry. On any resize (SIGWINCH or
   # a changed signature) tear the animation down, settle, re-fit the font, and
@@ -527,15 +527,15 @@ greeter_screen() {
     if IFS= read -r -t 0.2 _ </dev/tty; then
       break
     fi
-    cur_sig=$(console_signature 2>/dev/null || true)
+    cur_sig=$(console_signature 2>/dev/null)
     if (( resized )) || [[ -n $cur_sig && $cur_sig != "$drawn_sig" ]]; then
       _greeter_kill_anim
-      stty sane </dev/tty 2>/dev/null || true
-      wait_console_stable 50 5 || true
+      stty sane </dev/tty 2>/dev/null
+      wait_console_stable 50 5
       fit_console_font
-      wait_console_stable 30 5 || true
+      wait_console_stable 30 5
       _greeter_draw
-      drawn_sig=$(console_signature 2>/dev/null || true)
+      drawn_sig=$(console_signature 2>/dev/null)
       # Clear last so the font-fitting's own SIGWINCHes don't re-trigger a redraw.
       resized=0
     fi
@@ -546,7 +546,7 @@ greeter_screen() {
   # ttfx leaves the tty in raw/no-echo mode when killed; restore it or the gum
   # prompts in the keyboard step that follows silently die. Then clear the
   # leftover animation frame.
-  stty sane </dev/tty 2>/dev/null || true
+  stty sane </dev/tty 2>/dev/null
   printf '%s%s%s' "$RESET" "$CLEAR" "$SHOW_CURSOR"
   # The form's font again, for whatever comes next, a failure to start included.
   fit_console_font
@@ -933,7 +933,7 @@ configure_timezone() {
     # Fallback only if the zone file exists, so a bad zone can't point
     # /etc/localtime at nothing and break every localtime read afterward.
     [[ -e /usr/share/zoneinfo/$timezone ]] &&
-      ln -sf "/usr/share/zoneinfo/$timezone" /etc/localtime 2>&1 || true
+      ln -sf "/usr/share/zoneinfo/$timezone" /etc/localtime 2>&1
   fi
   configure_wireless_regdom
   configure_region
@@ -965,10 +965,10 @@ configure_region() {
     printf '%s\n' "$region" >"$marker"
   fi
   # The region's Node and npm mirrors, as an install would have set them.
-  PATH="$OMARCHY_PATH/bin:$PATH" bash "$OMARCHY_PATH/install/config/region.sh" 2>&1 || true
+  PATH="$OMARCHY_PATH/bin:$PATH" bash "$OMARCHY_PATH/install/config/region.sh" 2>&1
   # Re-render pacman for the region using the single local repository.
   if [[ -x $OMARCHY_PATH/bin/omarchy-apply-pacman ]]; then
-    "$OMARCHY_PATH/bin/omarchy-apply-pacman" "${OMARCHY_REGION_TARGET:-/}" 2>&1 || true
+    "$OMARCHY_PATH/bin/omarchy-apply-pacman" "${OMARCHY_REGION_TARGET:-/}" 2>&1
   fi
 }
 
@@ -979,7 +979,7 @@ configure_region() {
 configure_wireless_regdom() {
   bash "$OMARCHY_PATH/install/hardware/set-wireless-regdom.sh" 2>&1 || return 0
   if omarchy-cmd-present set-wireless-regdom; then
-    set-wireless-regdom 2>&1 || true
+    set-wireless-regdom 2>&1
   fi
 }
 
@@ -1057,7 +1057,7 @@ limine_auto_unlock_drop() {
   else
     log_step "the boot image rebuild failed during re-key; the staged key is gone, so no auto-unlock is restored"
   fi
-  rebuild_boot_images || true
+  rebuild_boot_images
   return 1
 }
 
@@ -1171,7 +1171,7 @@ limine_entries_stale() {
   local esp machine_id
   [[ $(boot_backend) != systemd-boot ]] || return 1
   esp=$(esp_path)
-  machine_id=$(cat /etc/machine-id 2>/dev/null || true)
+  machine_id=$(cat /etc/machine-id 2>/dev/null)
   [[ -f $esp/limine.conf && -n $machine_id ]] || return 1
   ! awk -v id="$machine_id" '
     /^\/[^\/]/ { mine = 0 }
@@ -1201,7 +1201,7 @@ reset_limine_config() {
     return 0
   fi
 
-  machine_id=$(cat /etc/machine-id 2>/dev/null || true)
+  machine_id=$(cat /etc/machine-id 2>/dev/null)
   if [[ -f $esp/limine.conf ]]; then
     # Same rewrite as omarchy-system-factory-reset, keyed to this identity:
     # this machine's entry keeps only its header, and any copy after the first
@@ -1239,7 +1239,7 @@ cleanup_oem_state() {
     "$PROVISIONING_DIR/luks-calibration.json" "$REKEY_STATE"
 
   rm -f /etc/systemd/system/multi-user.target.wants/omarchy-provision-owner.service
-  systemctl daemon-reload 2>/dev/null || true
+  systemctl daemon-reload 2>/dev/null
 }
 
 # The provisioning work, backgrounded under the progress screen. Phase writes
@@ -1442,18 +1442,18 @@ record_finished_icon() {
   local width height cell="" pixels mode=""
   # The console's visible size: its mode, as "U:1280x800p-0", else its whole
   # framebuffer, which can be allocated taller.
-  { read -r mode </sys/class/graphics/fb0/modes; } 2>/dev/null || true
+  { read -r mode </sys/class/graphics/fb0/modes; } 2>/dev/null
   if [[ $mode =~ ^[A-Z]:([0-9]+)x([0-9]+) ]]; then
     width=${BASH_REMATCH[1]} height=${BASH_REMATCH[2]}
   else
     { IFS=, read -r width height </sys/class/graphics/fb0/virtual_size; } 2>/dev/null || return 0
   fi
   [[ $width =~ ^[0-9]+$ && $height =~ ^[0-9]+$ ]] || return 0
-  cell=$(omarchy_kmscon_cell_size "$KMSCON_STATE/kmscon.log") || true
+  cell=$(omarchy_kmscon_cell_size "$KMSCON_STATE/kmscon.log")
   # shellcheck disable=SC2086 # the cell's two numbers, or none
   pixels=$(progress_icon_pixels "$width" "$height" $cell) || return 0
   # Whole or not at all, as the painter reads it once it is there.
-  echo "$width $height $pixels $username" >"$FINISHED_ICON.new" && mv -f "$FINISHED_ICON.new" "$FINISHED_ICON" || true
+  echo "$width $height $pixels $username" >"$FINISHED_ICON.new" && mv -f "$FINISHED_ICON.new" "$FINISHED_ICON"
 }
 
 # Once kmscon has gone, the console would show until the login takes the
@@ -1472,7 +1472,7 @@ show_finished_icon() {
   owner=$(python3 -I "$OMARCHY_PATH/default/py/provision-owner-finished-icon.py" "$console" "$FINISHED_ICON" "$FINISHED_ICON_GO" "${ICON_MASK[@]}" 2>>"$LOG_FILE"
   ) || return 0
   home=$(getent passwd "$owner" | cut -d: -f6) && [[ -n $home ]] &&
-    runuser -u "$owner" -- install -D -m 644 "$FINISHED_ICON.png" "$home/.local/state/omarchy/setup-cover.png" || true
+    runuser -u "$owner" -- install -D -m 644 "$FINISHED_ICON.png" "$home/.local/state/omarchy/setup-cover.png"
   rm -f "$FINISHED_ICON.png"
 }
 
@@ -1507,7 +1507,7 @@ main() {
       painter=$!
       omarchy_kmscon "$KMSCON_STATE/kmscon.log" "$keymap" "$language" "" "$0"
       touch "$FINISHED_ICON_GO"
-      wait "$painter" || true
+      wait "$painter"
     done
     exit 0
   fi

@@ -61,5 +61,5 @@ if [[ $redraw == "true" ]]; then
 fi
 
 DISPLAY_NAME=$(sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' <<<"$SET_NAME")
-omarchy-notification-send -u low -g 󰠱 "$(omarchy-i18n icons.removed)" "$DISPLAY_NAME" || true
+omarchy-notification-send -u low -g 󰠱 "$(omarchy-i18n icons.removed)" "$DISPLAY_NAME"
 echo "Removed $SET_NAME"

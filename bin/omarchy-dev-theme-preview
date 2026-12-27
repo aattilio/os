@@ -196,7 +196,7 @@ apply_terminal_osc() {
       ;;
   esac
 
-  omarchy_tool omarchy-theme-osc "$colors_file" || true
+  omarchy_tool omarchy-theme-osc "$colors_file"
 }
 
 swatch() {

@@ -160,6 +160,6 @@ rm -f "$omarchy_image_initramfs_baseline" "$omarchy_image_boot_rebuild"
 rm -f "$omarchy_image_systemd_dir/multi-user.target.wants/$omarchy_image_unit"
 rm -f "$omarchy_image_queue"
 if (( EUID == 0 )); then
-  systemctl daemon-reload 2>/dev/null || true
+  systemctl daemon-reload 2>/dev/null
 fi
 echo "Deferred hardware setup is complete"

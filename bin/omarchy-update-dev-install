@@ -89,7 +89,7 @@ if [[ -n $source_status ]]; then
   exit 1
 fi
 
-downstream_remote=$("$source_remote_helper" "$source_path" || true)
+downstream_remote=$("$source_remote_helper" "$source_path")
 if [[ -z $downstream_remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote in $source_path." >&2
   exit 1

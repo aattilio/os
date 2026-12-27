@@ -31,7 +31,7 @@ relay_bin="$script_dir/omarchy-camera-relay"
 guard_bin="$script_dir/omarchy-camera-guard"
 
 action="${1:-status}"
-shift || true
+shift
 
 dt_matches() {
   local want
@@ -227,9 +227,9 @@ case "$action" in
       echo "No camera tuning installed."
       exit 0
     fi
-    systemctl --user disable --now "$guard_unit_name" "$relay_unit_name" >/dev/null 2>&1 || true
+    systemctl --user disable --now "$guard_unit_name" "$relay_unit_name" >/dev/null 2>&1
     rm -f "$env_file" "$relay_unit" "$guard_unit"
-    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user daemon-reload >/dev/null 2>&1
     echo "Camera tuning removed."
     ;;
 
@@ -351,14 +351,14 @@ case "$action" in
 
     systemctl --user daemon-reload &&
       systemctl --user enable "$relay_unit_name" "$guard_unit_name" &&
-      { systemctl --user reset-failed "$relay_unit_name" >/dev/null 2>&1 || true; } &&
+      { systemctl --user reset-failed "$relay_unit_name" >/dev/null 2>&1; } &&
       systemctl --user restart "$relay_unit_name" || {
       echo "Couldn't start $relay_unit_name" >&2
       exit 1
     }
     # Guard stands down with ExecCondition exit 1 on libcamera >= 0.8.0, so a
     # skipped restart is expected and not an error.
-    systemctl --user restart "$guard_unit_name" >/dev/null 2>&1 || true
+    systemctl --user restart "$guard_unit_name" >/dev/null 2>&1
 
     # If WirePlumber was already running before the relay opened the v4l2loopback
     # output side, it may still hold the initial output-only view. Restart it once
@@ -366,7 +366,7 @@ case "$action" in
     target_label="${card_label:-Front Camera}"
     if systemctl --user is-active --quiet wireplumber.service 2>/dev/null &&
       ! pipewire_source_present "$target_label"; then
-      systemctl --user try-restart wireplumber.service >/dev/null 2>&1 || true
+      systemctl --user try-restart wireplumber.service >/dev/null 2>&1
       for _ in {1..20}; do
         pipewire_source_present "$target_label" && break
         sleep 0.25

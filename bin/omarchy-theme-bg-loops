@@ -22,11 +22,11 @@ case ${1:-} in
   on | off)
     mkdir -p "$(dirname "$CONFIG")"
     printf '[loops]\nmode = "%s"\n' "$1" >"$CONFIG"
-    owe reload-config >/dev/null 2>&1 || true
+    owe reload-config >/dev/null 2>&1
     ;;
   auto)
     rm -f "$CONFIG"
-    owe reload-config >/dev/null 2>&1 || true
+    owe reload-config >/dev/null 2>&1
     ;;
   *)
     echo "Usage: omarchy-theme-bg-loops [on|off|auto]" >&2

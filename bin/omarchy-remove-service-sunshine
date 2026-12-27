@@ -13,7 +13,7 @@ HYPR_AUTOSTART_FILE="$HOME/.config/hypr/autostart.lua"
 HYPR_AUTOSTART_ENTRY='o.launch_on_start("sunshine")'
 
 delete_ufw_rule() {
-  sudo ufw --force delete "$@" >/dev/null 2>&1 || true
+  sudo ufw --force delete "$@" >/dev/null 2>&1
 }
 
 close_ufw_port_for_private_lans() {
@@ -60,9 +60,9 @@ disable_hyprland_autostart() {
 }
 
 echo "Removing Sunshine..."
-systemctl --user disable --now sunshine 2>/dev/null || true
+systemctl --user disable --now sunshine 2>/dev/null
 omarchy-pkg-drop sunshine
-omarchy-webapp-remove "$SUNSHINE_ADMIN_APP" 2>/dev/null || true
+omarchy-webapp-remove "$SUNSHINE_ADMIN_APP" 2>/dev/null
 disable_hyprland_autostart
 close_ufw_ports
 

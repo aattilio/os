@@ -33,7 +33,7 @@ for attempt in {1..20}; do
   sleep 0.1
 done
 if [[ ! -S "$XDG_RUNTIME_DIR/omarchy-ssh-agent/ssh-agent" ]]; then
-  systemctl --user disable --now omarchy-ssh-agent.service 2>/dev/null || true
+  systemctl --user disable --now omarchy-ssh-agent.service 2>/dev/null
   echo "Omarchy SSH agent did not create its socket; the existing agent remains enabled." >&2
   exit 1
 fi
@@ -64,7 +64,7 @@ SSH_ASKPASS=/usr/bin/omarchy-ssh-askpass
 SSH_ASKPASS_REQUIRE=prefer
 EOF
 
-dbus-update-activation-environment --systemd SSH_AUTH_SOCK SSH_ASKPASS SSH_ASKPASS_REQUIRE 2>/dev/null || true
+dbus-update-activation-environment --systemd SSH_AUTH_SOCK SSH_ASKPASS SSH_ASKPASS_REQUIRE 2>/dev/null
 systemctl --user set-environment \
   "SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/omarchy-ssh-agent/ssh-agent" \
   SSH_ASKPASS=/usr/bin/omarchy-ssh-askpass \
@@ -76,8 +76,8 @@ if [[ -n $staged ]]; then
   staged=""
 fi
 
-systemctl --user disable --now gcr-ssh-agent.socket 2>/dev/null || true
-systemctl --user stop gcr-ssh-agent.service 2>/dev/null || true
+systemctl --user disable --now gcr-ssh-agent.socket 2>/dev/null
+systemctl --user stop gcr-ssh-agent.service 2>/dev/null
 rm -f "$config_home/environment.d/90-gcr-ssh-agent.conf"
 echo ""
 echo "SSH agent has been enabled. Log out and back in to make it available everywhere."

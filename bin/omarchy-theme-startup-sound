@@ -30,6 +30,6 @@ for sound in "$HOME"/.local/state/omarchy/current/theme/startup.{mp3,ogg,wav}; d
   done
 
   # Two seconds and the time it takes to get going. Being cut off is no failure.
-  timeout 2.5 pw-play --volume=0.25 "$sound" &>/dev/null || true
+  timeout 2.5 pw-play --volume=0.25 "$sound" &>/dev/null
   exit
 done

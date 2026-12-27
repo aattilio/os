@@ -141,4 +141,4 @@ for icon in "$ICONS/$PREFIX"*.svg; do
   [[ -n ${icons[${icon##*/}]:-} ]] || rm -f "$icon"
 done
 
-update-desktop-database "$APPLICATIONS" 2>/dev/null || true
+update-desktop-database "$APPLICATIONS" 2>/dev/null
