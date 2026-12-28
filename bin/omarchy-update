@@ -263,7 +263,12 @@ cleanup_update() {
       >/dev/null 2>&1
     echo ""
     echo -e "\033[0;31m$(omarchy-i18n update.logPath /tmp/omarchy-update.log)\033[0m"
-    tail -n 80 /tmp/omarchy-update.log 2>/dev/null || true
+    if [[ -f /tmp/omarchy-update.log ]]; then
+      tail -n 80 /tmp/omarchy-update.log 2>/dev/null
+    fi
+    echo ""
+    echo -e "\033[0;33mL'aggiornamento è fallito. Premi INVIO per chiudere il terminale.\033[0m"
+    read -r _
   fi
   exit "$status"
 }
