@@ -94,6 +94,13 @@ initialize_state_boundary() {
   caller_uid="$EUID"
   [[ $caller_uid =~ ^[0-9]+$ ]] || return 1
 
+# When re-execed through pkexec (EUID == 0), use the original user's UID so
+# state files are checked against the correct owner rather than root.
+if [[ $caller_uid == 0 && -n ${PKEXEC_UID:-} ]]; then
+  caller_uid="$PKEXEC_UID"
+fi
+
+
   if [[ -n ${XDG_RUNTIME_DIR:-} ]]; then
     runtime_directory_is_private "$XDG_RUNTIME_DIR" "$caller_uid" || fail_state_boundary
     state_base="$XDG_RUNTIME_DIR"
