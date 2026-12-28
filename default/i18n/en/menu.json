@@ -489,9 +489,6 @@
     "label": "Dictation",
     "title": "Default Dictation"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "setup.default.dictation.hex": {
     "label": "Hex"
   },
@@ -955,9 +952,6 @@
   },
   "remove.ai.desktop.claude": {
     "label": "Claude Desktop"
-  },
-  "remove.dictation.dictate": {
-    "label": "Omarchy"
   },
   "remove.dictation.hex": {
     "label": "Hex"
