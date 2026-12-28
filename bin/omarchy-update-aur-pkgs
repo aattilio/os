@@ -152,12 +152,12 @@ if (( ${#eligible_explicit[@]} > 0 )); then
     yay_args=(-Sua --noconfirm --cleanafter --ignore "$ignore_pkgs")
     if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
       if [[ -z ${OMARCHY_UPDATE_PKEXEC_SUDO:-} || ! -x $OMARCHY_UPDATE_PKEXEC_SUDO ]]; then
-        echo "Error: pkexec AUR updates require an explicit sudo adapter." >&2
+        echo "Error: pkexec AUR updates require an explicit pkexec adapter." >&2
         exit 1
       fi
-      # yay otherwise looks up sudo itself. Give it the same explicit pkexec
+      # yay otherwise looks up pkexec itself. Give it the same explicit pkexec
       # adapter used by the rest of the update instead of a password prompt.
-      yay_args+=(--sudo "$OMARCHY_UPDATE_PKEXEC_SUDO")
+      yay_args+=(--pkexec "$OMARCHY_UPDATE_PKEXEC_SUDO")
     fi
     yay "${yay_args[@]}" || exit 1
     echo

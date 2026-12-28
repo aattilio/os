@@ -23,16 +23,16 @@ fi
 
 # Render the local templates plus this machine's regional additions as the
 # caller, so root only copies finished files. The scratch directory goes on
-# every exit, including a failed render, a refused sudo prompt, or a signal.
+# every exit, including a failed render, a refused pkexec prompt, or a signal.
 rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
 "$OMARCHY_PATH/bin/omarchy-apply-pacman" --render "$rendered"
 
 echo "Setting local package repositories..."
-sudo cp -f /etc/pacman.conf /etc/pacman.conf.bak
-sudo cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
-sudo cp -f "$rendered/pacman.conf" /etc/pacman.conf
-sudo cp -f "$rendered/mirrorlist" /etc/pacman.d/mirrorlist
+pkexec cp -f /etc/pacman.conf /etc/pacman.conf.bak
+pkexec cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+pkexec cp -f "$rendered/pacman.conf" /etc/pacman.conf
+pkexec cp -f "$rendered/mirrorlist" /etc/pacman.d/mirrorlist
 rm -rf "$rendered"
 
 # Allow user customization of /etc/pacman.conf before the upgrade runs, so

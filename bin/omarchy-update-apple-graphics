@@ -108,5 +108,5 @@ echo -e "\e[32m\n$(omarchy-i18n update.appleGraphics "${stock_gpu[*]}" "${target
 # other aarch64 machines.
 if ! omarchy-update-pacman -S --needed --noconfirm --ask=4 "${targets[@]}"; then
   fail_swap "$(omarchy-i18n update.appleGraphicsFailed "${stock_gpu[*]}" "${targets[*]}" "$pkgver")" \
-    "$(omarchy-i18n update.appleGraphicsRetry "sudo pacman -S --needed ${targets[*]}")"
+    "$(omarchy-i18n update.appleGraphicsRetry "pkexec pacman -S --needed ${targets[*]}")"
 fi

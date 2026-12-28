@@ -17,7 +17,7 @@ run_as_root() {
   if (( EUID == 0 )); then
     "$@"
   else
-    sudo "$@"
+    pkexec "$@"
   fi
 }
 

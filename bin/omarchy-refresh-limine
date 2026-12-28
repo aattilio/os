@@ -9,23 +9,23 @@ set -e
 if [[ $(omarchy-boot-backend) != "limine" ]]; then
   echo "There is no active Limine config to reset"
 else
-  # Authorize before conditional sudo tests because sudo -v can still prompt with passwordless sudo.
-  sudo true
+  # Authorize before conditional pkexec tests because sudo -v can still prompt with passwordless sudo.
+  pkexec true
 
   legacy_uki="/boot/EFI/Linux/$(cat /etc/machine-id)_linux.efi"
 
-  if sudo test -f /boot/EFI/Linux/omarchy_linux.efi && sudo test -f "$legacy_uki"; then
+  if pkexec test -f /boot/EFI/Linux/omarchy_linux.efi && pkexec test -f "$legacy_uki"; then
     echo "Cleanup extra UKI"
-    sudo rm -f "$legacy_uki"
+    pkexec rm -f "$legacy_uki"
   fi
   echo "Resetting limine config"
 
-  if sudo test -f /boot/limine.conf; then
-    sudo mv /boot/limine.conf /boot/limine.conf.bak
+  if pkexec test -f /boot/limine.conf; then
+    pkexec mv /boot/limine.conf /boot/limine.conf.bak
   fi
 
-  sudo cp "$OMARCHY_PATH/default/limine/limine.conf" /boot/limine.conf
+  pkexec cp "$OMARCHY_PATH/default/limine/limine.conf" /boot/limine.conf
 
-  sudo limine-update
-  sudo limine-snapper-sync
+  pkexec limine-update
+  pkexec limine-snapper-sync
 fi
