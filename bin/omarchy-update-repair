@@ -1,0 +1,196 @@
+#!/bin/bash
+
+# omarchy:summary=Diagnose and repair common Omarchy update failures
+# omarchy:args=[--check-only] [--fix]
+# omarchy:requires-sudo=true
+
+set -euo pipefail
+
+check_only=0
+fix=0
+while (( $# )); do
+  case $1 in
+    --check-only) check_only=1 ;;
+    --fix) fix=1 ;;
+    -h|--help)
+      echo "Usage: omarchy-update-repair [--check-only] [--fix]"
+      echo
+      echo "Diagnoses common Omarchy update failures and optionally repairs them."
+      echo
+      echo "Options:"
+      echo "  --check-only  Only report problems, do not fix anything"
+      echo "  --fix         Attempt to repair detected problems"
+      echo
+      echo "Without --fix, runs in --check-only mode."
+      exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+if (( check_only == 0 && fix == 0 )); then
+  check_only=1
+fi
+
+problems=()
+fixes=()
+
+say() { printf '%s\n' "$*"; }
+note() { say "  - $*"; }
+
+# --- Preconditions -----------------------------------------------------------
+
+if [[ -z ${OMARCHY_PATH:-} ]]; then
+  echo "Error: OMARCHY_PATH is not set" >&2
+  exit 1
+fi
+
+echo "=== Omarchy Update Repair ==="
+echo
+
+# --- 1: Lock held by another update -----------------------------------------
+
+if omarchy-update-lock held 2>/dev/null; then
+  problems+=("update lock is held by another process")
+  if (( fix )); then
+    if omarchy-update-lock break 2>/dev/null; then
+      fixes+=("broke stale update lock")
+    else
+      problems+=("could not break update lock (another update may be running)")
+    fi
+  fi
+fi
+
+# --- 2: Missing or stale snapshot -------------------------------------------
+
+if omarchy-cmd-present snapper 2>/dev/null; then
+  if ! snapper list-configs >/dev/null 2>&1; then
+    problems+=("snapper is installed but no configs exist")
+    if (( fix )); then
+      if pkexec bash "$OMARCHY_PATH/install/config/snapper.sh" 2>/dev/null; then
+        fixes+=("created snapper configs")
+      else
+        problems+=("could not create snapper configs")
+      fi
+    fi
+  fi
+fi
+
+# --- 3: Stale first-update marker -------------------------------------------
+
+first_update="/var/lib/omarchy/first-update"
+if [[ -f $first_update ]]; then
+  problems+=("stale first-update marker exists")
+  if (( fix )); then
+    if pkexec rm -f "$first_update" 2>/dev/null; then
+      fixes+=("removed stale first-update marker")
+    else
+      problems+=("could not remove first-update marker")
+    fi
+  fi
+fi
+
+# --- 4: Pending restart-required markers ------------------------------------
+
+restart_markers=$(find "$HOME/.local/state/omarchy" -maxdepth 1 -name 'restart-*-required' -print 2>/dev/null || true)
+if [[ -n $restart_markers ]]; then
+  problems+=("pending service restart markers found")
+  if (( fix )); then
+    while IFS= read -r marker; do
+      if pkexec rm -f "$marker" 2>/dev/null; then
+        fixes+=("removed restart marker: $(basename "$marker")")
+      else
+        problems+=("could not remove restart marker: $(basename "$marker")")
+      fi
+    done <<<"$restart_markers"
+  fi
+fi
+
+# --- 5: Boot verification not registered ------------------------------------
+
+if [[ -z $(omarchy-lifecycle-dispatch --resolve update-verify 2>/dev/null) ]]; then
+  problems+=("no boot verification platform package registered")
+  # Not auto-fixable: requires installing the platform boot package
+fi
+
+# --- 6: Update log exists from a previous failed run ------------------------
+
+if [[ -f /tmp/omarchy-update.log ]]; then
+  log_size=$(stat -c %s /tmp/omarchy-update.log 2>/dev/null || echo 0)
+  if (( log_size > 0 )); then
+    problems+=("previous update log exists at /tmp/omarchy-update.log ($log_size bytes)")
+    if (( fix )); then
+      if rm -f /tmp/omarchy-update.log 2>/dev/null; then
+        fixes+=("removed stale update log")
+      else
+        problems+=("could not remove stale update log")
+      fi
+    fi
+  fi
+fi
+
+# --- 7: Migrations pending --------------------------------------------------
+
+if omarchy-cmd-present omarchy-migrate 2>/dev/null; then
+  if omarchy-migrate --pending >/dev/null 2>&1; then
+    problems+=("pending Omarchy migrations")
+    if (( fix )); then
+      echo "Pending migrations require interactive completion; run 'omarchy update' to apply them."
+    fi
+  fi
+fi
+
+# --- 8: AUR updates pending -------------------------------------------------
+
+if omarchy-cmd-present omarchy-update-aur-pkgs 2>/dev/null; then
+  if omarchy-update-aur-pkgs --pending >/dev/null 2>&1; then
+    problems+=("pending AUR package updates")
+    if (( fix )); then
+      echo "Pending AUR updates require interactive completion; run 'omarchy update' to apply them."
+    fi
+  fi
+fi
+
+# --- 9: mise updates pending ------------------------------------------------
+
+if omarchy-cmd-present mise 2>/dev/null; then
+  if mise outdated >/dev/null 2>&1; then
+    problems+=("outdated mise tools")
+    if (( fix )); then
+      echo "Outdated mise tools require interactive completion; run 'omarchy update mise' to apply them."
+    fi
+  fi
+fi
+
+# --- Report -----------------------------------------------------------------
+
+echo
+if (( ${#problems[@]} == 0 )); then
+  echo "No problems detected. Your update setup looks healthy."
+  exit 0
+fi
+
+echo "Problems found (${#problems[@]}):"
+for p in "${problems[@]}"; do
+  note "$p"
+done
+
+echo
+
+if (( fix )); then
+  if (( ${#fixes[@]} == 0 )); then
+    echo "No automatic fixes were applied. Remaining problems require manual intervention:"
+    echo "  - Run 'omarchy update' to complete pending migrations/AUR/mise updates"
+    echo "  - Check /tmp/omarchy-update.log for details of the last failed update"
+    exit 1
+  fi
+  echo "Fixes applied (${#fixes[@]}):"
+  for f in "${fixes[@]}"; do
+    note "$f"
+  done
+  echo
+  echo "Run 'omarchy update' to retry the update."
+  exit 0
+else
+  echo "Run 'omarchy-update-repair --fix' to attempt automatic repairs."
+  exit 1
+fi

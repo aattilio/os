@@ -1,0 +1,56 @@
+#!/bin/bash -p
+
+# omarchy:summary=Run multiple commands through a single pkexec authorization
+# omarchy:args=<command> [args...] [-- <command> [args...] ...]
+# omarchy:hidden=true
+
+# One pkexec dialog per script execution: every command after the first --
+# separator (or every positional argument group) runs inside a single
+# pkexec bash -c, so polkit prompts exactly once per script run.
+if [[ $- != *p* ]]; then
+  echo "Refusing an unsafe Bash startup." >&2
+  exit 126
+fi
+
+set -euo pipefail
+
+if (( $# == 0 )); then
+  echo "Usage: omarchy-pkexec-batch <command> [args...] [-- <command> [args...] ...]" >&2
+  exit 2
+fi
+
+# Collect command groups separated by -- into a single script.
+groups=()
+current=()
+while (( $# )); do
+  if [[ $1 == "--" ]]; then
+    groups+=("${current[@]}")
+    current=()
+    shift
+  else
+    current+=("$1")
+    shift
+  fi
+done
+if (( ${#current[@]} > 0 )); then
+  groups+=("${current[@]}")
+fi
+
+if (( ${#groups[@]} == 0 )); then
+  echo "Usage: omarchy-pkexec-batch <command> [args...] [-- <command> [args...] ...]" >&2
+  exit 2
+fi
+
+# Build a single bash -c script: each group runs sequentially, and the last
+# non-zero exit becomes the batch exit code. Commands are NUL-joined so that
+# arguments with spaces or special characters survive intact.
+script_parts=()
+for group in "${groups[@]}"; do
+  # Serialize the group's argv into a shell-safe single string.
+  serialized=$(printf '%s\0' "${group[@]}" | jq -Rsc 'split("\u0000")[:-1] | map(@sh) | join(" ")')
+  script_parts+=("$serialized")
+done
+
+script=$(IFS='; '; echo "${script_parts[*]}")
+
+pkexec bash -c "$script"
