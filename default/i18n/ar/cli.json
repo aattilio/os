@@ -556,7 +556,7 @@
   "theme.noBackground": "لم يُعثر على خلفية للسمة",
   "theme.notAppliedEverywhere": "لم تُطبَّق السمة في كل مكان",
   "theme.removed": "أُزيلت السمة",
-  "theme.repoPlaceholder": "URL مستودع Git (https أو git@host:org/repo.git)",
+  "theme.repoPlaceholder": "اسم السمة، أو رابط مستودع git (https أو git@host:org/repo.git)",
   "themeSync.disabled": "عُطّلت مزامنة سمة Herdr",
   "themeSync.enabled": "فُعّلت مزامنة سمة Herdr",
   "time.now": "%1  ·  %2  ·  الأسبوع %3",

@@ -535,7 +535,7 @@
   "theme.noBackground": "Tēmai nav atrasts neviens fons",
   "theme.notAppliedEverywhere": "Tēma nav lietota visur",
   "theme.removed": "Tēma noņemta",
-  "theme.repoPlaceholder": "Git krātuves URL (https vai git@host:org/repo.git)",
+  "theme.repoPlaceholder": "Tēmas nosaukums vai git repozitorija URL (https vai git@host:org/repo.git)",
   "themeSync.disabled": "Herdr tēmu sinhronizācija izslēgta",
   "themeSync.enabled": "Herdr tēmu sinhronizācija ieslēgta",
   "time.now": "%1  ·  %2  ·  %3. nedēļa",

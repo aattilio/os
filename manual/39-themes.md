@@ -1,6 +1,6 @@
 # Themes
 
-A theme sets the colors and background of the whole system at once. Omarchy comes with twenty-three beautiful themes. You can select between them via _Appearance > Theme > Choose_ in the Omarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
+A theme sets the colors and background of the whole system at once. Omarchy comes with twenty-eight beautiful themes. You can select between them via _Appearance > Theme > Choose_ in the Omarchy menu (`Super + Space`) or hop directly to the theme selector using `Super + Ctrl + T`.
 
 Press `Delete` in the theme picker or choose _Remove > Theme_ to remove a theme from your choices. Bundled themes can be brought back from _Appearance > Restore Theme_.
 
@@ -9,7 +9,9 @@ Press `Delete` in the theme picker or choose _Remove > Theme_ to remove a theme 
 
 Themes have a set of background images that you can pick between using `Super + Ctrl + W`. See [backgrounds](40-backgrounds.md) for adding your own.
 
-You can find even more themes on [the extra themes page](https://omarchy.org/themes/) or even [make your own theme](43-making-your-own-theme.md).
+_Vintage Machines_ is a card of its own near the end. Press `Enter` to open it and pick from _Omarchy 95_, _Omadore 64_, _Omiga Workbench_, _Omac OS 9_ and _Omac OS X_, which turn the whole desktop into another computer, with their own icons, pointers, titlebars, bar, screensaver and lock screen. `Escape` goes back.
+
+The last card, _More themes_, opens the themes made by the community on [themes.omarchy.org](https://themes.omarchy.org). Type to search, and press `Enter` to install the one you've picked and switch to it. _Appearance > Theme > Update_ gets their newest versions. You can also [make your own theme](43-making-your-own-theme.md).
 
 ### Mouse cursors
 

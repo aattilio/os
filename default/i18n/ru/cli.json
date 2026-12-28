@@ -542,7 +542,7 @@
   "theme.noBackground": "Фон для темы не найден",
   "theme.notAppliedEverywhere": "Тема применена не везде",
   "theme.removed": "Тема удалена",
-  "theme.repoPlaceholder": "URL репозитория Git (https или git@host:org/repo.git)",
+  "theme.repoPlaceholder": "Название темы или URL git-репозитория (https или git@host:org/repo.git)",
   "themeSync.disabled": "Синхронизация темы Herdr выключена",
   "themeSync.enabled": "Синхронизация темы Herdr включена",
   "time.now": "%1  ·  %2  ·  Неделя %3",

@@ -535,7 +535,7 @@
   "theme.noBackground": "No s'ha trobat cap fons per al tema",
   "theme.notAppliedEverywhere": "El tema no s'ha aplicat a tot arreu",
   "theme.removed": "Tema eliminat",
-  "theme.repoPlaceholder": "URL del repositori Git (https o git@host:org/repo.git)",
+  "theme.repoPlaceholder": "Nom del tema, o URL del repositori git (https o git@host:org/repo.git)",
   "themeSync.disabled": "Sincronització de tema de Herdr desactivada",
   "themeSync.enabled": "Sincronització de tema de Herdr activada",
   "time.now": "%1  ·  %2  ·  Setmana %3",
