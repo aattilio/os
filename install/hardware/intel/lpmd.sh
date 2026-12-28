@@ -10,7 +10,7 @@ if omarchy-hw-intel && omarchy-battery-present; then
       printf '%s\n' intel_lpmd.service >>"$OMARCHY_SERVICE_QUEUE_FILE"
     else
       omarchy-pkg-add intel-lpmd
-      sudo systemctl enable intel_lpmd.service
+      pkexec systemctl enable intel_lpmd.service
     fi
 
     # Models whose intel_lpmd config uses Mode=0 cgroup confinement can pin the

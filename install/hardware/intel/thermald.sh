@@ -12,7 +12,7 @@ if omarchy-hw-intel && [[ ! -e /sys/devices/platform/thinkpad_acpi/dytc_lapmode 
       printf '%s\n' thermald.service >>"$OMARCHY_SERVICE_QUEUE_FILE"
     else
       omarchy-pkg-add thermald
-      sudo systemctl enable thermald.service
+      pkexec systemctl enable thermald.service
     fi
   fi
 fi

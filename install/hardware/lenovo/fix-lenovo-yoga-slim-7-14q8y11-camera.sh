@@ -13,9 +13,9 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree lenovo,yoga-slim7
     # An image's first boot runs this after boot loaded modules and finishes
     # without rebooting, so load v4l2loopback now for omarchy-camera-tuning.
     if omarchy-pkg-present lenovo-yoga-slim-7-14q8y11-support; then
-      sudo modprobe v4l2loopback || true
-      sudo udevadm control --reload-rules || true
-      sudo udevadm trigger --subsystem-match=dma_heap || true
+      pkexec modprobe v4l2loopback || true
+      pkexec udevadm control --reload-rules || true
+      pkexec udevadm trigger --subsystem-match=dma_heap || true
     fi
   else
     OMARCHY_PKG_DEFER=1 omarchy-pkg-add lenovo-yoga-slim-7-14q8y11-support

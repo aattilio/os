@@ -33,8 +33,8 @@ CONF
   # An image's first boot runs this after boot loaded modules and finishes
   # without rebooting, so load v4l2loopback now for omarchy-camera-tuning.
   if [[ ${OMARCHY_IMAGE_DEFERRED_HARDWARE:-} == "1" ]] && omarchy-pkg-present samsung-galaxy-book4-edge-16-support; then
-    sudo modprobe v4l2loopback || true
-    sudo udevadm control --reload-rules || true
-    sudo udevadm trigger --subsystem-match=dma_heap || true
+    pkexec modprobe v4l2loopback || true
+    pkexec udevadm control --reload-rules || true
+    pkexec udevadm trigger --subsystem-match=dma_heap || true
   fi
 fi

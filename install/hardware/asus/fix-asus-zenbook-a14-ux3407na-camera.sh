@@ -12,9 +12,9 @@ if omarchy-hw-aarch64-qualcomm && omarchy-hw-match-device-tree asus,zenbook-a14-
     # An image's first boot runs this after boot loaded modules and finishes
     # without rebooting, so load v4l2loopback now for omarchy-camera-tuning.
     if omarchy-pkg-present asus-zenbook-a14-ux3407na-support; then
-      sudo modprobe v4l2loopback || true
-      sudo udevadm control --reload-rules || true
-      sudo udevadm trigger --subsystem-match=dma_heap || true
+      pkexec modprobe v4l2loopback
+      pkexec udevadm control --reload-rules
+      pkexec udevadm trigger --subsystem-match=dma_heap
     fi
   else
     OMARCHY_PKG_DEFER=1 omarchy-pkg-add asus-zenbook-a14-ux3407na-support

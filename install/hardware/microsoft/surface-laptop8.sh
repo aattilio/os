@@ -60,9 +60,9 @@ CONF
   # without rebooting, so load the camera relay's loopback webcam now for
   # omarchy-camera-tuning.
   if [[ ${OMARCHY_IMAGE_DEFERRED_HARDWARE:-} == "1" ]] && omarchy-pkg-present microsoft-surface-laptop-8-support; then
-    sudo modprobe v4l2loopback || true
-    sudo udevadm control --reload-rules || true
-    sudo udevadm trigger --subsystem-match=dma_heap || true
+    pkexec modprobe v4l2loopback || true
+    pkexec udevadm control --reload-rules || true
+    pkexec udevadm trigger --subsystem-match=dma_heap || true
   fi
 
   # USB4 docks: the router firmware is copied out of the Windows USB4 driver;
