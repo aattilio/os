@@ -535,7 +535,7 @@
   "theme.noBackground": "Aucun arrière-plan trouvé pour le thème",
   "theme.notAppliedEverywhere": "Thème non appliqué partout",
   "theme.removed": "Thème supprimé",
-  "theme.repoPlaceholder": "URL du dépôt Git (https ou git@host:org/repo.git)",
+  "theme.repoPlaceholder": "Nom du thème, ou URL du dépôt git (https ou git@host:org/repo.git)",
   "themeSync.disabled": "Synchro de thème Herdr désactivée",
   "themeSync.enabled": "Synchro de thème Herdr activée",
   "time.now": "%1  ·  %2  ·  Semaine %3",

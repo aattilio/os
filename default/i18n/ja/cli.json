@@ -521,7 +521,7 @@
   "theme.noBackground": "テーマの壁紙が見つかりませんでした",
   "theme.notAppliedEverywhere": "テーマがすべてに適用されていません",
   "theme.removed": "テーマを削除しました",
-  "theme.repoPlaceholder": "Git リポジトリ URL (https または git@host:org/repo.git)",
+  "theme.repoPlaceholder": "テーマ名、または git リポジトリ URL (https または git@host:org/repo.git)",
   "themeSync.disabled": "Herdrテーマ同期を無効にしました",
   "themeSync.enabled": "Herdrテーマ同期を有効にしました",
   "time.now": "%1  ·  %2  ·  第%3週",
