@@ -16,7 +16,7 @@ echo "Enabling the NordVPN daemon and adding you to its group..."
 omarchy-apply-app-setup nordvpn
 
 echo "Adding user to nordvpn group..."
-sudo usermod -aG nordvpn "$current_user"
+pkexec usermod -aG nordvpn "$current_user"
 
 echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
 

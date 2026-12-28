@@ -127,7 +127,7 @@ case $platform:$operation in
 esac
 
 # Checked once the platform registers the operation, so an installer run with
-# sudo still works where the hook is a no-op.
+# pkexec still works where the hook is a no-op.
 if listed "$operation" "${user_operations[@]}" && (( EUID == 0 )); then
   echo "Error: $operation runs as the user, never as root" >&2
   exit 1

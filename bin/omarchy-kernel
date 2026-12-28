@@ -8,7 +8,7 @@
 set -euo pipefail
 
 # Root only runs system tools, so pin PATH away from a dev checkout that a dev
-# link may have put on sudo's secure_path. sudo and pkexec drop the caller's
+# link may have put on sudo's secure_path. pkexec and pkexec drop the caller's
 # environment, so the override only reaches root from root (the tests).
 if (( EUID == 0 )); then
   export PATH=${OMARCHY_KERNEL_ROOT_PATH:-/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin}
@@ -169,7 +169,7 @@ set_kernel() {
 
   if [[ -t 0 ]]; then
     echo "Switching default kernel to $kernel..."
-    sudo "$self" set "$kernel"
+    pkexec "$self" set "$kernel"
     omarchy-state set reboot-required
     echo "$kernel will boot after the next restart."
   else
