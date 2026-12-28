@@ -131,6 +131,29 @@ notify_authorization_lost() {
     >/dev/null 2>&1
 }
 
+# Read a password from the terminal, echoing one bullet per character like
+# pkexec, without relying on sudo's pwfeedback (which only shows asterisks).
+read_omarchy_update_password() {
+  local prompt=$1 password="" char
+  printf '%s' "$prompt" >/dev/tty
+  while IFS= read -rsn1 char </dev/tty; do
+    if [[ -z $char ]]; then
+      printf '\n' >/dev/tty
+      break
+    fi
+    if [[ $char == $'\177' || $char == $'\b' ]]; then
+      if [[ -n $password ]]; then
+        password=${password%?}
+        printf '\b \b' >/dev/tty
+      fi
+      continue
+    fi
+    password+=$char
+    printf '•' >/dev/tty
+  done
+  printf '%s' "$password"
+}
+
 # Ask for the password once, then keep sudo's timestamp fresh so long package
 # downloads, migrations, hooks, and mise never outlast it and prompt again.
 # Authorize by running a command rather than sudo -v: under the default
@@ -146,7 +169,26 @@ authorize_update() {
     wait "$sudo_keepalive_pid" 2>/dev/null
     sudo_keepalive_pid=""
   fi
-  sudo true || return 1
+  # When a terminal is available, read the password ourselves so it shows one
+  # bullet per character, like pkexec, instead of sudo's asterisks (pwfeedback).
+  if [[ -t 0 && -t 1 && -c /dev/tty ]]; then
+    if ! sudo -n true 2>/dev/null; then
+      local password="" tries=0
+      while (( tries < 3 )); do
+        tries=$((tries + 1))
+        password=$(read_omarchy_update_password "[sudo] password for $USER: ")
+        if printf '%s\n' "$password" | sudo -S -p '' true 2>/dev/null; then
+          unset password
+          break
+        fi
+        unset password
+        printf 'Sorry, try again.\n' >/dev/tty
+      done
+      sudo -n true 2>/dev/null || return 1
+    fi
+  else
+    sudo true || return 1
+  fi
   end_update_authorization
 
   sudo_keepalive_dir=$(mktemp -d) || return 1
@@ -216,6 +258,15 @@ cleanup_update() {
   fi
   [[ -z $local_runtime_update_installer ]] || rm -f "$local_runtime_update_installer"
   [[ -z $record_tmp ]] || rm -f -- "$record_tmp"
+  if (( status != 0 )); then
+    omarchy-notification-send -u critical --sticky --transient \
+      "$(omarchy-i18n update.notifyFailedTitle)" \
+      "$(omarchy-i18n update.notifyFailedBody)" \
+      >/dev/null 2>&1
+    echo ""
+    echo -e "\033[0;31m$(omarchy-i18n update.logPath /tmp/omarchy-update.log)\033[0m"
+    tail -n 80 /tmp/omarchy-update.log 2>/dev/null || true
+  fi
   exit "$status"
 }
 
@@ -230,6 +281,7 @@ if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
     script_command='unset SHELL; '
   fi
   script_command+="$(printf '%q ' "$0" "$@"); exit \$?"
+  rm -f -- "/tmp/omarchy-update.log"
   exec env OMARCHY_UPDATE_LOGGED=1 SHELL=/usr/bin/bash script -qefc "$script_command" "/tmp/omarchy-update.log"
 fi
 
@@ -241,7 +293,7 @@ if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
   omarchy-local-update-verify "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA"
 fi
 
-trap 'echo ""; echo -e "\033[0;31m$(omarchy-i18n update.failed)\n\n$(omarchy-i18n update.failedReview)\n\n$(omarchy-i18n update.failedHelp https://omarchy.org/discord)\033[0m"' ERR
+trap 'echo ""; echo -e "\033[0;31m$(omarchy-i18n update.failed)\n\n$(omarchy-i18n update.failedReview)\n\n$(omarchy-i18n update.logPath /tmp/omarchy-update.log)\033[0m"' ERR
 trap cleanup_update EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
