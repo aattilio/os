@@ -96,6 +96,11 @@ priv_target() {
 priv() {
   local action="$1"
   shift
+
+  # Authorize once with pkexec; all subsequent pkexec calls reuse the cached
+  # polkit authorization (no second dialog).
+  pkexec true
+
   if [[ $action != write_compose && $action != remove ]] && ! docker_needs_sudo; then
     # Bring-up normally runs directly for a docker-group user, but recreating
     # the protected bind anchors after reboot (or migrating an old compose)

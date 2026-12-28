@@ -23,6 +23,10 @@ fi
 # Without the boot commands (an older install), snapshots work as on Limine.
 backend=$(omarchy-boot-backend 2>/dev/null || echo limine)
 
+# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
+# polkit authorization (no second dialog).
+pkexec true
+
 # The snapshot the running system was booted from, if any.
 booted_snapshot() {
   sed -n 's#.*rootflags=[^ ]*subvol=[^ ,]*/\.snapshots/\([0-9]*\)/snapshot.*#\1#p' /proc/cmdline

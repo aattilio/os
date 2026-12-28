@@ -167,6 +167,10 @@ set_kernel() {
   local self=/usr/bin/omarchy-kernel
   [[ -x $self ]] || self=$OMARCHY_PATH/bin/omarchy-kernel
 
+  # Authorize once with pkexec; all subsequent pkexec calls reuse the cached
+  # polkit authorization (no second dialog).
+  pkexec true
+
   if [[ -t 0 ]]; then
     echo "Switching default kernel to $kernel..."
     pkexec "$self" set "$kernel"

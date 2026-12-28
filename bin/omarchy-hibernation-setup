@@ -36,6 +36,10 @@ if [[ $(omarchy-boot-backend) == none ]]; then
   exit 0
 fi
 
+# Authorize once with pkexec; all subsequent pkexec calls in this script reuse
+# the cached polkit authorization (no second dialog).
+pkexec true
+
 MKINITCPIO_CONF="/etc/mkinitcpio.conf.d/omarchy_resume.conf"
 SWAP_FILE="/swap/swapfile"
 RESUME_REBUILD_PENDING="/var/lib/omarchy/hibernation-resume-rebuild"
