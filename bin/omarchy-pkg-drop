@@ -31,6 +31,6 @@ if (( ${#installed[@]} > 0 )); then
     pacman -Rns --noconfirm "${installed[@]}"
   else
     # omarchy-remove-app has no terminal, so it sets the graphical prompt instead
-    "${OMARCHY_SUDO:-sudo}" pacman -Rns --noconfirm "${installed[@]}"
+    "pkexec" pacman -Rns --noconfirm "${installed[@]}"
   fi
 fi
