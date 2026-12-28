@@ -99,6 +99,7 @@ end
 
 hl = setmetatable({
   dsp = proxy(),
+  plugin = { load = function() end },
   bind = function(keys, dispatcher, opts)
     opts = opts or {}
     if opts.description then
@@ -131,6 +132,7 @@ hl = setmetatable({
 })
 
 require("default.hypr.omarchy")
+assert(o.in_window and o.send_app_shortcut and o.universal_copy and o.universal_paste, "the menu bar's Edit entries have nothing to call")
 LUA
 }
 

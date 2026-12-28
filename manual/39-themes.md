@@ -43,7 +43,7 @@ The default set in `/usr/share/omarchy/icons/papercraft/` is a good place to sta
 
 ### Boot and login
 
-The screen that asks for your drive password when the computer starts, and the login screen, follow the theme too. Every time you switch themes, they pick up its background, text, accent, and red colors, so there's no separate unlock design to pick. On Apple Silicon Macs, the drive password screen keeps Omarchy's default look whatever the theme.
+The screen that asks for your drive password when the computer starts, and the login screen, follow the theme too. Every time you switch themes, they pick up its background, text, accent, and red colors, and its own picture in place of the Omarchy logo if it has one, so there's no separate unlock design to pick. A theme can also have a picture for the shutdown screen. On Apple Silicon Macs, the drive password screen keeps Omarchy's default look whatever the theme.
 
 ### The themes
 
