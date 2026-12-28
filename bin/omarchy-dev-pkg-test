@@ -133,5 +133,5 @@ for PKG in "${PKGS[@]}"; do
     echo "Error: no built package found in $package_build_dir" >&2
     exit 1
   fi
-  sudo pacman -U --noconfirm --overwrite='*' "$built_pkg"
+  pkexec pacman -U --noconfirm --overwrite='*' "$built_pkg"
 done

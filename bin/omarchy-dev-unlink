@@ -35,7 +35,7 @@ after reboot. This intentionally does not rewrite the running Hyprland,
 systemd, shell, or app-launcher environment; reboot to make every layer agree.
 
 Removes $sudoers_file, the drop-in that pointed sudo
-at the checkout, so sudo goes back to the packaged omarchy-* immediately,
+at the checkout, so pkexec goes back to the packaged omarchy-* immediately,
 and links every agent harness's Omarchy skills back to the package's.
 
 Use --no-reboot when another command will handle the reboot prompt.
@@ -59,12 +59,12 @@ source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2
   if [[ -n $source_line ]]; then
     printf '%s\n' "$source_line"
   fi
-} | sudo tee /etc/omarchy.conf >/dev/null
+} | pkexec tee /etc/omarchy.conf >/dev/null
 
 # omarchy-dev-link prepended the checkout to sudo's secure_path. Drop it in the
-# same step that drops the checkout, or sudo keeps running a tree nothing else
+# same step that drops the checkout, or pkexec keeps running a tree nothing else
 # points at — and keeps trusting a user-writable directory for root's commands.
-sudo rm -f "$sudoers_file"
+pkexec rm -f "$sudoers_file"
 
 # The command beside this one links the agent skills back to the package:
 # the package's may predate it, and this session's OMARCHY_PATH may name a
