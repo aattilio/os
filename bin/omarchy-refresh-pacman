@@ -28,9 +28,7 @@ rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
 "$OMARCHY_PATH/bin/omarchy-apply-pacman" --render "$rendered"
 
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
 # polkit authorization (no second dialog).
-pkexec true
 
 echo "Setting local package repositories..."
 pkexec cp -f /etc/pacman.conf /etc/pacman.conf.bak

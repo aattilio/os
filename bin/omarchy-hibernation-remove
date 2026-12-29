@@ -20,9 +20,7 @@ if ! gum confirm "Remove hibernation setup?"; then
   exit 0
 fi
 
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
 # polkit authorization (no second dialog).
-pkexec true
 
 # Disable swap if active
 if swapon --show | grep -q "$SWAP_FILE"; then

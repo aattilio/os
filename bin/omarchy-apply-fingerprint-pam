@@ -13,7 +13,7 @@ as_root() {
   if (( EUID == 0 )); then
     "$@"
   else
-    pkexec "$@"
+    sudo "$@"
   fi
 }
 
@@ -27,10 +27,6 @@ as_root() {
 # working across package installs and dev-link — the latter overlays
 # $OMARCHY_PATH trees but leaves /usr/bin untouched.
 fprintd_gate="auth      [success=1 default=ignore] pam_exec.so quiet /usr/bin/omarchy-hw-laptop-closed"
-
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
-# polkit authorization (no second dialog).
-pkexec true
 
 # Configure pkexec
 if ! grep -q pam_fprintd.so /etc/pam.d/sudo; then
