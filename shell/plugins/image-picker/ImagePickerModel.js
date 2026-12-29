@@ -14,7 +14,7 @@ function isGroup(path) {
 
 function labelForPath(path) {
   if (isGroup(path)) return path.slice(6)
-  return nameForPath(path).replace(/[-_]+/g, " ").replace(/\b\w/g, function(match) { return match.toUpperCase() })
+  return nameForPath(path).replace(/[-_]+/g, " ").replace(/\b(os\b|\w)/g, function(match) { return match.toUpperCase() })
 }
 
 // Bundled entries are hidden, including those with a custom overlay.
