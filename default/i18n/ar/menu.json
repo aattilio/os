@@ -1409,7 +1409,7 @@
     "label": "إيقاف وكيل gcr"
   },
   "appearance.voice-effect": {
-    "label": "تأثير Omavoice"
+    "label": "تأثير Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "شرائط متناغمة"
@@ -1418,7 +1418,7 @@
     "label": "هالة الكسوف"
   },
   "setup.default.voice": {
-    "label": "Omavoice",
+    "label": "Omi",
     "title": "الصوت الافتراضي"
   },
   "setup.default.voice.woman": {
@@ -1432,7 +1432,7 @@
     "description": "لا يُفتح القرص إلا على هذا الكمبيوتر، باستخدام شريحة أمان TPM"
   },
   "setup.default.voice-brain": {
-    "label": "عقل Omavoice"
+    "label": "عقل Omi"
   },
   "setup.default.voice.install": {
     "label": "تثبيت"

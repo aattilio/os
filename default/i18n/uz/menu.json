@@ -1409,7 +1409,7 @@
     "label": "gcr agentini o‘chirish"
   },
   "appearance.voice-effect": {
-    "label": "Omavoice effekti"
+    "label": "Omi effekti"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Garmonik lentalar"
@@ -1418,7 +1418,7 @@
     "label": "Tutilish halqasi"
   },
   "setup.default.voice": {
-    "label": "Omavoice",
+    "label": "Omi",
     "title": "Standart ovoz"
   },
   "setup.default.voice.woman": {
@@ -1432,7 +1432,7 @@
     "description": "Disk faqat shu kompyuterda, TPM xavfsizlik chipi orqali ochilsin"
   },
   "setup.default.voice-brain": {
-    "label": "Omavoice miyasi"
+    "label": "Omi miyasi"
   },
   "setup.default.voice.install": {
     "label": "Oʻrnatish"

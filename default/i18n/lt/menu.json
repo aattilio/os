@@ -1409,7 +1409,7 @@
     "label": "Išjungti gcr agentą"
   },
   "appearance.voice-effect": {
-    "label": "Omavoice efektas"
+    "label": "Omi efektas"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Harmoninės juostos"
@@ -1418,7 +1418,7 @@
     "label": "Užtemimo aureolė"
   },
   "setup.default.voice": {
-    "label": "Omavoice",
+    "label": "Omi",
     "title": "Numatytasis balsas"
   },
   "setup.default.voice.woman": {
@@ -1432,7 +1432,7 @@
     "description": "Atrakinti diską tik šiame kompiuteryje naudojant TPM saugos lustą"
   },
   "setup.default.voice-brain": {
-    "label": "Omavoice smegenys"
+    "label": "Omi smegenys"
   },
   "setup.default.voice.install": {
     "label": "Įdiegti"

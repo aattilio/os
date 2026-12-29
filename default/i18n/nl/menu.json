@@ -1409,7 +1409,7 @@
     "label": "gcr-agent uitschakelen"
   },
   "appearance.voice-effect": {
-    "label": "Omavoice-effect"
+    "label": "Omi-effect"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Harmonische linten"
@@ -1418,7 +1418,7 @@
     "label": "Eclipshalo"
   },
   "setup.default.voice": {
-    "label": "Omavoice",
+    "label": "Omi",
     "title": "Standaardstem"
   },
   "setup.default.voice.woman": {
@@ -1435,7 +1435,7 @@
     "description": "Laat de schijf alleen op deze computer openen, via de TPM-beveiligingschip"
   },
   "setup.default.voice-brain": {
-    "label": "Omavoice-brein"
+    "label": "Omi-brein"
   },
   "update.hardware.ram-tuning": {
     "label": "RAM-afstemming",

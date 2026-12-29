@@ -1409,7 +1409,7 @@
     "label": "Lülita gcr-agent välja"
   },
   "appearance.voice-effect": {
-    "label": "Omavoice'i efekt"
+    "label": "Omi efekt"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Harmoonilised paelad"
@@ -1418,7 +1418,7 @@
     "label": "Varjutuse halo"
   },
   "setup.default.voice": {
-    "label": "Omavoice",
+    "label": "Omi",
     "title": "Vaikehääl"
   },
   "setup.default.voice.woman": {
@@ -1432,7 +1432,7 @@
     "description": "Seo ketta avamine ainult selle arvutiga TPM-turvakiibi abil"
   },
   "setup.default.voice-brain": {
-    "label": "Omavoice'i aju"
+    "label": "Omi aju"
   },
   "setup.default.voice.install": {
     "label": "Paigalda"
