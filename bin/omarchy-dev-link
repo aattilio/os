@@ -139,9 +139,7 @@ fi
 conf_file=${OMARCHY_CONF_FILE:-/etc/omarchy.conf}
 source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2>/dev/null | head -n1)
 
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
 # polkit authorization (no second dialog).
-pkexec true
 
 {
   printf 'export OMARCHY_PATH='
