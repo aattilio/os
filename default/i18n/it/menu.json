@@ -355,16 +355,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "Dettatura",
-    "title": "Dettatura predefinita"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "Terminale",
     "title": "Terminale predefinito"
@@ -1002,9 +992,6 @@
   "trigger.toggle.crash-capture-on": {
     "label": "Attiva cattura crash"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1412,7 +1399,7 @@
     "label": "Disattiva agente gcr"
   },
   "appearance.voice-effect": {
-    "label": "Effetto Omi"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Nastri armonici"
@@ -1664,9 +1651,6 @@
   "appearance.sounds.startup.off": {
     "label": "Spento"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1709,5 +1693,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "Tema"
+  },
+  "setup.dictation": {
+    "label": "Dettatura"
+  },
+  "setup.dictation.words": {
+    "label": "Parole"
+  },
+  "setup.dictation.engine": {
+    "label": "Motore",
+    "title": "Motore di dettatura"
+  },
+  "setup.dictation.live": {
+    "label": "In diretta"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }

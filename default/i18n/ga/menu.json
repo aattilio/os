@@ -352,16 +352,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "Deachtú",
-    "title": "Deachtú réamhshocraithe"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "Críochfort",
     "title": "Críochfort réamhshocraithe"
@@ -999,9 +989,6 @@
   "update.kernel": {
     "label": "Eithne"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1409,7 +1396,7 @@
     "label": "Múch Gníomhaire gcr"
   },
   "appearance.voice-effect": {
-    "label": "Éifeacht Omi"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Ribíní Armónacha"
@@ -1661,9 +1648,6 @@
   "appearance.sounds.startup.off": {
     "label": "As"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1706,5 +1690,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "Téama"
+  },
+  "setup.dictation": {
+    "label": "Deachtú"
+  },
+  "setup.dictation.words": {
+    "label": "Focail"
+  },
+  "setup.dictation.engine": {
+    "label": "Inneall",
+    "title": "Inneall Deachtaithe"
+  },
+  "setup.dictation.live": {
+    "label": "Beo"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }

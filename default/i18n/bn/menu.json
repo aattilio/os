@@ -352,16 +352,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "ডিকটেশন",
-    "title": "ডিফল্ট ডিকটেশন"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "টার্মিনাল",
     "title": "ডিফল্ট টার্মিনাল"
@@ -999,9 +989,6 @@
   "update.kernel": {
     "label": "কার্নেল"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1409,7 +1396,7 @@
     "label": "gcr এজেন্ট বন্ধ করুন"
   },
   "appearance.voice-effect": {
-    "label": "Omi এফেক্ট"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "হারমোনিক রিবন"
@@ -1661,9 +1648,6 @@
   "appearance.sounds.startup.off": {
     "label": "বন্ধ"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1706,5 +1690,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "থিম"
+  },
+  "setup.dictation": {
+    "label": "ডিক্টেশন"
+  },
+  "setup.dictation.words": {
+    "label": "শব্দ"
+  },
+  "setup.dictation.engine": {
+    "label": "ইঞ্জিন",
+    "title": "ডিক্টেশন ইঞ্জিন"
+  },
+  "setup.dictation.live": {
+    "label": "লাইভ"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }

@@ -352,16 +352,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "Dictare",
-    "title": "Dictare implicită"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "Terminal",
     "title": "Terminal implicit"
@@ -999,9 +989,6 @@
   "update.kernel": {
     "label": "Kernel"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1409,7 +1396,7 @@
     "label": "Oprește agentul gcr"
   },
   "appearance.voice-effect": {
-    "label": "Efect Omi"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "Panglici armonice"
@@ -1661,9 +1648,6 @@
   "appearance.sounds.startup.off": {
     "label": "Oprit"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1706,5 +1690,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "Temă"
+  },
+  "setup.dictation": {
+    "label": "Dictare"
+  },
+  "setup.dictation.words": {
+    "label": "Cuvinte"
+  },
+  "setup.dictation.engine": {
+    "label": "Motor",
+    "title": "Motor de dictare"
+  },
+  "setup.dictation.live": {
+    "label": "În direct"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }

@@ -352,16 +352,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "الإملاء الصوتي",
-    "title": "الإملاء الصوتي الافتراضي"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "الطرفية",
     "title": "الطرفية الافتراضية"
@@ -999,9 +989,6 @@
   "update.kernel": {
     "label": "النواة"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1409,7 +1396,7 @@
     "label": "إيقاف وكيل gcr"
   },
   "appearance.voice-effect": {
-    "label": "تأثير Omi"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "شرائط متناغمة"
@@ -1661,9 +1648,6 @@
   "appearance.sounds.startup.off": {
     "label": "إيقاف"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1706,5 +1690,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "السمة"
+  },
+  "setup.dictation": {
+    "label": "إملاء صوتي"
+  },
+  "setup.dictation.words": {
+    "label": "كلمات"
+  },
+  "setup.dictation.engine": {
+    "label": "المحرك",
+    "title": "محرك الإملاء الصوتي"
+  },
+  "setup.dictation.live": {
+    "label": "مباشر"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }

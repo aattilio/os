@@ -352,16 +352,6 @@
   "setup.default.browser.zen": {
     "label": "Zen"
   },
-  "setup.default.dictation": {
-    "label": "ඩික්ටේෂනය",
-    "title": "පෙරනිමි ඩික්ටේෂනය"
-  },
-  "setup.default.dictation.superwhisper": {
-    "label": "Superwhisper"
-  },
-  "setup.default.dictation.voxtype": {
-    "label": "Voxtype"
-  },
   "setup.default.terminal": {
     "label": "ටර්මිනලය",
     "title": "පෙරනිමි ටර්මිනලය"
@@ -999,9 +989,6 @@
   "update.kernel": {
     "label": "කර්නලය"
   },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "remove.dictation.hex": {
     "label": "Hex"
   },
@@ -1409,7 +1396,7 @@
     "label": "gcr agent අක්‍රිය කරන්න"
   },
   "appearance.voice-effect": {
-    "label": "Omi ප්‍රයෝගය"
+    "label": "Omi"
   },
   "appearance.voice-effect.ribbons": {
     "label": "හාර්මොනික් රිබන්"
@@ -1661,9 +1648,6 @@
   "appearance.sounds.startup.off": {
     "label": "ඕෆ්"
   },
-  "setup.default.dictation.dictate": {
-    "label": "Omarchy"
-  },
   "remove.dictation.dictate": {
     "label": "Omarchy"
   },
@@ -1706,5 +1690,30 @@
   },
   "appearance.voice-effect.auto": {
     "label": "තේමාව"
+  },
+  "setup.dictation": {
+    "label": "උක්තලේඛනය"
+  },
+  "setup.dictation.words": {
+    "label": "වචන"
+  },
+  "setup.dictation.engine": {
+    "label": "එන්ජිම",
+    "title": "උක්තලේඛන එන්ජිම"
+  },
+  "setup.dictation.live": {
+    "label": "සජීවී"
+  },
+  "setup.dictation.engine.dictate": {
+    "label": "Omarchy"
+  },
+  "setup.dictation.engine.hex": {
+    "label": "Hex"
+  },
+  "setup.dictation.engine.superwhisper": {
+    "label": "Superwhisper"
+  },
+  "setup.dictation.engine.voxtype": {
+    "label": "Voxtype"
   }
 }
