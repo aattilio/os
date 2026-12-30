@@ -73,3 +73,4 @@ The theme picker renders native swatches from each theme's `colors.toml`; themes
 - Lupine — `themes/lupine/colors.toml`
 - Solitude — `themes/solitude/colors.toml`
 - Starship — `themes/starship/colors.toml`
+- Appearance → Theme Blacklist hides or restores bundled and user-installed themes in one multi-select list without deleting files.

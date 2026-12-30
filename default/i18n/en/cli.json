@@ -704,5 +704,6 @@
   "theme.backgroundRemoved": "Background removed",
   "theme.restoreBundledTitle": "Restore bundled theme",
   "theme.removeTitle": "Remove theme",
-  "theme.hidden": "Theme hidden"
+  "theme.hidden": "Theme hidden",
+  "theme.blacklistTitle": "Theme Blacklist"
 }
