@@ -1434,9 +1434,6 @@
     "label": "Disklås",
     "description": "Få disken til kun at åbne på denne computer med dens TPM-sikkerhedschip"
   },
-  "setup.default.voice-brain": {
-    "label": "Omi-hjerne"
-  },
   "update.hardware.ram-tuning": {
     "label": "RAM-tuning",
     "description": "Tilpas zram, reclaim og GPU-hukommelse til installeret RAM"
@@ -1672,5 +1669,42 @@
   },
   "appearance.theme.more": {
     "label": "Mere"
+  },
+  "install.ai.service": {
+    "label": "Tjeneste"
+  },
+  "install.ai.service.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.service.codex": {
+    "label": "Codex"
+  },
+  "install.ai.service.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.service": {
+    "label": "Tjeneste",
+    "title": "Fjern"
+  },
+  "remove.ai.service.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.service.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.service.antigravity": {
+    "label": "Antigravity"
+  },
+  "appearance.voice-effect.orb": {
+    "label": "Kugle"
+  },
+  "appearance.voice-effect.blocks": {
+    "label": "Blokke"
+  },
+  "appearance.voice-effect.bars": {
+    "label": "Bjælker"
+  },
+  "appearance.voice-effect.auto": {
+    "label": "Tema"
   }
 }

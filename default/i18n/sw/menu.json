@@ -1431,9 +1431,6 @@
     "label": "Kufuli ya Diski",
     "description": "Fanya diski ifunguke kwenye kompyuta hii pekee, ukitumia chipu yake ya usalama ya TPM"
   },
-  "setup.default.voice-brain": {
-    "label": "Ubongo wa Omi"
-  },
   "setup.default.voice.install": {
     "label": "Sakinisha"
   },
@@ -1672,5 +1669,42 @@
   },
   "appearance.theme.more": {
     "label": "Zaidi"
+  },
+  "install.ai.service": {
+    "label": "Huduma"
+  },
+  "install.ai.service.claude": {
+    "label": "Claude Code"
+  },
+  "install.ai.service.codex": {
+    "label": "Codex"
+  },
+  "install.ai.service.antigravity": {
+    "label": "Antigravity"
+  },
+  "remove.ai.service": {
+    "label": "Huduma",
+    "title": "Ondoa"
+  },
+  "remove.ai.service.claude": {
+    "label": "Claude Code"
+  },
+  "remove.ai.service.codex": {
+    "label": "Codex"
+  },
+  "remove.ai.service.antigravity": {
+    "label": "Antigravity"
+  },
+  "appearance.voice-effect.orb": {
+    "label": "Tufe"
+  },
+  "appearance.voice-effect.blocks": {
+    "label": "Vitalu"
+  },
+  "appearance.voice-effect.bars": {
+    "label": "Mipau"
+  },
+  "appearance.voice-effect.auto": {
+    "label": "Mandhari"
   }
 }
