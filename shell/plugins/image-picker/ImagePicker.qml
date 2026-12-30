@@ -681,7 +681,11 @@ Item {
 
   Process {
     id: deleteBackgroundProc
-    onExited: {
+    onExited: function(exitCode) {
+      if (exitCode !== 0) {
+        root.deleteSelectionPath = ""
+        Util.notify(Commons.I18n.t("theme.backgroundRemoveFailed"), "", "low")
+      }
       root.refreshBackgroundRows()
       root.refreshCurrentBackground()
     }

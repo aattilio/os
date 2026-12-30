@@ -908,5 +908,6 @@
   "vm.missing": "omamox not found in PATH",
   "vm.offline": "Daemon off — start omamox.service",
   "vm.pullImage": "Pull Omarchy Cloud",
-  "vm.pullingCloud": "Pulling Omarchy Cloud…"
+  "vm.pullingCloud": "Pulling Omarchy Cloud…",
+  "theme.backgroundRemoveFailed": "Could not remove background"
 }
