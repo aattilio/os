@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# omarchy:summary=Read a sudo password with bullet feedback on the terminal
+# omarchy:args=<prompt>
+# omarchy:hidden=true
+
+prompt=${1:-"Password: "}
+[[ -r /dev/tty && -w /dev/tty ]] || exit 1
+
+python3 "$OMARCHY_PATH/default/py/sudo-askpass.py" "$prompt"
