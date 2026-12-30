@@ -55,6 +55,12 @@ may be the base of an upgrade.
   `preview.png` files and `omarchy-theme-preview-generate` stay removed by
   policy. The menu, background action, and legacy image-picker payloads use
   the native switcher/remover; the image carousel has no theme mode.
+- Hide themes with `bin/omarchy-theme-blacklist` (`Appearance → Theme Blacklist`), which multi-selects bundled and user-installed themes without deleting files.
+- Background removal resolves cached theme backgrounds to their source, removes linked user pictures without removing their target, preserves user pictures whose names match theme backgrounds, and notifies on failure.
+- `Remove > Multiple` uses `default/omarchy/remove-catalog.json` to remove several installed entries together.
+- The clipboard manager supports grouped deletion: mark rows with `Ctrl+Space` or `Ctrl+click`, press `Delete` to remove the group, keep single-row deletion in row and preview actions, and use `Shift+Delete` to clear all history.
+- Interactive terminal sudo prompts show one bullet per character through `bin/omarchy-sudo-askpass` and `default/py/sudo-askpass.py`; no sudoers `pwfeedback` file is shipped.
+- Read [`MEMORY.md`](../../MEMORY.md) before starting and follow the workflow guides under `agents/skills/` for upstream PRs, review triage, local cherry-picks, sync recovery and documentation.
 
 ## Verification
 

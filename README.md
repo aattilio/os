@@ -14,6 +14,8 @@ CI merges upstream and my pull requests into `local` every twelve hours. It reso
 
 Directives for this downstream: keep the desktop performant with many windows (measure before fixing); document every open omarchy PR in `plans/ecosystem-inventory.md` and cherry-pick only when aligned; move menus, themes, package lists and configs to declarative data; keep scripts Bash-only with no embedded blocks of other languages. `bin/omarchy-update-local-watch` polls the downstream `local` branch and runs `omarchy-update-dev` when it moves. Enable it with `systemctl --user enable --now omarchy-update-local-watch.service`.
 
+The local desktop adds a multi-select theme blacklist (`Appearance → Theme Blacklist`), grouped clipboard deletion (`Ctrl+Space` or `Ctrl+click` to mark rows, `Delete` to remove the group, `Shift+Delete` to clear all), `Remove > Multiple` for multi-select debloat, fixed background removal for linked and user-theme pictures, and bullet feedback for interactive terminal sudo passwords through `bin/omarchy-sudo-askpass` and `default/py/sudo-askpass.py` without sudoers `pwfeedback`. Start with [`MEMORY.md`](MEMORY.md) for branch layout, current decisions and session handoff, and see the task guides in [`AGENTS.md`](AGENTS.md) and [`agents/skills/`](agents/skills/) for upstream PR lifecycle, review triage, local cherry-picking, sync recovery and documentation upkeep.
+
 Thanks to David Heinemeier Hansson for making Omarchy and for letting people fork it, change it and publish their own version freely. Viva Omarchy, viva DHH.
 
 ## License

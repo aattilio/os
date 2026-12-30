@@ -15,6 +15,15 @@ matching guide before starting:
 - [`agents/skills/migrations.md`](agents/skills/migrations.md) - creating or changing migrations under `migrations/`
 - [`agents/skills/audio-tuning.md`](agents/skills/audio-tuning.md) - authoring, measuring, and verifying laptop speaker tunings under `default/audio/tunings/`
 - [`agents/skills/snapdragon-power-tuning.md`](agents/skills/snapdragon-power-tuning.md) - tuning active/idle power and deep sleep (`s2idle` / `deep`) on Qualcomm Snapdragon laptops
+- [`agents/skills/local-downstream.md`](agents/skills/local-downstream.md) - working on the private `local` downstream branch
+- [`agents/skills/upstream-pr-lifecycle.md`](agents/skills/upstream-pr-lifecycle.md) - creating, updating and pushing pull requests to `omacom/omarchy`
+- [`agents/skills/review-triage.md`](agents/skills/review-triage.md) - triaging bot and human review comments on aattilio PRs
+- [`agents/skills/local-cherry-pick.md`](agents/skills/local-cherry-pick.md) - deciding and applying upstream work on the local branch
+- [`agents/skills/local-feature-parity.md`](agents/skills/local-feature-parity.md) - keeping local user-facing features aligned with upstream proposals
+- [`agents/skills/local-sync-recovery.md`](agents/skills/local-sync-recovery.md) - diagnosing and fixing local CI sync, policy and update failures
+- [`agents/skills/docs-and-memory.md`](agents/skills/docs-and-memory.md) - maintaining README, AGENTS, skills and project memory
+- [`agents/skills/security-and-privilege.md`](agents/skills/security-and-privilege.md) - handling privileged commands, password prompts and sudoers safely
+- Project memory lives in [`MEMORY.md`](MEMORY.md): branch layout, current local decisions and session handoff.
 
 # Documentation Layout
 
@@ -133,7 +142,7 @@ The runtime packages carry their branch and commit order in the version: `omarch
 
 The local desktop is pure-scrolling and debloated: no floating windows (`OMARCHY_WORKSPACE_LAYOUTS=scrolling`, enforced by `.github/scripts/enforce-local-policy.sh` and `bin/omarchy-local-enforce`), no dock, no glass, and no floating terminal launcher (`omarchy-launch-presentation-terminal` is the one). Every Omarchy mark uses the 15×15 glyph in text, Braille, SVG, PNG, splash, startup, provisioning and updates, never the extended wordmark. Bash helpers live in `scripts/` directories and isolated Python, Lua, JavaScript and PowerShell programs live in `py/`, `lua/`, `js/` and `ps1/` directories beside them. `.github/local-policy/removed-paths` and `removed-packages` keep every local deletion out of upstream merges, including theme preview artwork. Theme selection shows the theme name only, without palette or image previews.
 
-In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in themes through the local hidden-themes preference so upstream updates keep bringing in other theme changes without restoring those entries.
+In this checkout, menus use icon glyphs rather than emoji glyphs. Hide unwanted built-in and user themes through `omarchy-theme-blacklist` (Appearance → Theme Blacklist) so upstream updates keep bringing in other theme changes without restoring those entries. The local branch also ships grouped clipboard deletion (`Ctrl+Space`/`Ctrl+click`, then `Delete`), `Remove > Multiple` for multi-select debloat, fixed linked/user-theme background removal, and bullet terminal sudo password feedback through `bin/omarchy-sudo-askpass` and `default/py/sudo-askpass.py`. Read [`MEMORY.md`](MEMORY.md) before starting and update it when a decision or PR set changes.
 
 # Helper Commands
 
