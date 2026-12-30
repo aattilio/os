@@ -2,7 +2,6 @@
 # The ISO builder also reads this file when constructing the offline mirror.
 
 adwaita-cursors
-aether
 alsa-utils
 asdcontrol
 avahi
@@ -15,7 +14,6 @@ bluez-utils
 bolt
 brightnessctl
 btop
-cliamp
 cmake
 crun
 cups
@@ -31,7 +29,6 @@ exfatprogs
 expac
 eza
 fakeroot
-fantasi
 fastfetch
 fcitx5
 fcitx5-chewing
@@ -44,26 +41,17 @@ fcitx5-table-extra
 fd
 ffmpeg
 ffmpegthumbnailer
-flowtunes
 folio
 fontconfig
-foot
 fzf
 ghostscript
 git
 gliff
-gnome-keyring
-gnome-themes-extra
-google-chrome
 greetd
 grim
 gpu-screen-recorder
 gum
-gvfs-mtp
-gvfs-nfs
-gvfs-smb
 herdr
-hype
 hyprland
 hyprland-guiutils
 hyprland-preview-share-picker
@@ -82,33 +70,21 @@ less
 libsecret
 libvips
 libyaml
-libreoffice-fresh
 localsend
 lua51
 luarocks
 man-db
-maplemono-nf-cn-basic
-mariadb-libs
 mise-bin
-monologue
-gnome-disk-utility
 nodejs
 noto-fonts
-noto-fonts-cjk-vf
 noto-fonts-emoji
 nss-mdns
-nvim
-obsidian
-omacalc
-omacut
 omaview
-omawrite
 omarchy-boot-secure
 omarchy-dictation
 omarchy-nvim
 # Omarchy's English voice, which Omi speaks with. Brings omarchy-speech, to hear with.
 omarchy-voice
-omarchy-hyprland-titlebars
 # Local model recipes and their engine.
 omarchy-local-ai
 # Stock power-profiles-daemon has no cppc_cpufreq driver, so profiles do nothing
@@ -126,16 +102,11 @@ omasnap
 owe
 pacman-contrib
 pamixer
-papers
-pi-coding-agent
-plain
-playwright-cli
 plocate
 # Draws the shutdown splash, and the unlock prompt in a systemd initramfs (Apple
 # Silicon's); omarchy-splash draws it in the busybox one.
 plymouth
 podman
-postgresql-libs
 python-cairo
 python-gobject
 python-poetry-core
@@ -145,7 +116,6 @@ qt6-multimedia
 qt6-shadertools
 qt6-svg
 qt6-wayland
-qtengine
 ttfx
 qemu-user-static-binfmt
 qrencode
@@ -155,14 +125,11 @@ ripgrep
 rtkit
 ruby
 seatd
-signed
 slurp
 socat
 ssh-tpm-agent
 starship
-sway
 system-config-printer
-terminus-font
 tesseract
 tesseract-data-eng
 tldr
@@ -182,7 +149,6 @@ whois
 wireless-regdb
 wireplumber
 wl-clipboard
-wlroots0.20
 wtype
 woff2-font-awesome
 xdg-desktop-portal-gtk
