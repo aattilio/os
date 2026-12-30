@@ -705,5 +705,6 @@
   "theme.restoreBundledTitle": "Restore bundled theme",
   "theme.removeTitle": "Remove theme",
   "theme.hidden": "Theme hidden",
-  "theme.blacklistTitle": "Theme Blacklist"
+  "theme.blacklistTitle": "Theme Blacklist",
+  "remove.multipleTitle": "Remove Multiple"
 }
