@@ -480,7 +480,11 @@ PanelWindow {
     texture: Border.texture("dock")
     // Fades the lines, the border and what's under them as one.
     layer.enabled: !!texture || usesOverlayBorder
-    borderSpec: Border.surfaceSpec("dock", "border", "transparent", 0)
+    borderSpec: window.dock && window.dock.border === "surface"
+    ? Border.surfaceSpec("dock", "border", Commons.Color.background, Style.normalBorderWidth)
+    : (window.dock && window.dock.border === "sharp"
+        ? Border.surfaceSpec("dock", "border", Commons.Color.accent, 1)
+        : Border.surfaceSpec("dock", "border", "transparent", 0))
     radius: texture || flush ? 0 : Math.round(window.slotSize * 0.2)
     x: window.vertical
       ? (flush ? (window.position === "left" ? body.x - 1 : body.x + inset) : body.x + window.leftInset)

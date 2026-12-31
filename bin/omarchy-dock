@@ -146,6 +146,8 @@ sync_hyprland() {
   flock "${lock_options[@]}" "$lock_fd" || return 1
 
   background=$(cmd_background) || return 1
+  visibility=$(cmd_visibility) || return 1
+  [[ $visibility == "off" ]] && background="none"
   [[ -n $background ]] || return 1
 
   if [[ $background != "none" ]]; then
