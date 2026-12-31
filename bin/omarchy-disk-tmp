@@ -85,6 +85,9 @@ else
         echo "Error: $device is an encrypted mapper with no boot-time unlock for its LUKS parent (not in /etc/crypttab nor on the kernel cmdline); it will not exist at boot. Add it to /etc/crypttab first, or use the root disk." >&2
         exit 1
       fi
+      if [[ -n $luks_uuid ]]; then
+        options="${options},x-systemd.requires=systemd-cryptsetup@${luks_uuid}"
+      fi
     fi
   fi
 fi
