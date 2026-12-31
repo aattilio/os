@@ -1718,5 +1718,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Tour con Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Mostra scorciatoie"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Nascondi scorciatoie"
   }
 }

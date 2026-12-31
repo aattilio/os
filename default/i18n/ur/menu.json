@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Omi کے ساتھ ٹور"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "نمایاں شارٹ کٹ آن"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "نمایاں شارٹ کٹ بند"
   }
 }

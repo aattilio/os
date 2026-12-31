@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Tur dengan Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Tombol Pintas Terlihat Aktif"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Tombol Pintas Terlihat Nonaktif"
   }
 }

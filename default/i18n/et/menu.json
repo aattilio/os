@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Omi tuur"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Nähtavad kiirklahvid sees"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Nähtavad kiirklahvid väljas"
   }
 }

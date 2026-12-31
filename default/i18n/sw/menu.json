@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Ziara na Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Washa vitufe vya mkato vinavyoonekana"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Zima vitufe vya mkato vinavyoonekana"
   }
 }

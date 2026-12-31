@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Ekskursija ar Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Redzamie īsinājumtaustiņi ieslēgti"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Redzamie īsinājumtaustiņi izslēgti"
   }
 }

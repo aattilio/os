@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Tour kasama si Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Nakikitang Hotkeys Naka-on"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Nakikitang Hotkeys Naka-off"
   }
 }

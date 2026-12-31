@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Bemutató Omival"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Látható gyorsbillentyűk be"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Látható gyorsbillentyűk ki"
   }
 }

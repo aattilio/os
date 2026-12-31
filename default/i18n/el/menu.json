@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Ξενάγηση με την Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Ενεργοποίηση ορατών συντομεύσεων"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Απενεργοποίηση ορατών συντομεύσεων"
   }
 }

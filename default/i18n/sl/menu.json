@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Ogled z Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Vidne bližnjice vklopljene"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Vidne bližnjice izklopljene"
   }
 }

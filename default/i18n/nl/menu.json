@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Rondleiding met Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Zichtbare sneltoetsen aan"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Zichtbare sneltoetsen uit"
   }
 }

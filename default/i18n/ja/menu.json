@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Omiとツアー"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "ホットキー表示オン"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "ホットキー表示オフ"
   }
 }

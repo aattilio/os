@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Обиколка с Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Видими бързи клавиши: вкл."
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Видими бързи клавиши: изкл."
   }
 }

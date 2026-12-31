@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Экскурсия с Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Включить подсказки клавиш"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Выключить подсказки клавиш"
   }
 }

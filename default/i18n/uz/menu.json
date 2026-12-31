@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Omi bilan sayohat"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Ko'rinadigan Tezkor Tugmalar Yoqilgan"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Ko'rinadigan Tezkor Tugmalar O'chirilgan"
   }
 }

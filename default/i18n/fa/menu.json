@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "تور با Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "میانبرهای نمایان روشن"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "میانبرهای نمایان خاموش"
   }
 }

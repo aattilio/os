@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Omi 導覽"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "開啟快捷鍵提示"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "關閉快捷鍵提示"
   }
 }

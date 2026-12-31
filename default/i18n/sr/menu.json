@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Обилазак са Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Укључи видљиве пречице"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Искључи видљиве пречице"
   }
 }

@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "Tur cu Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "Taste rapide vizibile activate"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "Taste rapide vizibile dezactivate"
   }
 }

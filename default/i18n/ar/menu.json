@@ -1715,5 +1715,14 @@
   },
   "setup.dictation.engine.voxtype": {
     "label": "Voxtype"
+  },
+  "learn.tour": {
+    "label": "جولة مع Omi"
+  },
+  "trigger.toggle.visible-hotkeys-on": {
+    "label": "تفعيل مفاتيح الاختصار المرئية"
+  },
+  "trigger.toggle.visible-hotkeys-off": {
+    "label": "تعطيل مفاتيح الاختصار المرئية"
   }
 }
