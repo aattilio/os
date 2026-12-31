@@ -4,7 +4,7 @@
 
 set -e
 
-DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+DATA_HOME="$HOME/.local/share"
 
 for app in "Microsoft Outlook" "Microsoft Word" "Microsoft Excel" "Microsoft PowerPoint" "Microsoft Teams" "Microsoft OneDrive"; do
   if [[ -f "$DATA_HOME/applications/$app.desktop" ]]; then
