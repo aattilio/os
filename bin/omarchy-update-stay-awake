@@ -201,7 +201,9 @@ rollback_pending_launch() {
     exec {control_fd}>&-
   fi
 
-  inhibit_record=$(read_state_record "$inhibit_pid_file" 2>/dev/null)
+  if ! inhibit_record=$(read_state_record "$inhibit_pid_file" 2>/dev/null); then
+    inhibit_record=""
+  fi
   if [[ $inhibit_record =~ ^1\ ([1-9][0-9]{0,18})\ ([1-9][0-9]{0,18})\ ([0-9]{1,10})\ ($launch_token)$ ]]; then
     inhibit_pid="${BASH_REMATCH[1]}"
     recorded_start_time="${BASH_REMATCH[2]}"
@@ -388,7 +390,9 @@ stop_locked() {
   fi
 
   if [[ -e $idle_owner_file || -L $idle_owner_file ]]; then
-    idle_owner=$(read_state_record "$idle_owner_file" 1 2>/dev/null)
+    if ! idle_owner=$(read_state_record "$idle_owner_file" 1 2>/dev/null); then
+      idle_owner=""
+    fi
     if [[ $idle_owner =~ ^[0-9]+:[0-9]+:[0-9]+$ ]]; then
       if [[ -f $stay_awake_state ]]; then
         current_idle_owner=$(<"$stay_awake_state")
@@ -408,7 +412,9 @@ stop_locked() {
   fi
 
   if [[ -e $inhibit_pid_file || -L $inhibit_pid_file ]]; then
-    inhibit_record=$(read_state_record "$inhibit_pid_file" 1 2>/dev/null)
+    if ! inhibit_record=$(read_state_record "$inhibit_pid_file" 1 2>/dev/null); then
+      inhibit_record=""
+    fi
     if state_file_is_private "$inhibit_pid_file" &&
       [[ $inhibit_record =~ ^1\ ([1-9][0-9]{0,18})\ ([1-9][0-9]{0,18})\ ([0-9]{1,10})\ ([0-9a-f]{32})$ ]]; then
       inhibit_pid="${BASH_REMATCH[1]}"
@@ -423,7 +429,9 @@ stop_locked() {
       recorded_owner="$caller_uid"
       if [[ -e /proc/$inhibit_pid && $(process_state "$inhibit_pid" 2>/dev/null) != "Z" ]] &&
         ! process_matches "$inhibit_pid" "$recorded_start_time" "$recorded_owner" ""; then
-        current_start=$(process_start_time "$inhibit_pid" 2>/dev/null)
+        if ! current_start=$(process_start_time "$inhibit_pid" 2>/dev/null); then
+          current_start=""
+        fi
         if [[ -z $current_start || $current_start == "$recorded_start_time" ]]; then
           echo "Cannot verify permission to stop the legacy update inhibitor; retained its state for recovery." >&2
           failed=1
@@ -446,7 +454,9 @@ stop_locked() {
     (( remove_inhibit_state == 0 )) || rm -f -- "$inhibit_pid_file"
   fi
 
-  rmdir "$state_dir" 2>/dev/null
+  if [[ -d $state_dir ]]; then
+    rmdir "$state_dir" || :
+  fi
   (( failed == 0 ))
 }
 
@@ -543,7 +553,7 @@ start_locked() {
   fi
 
   while :; do
-    inhibit_record=$(read_state_record "$inhibit_pid_file" 2>/dev/null)
+    inhibit_record=$(read_state_record "$inhibit_pid_file" 2>/dev/null) || inhibit_record=""
     if [[ $inhibit_record =~ ^1\ ([1-9][0-9]{0,18})\ ([1-9][0-9]{0,18})\ ([0-9]{1,10})\ ($token)$ ]]; then
       inhibit_pid="${BASH_REMATCH[1]}"
       inhibit_start_time="${BASH_REMATCH[2]}"
@@ -573,7 +583,9 @@ start_locked() {
     # The idle toggle uses this marker. Publish its owner in the same write so
     # cancellation cannot leave an unowned Stay Awake setting behind.
     if ! printf '%s\n' "$idle_owner" >"$stay_awake_state"; then
-      omarchy-toggle-idle allow-idle >/dev/null 2>&1
+      if ! omarchy-toggle-idle allow-idle >/dev/null 2>&1; then
+        echo "Failed to restore the user's idle choice." >&2
+      fi
       return 1
     fi
   fi

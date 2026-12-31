@@ -2463,8 +2463,7 @@ Item {
         onTapped: barWindow.noteInteraction()
       }
 
-      // The bar paints no continuous strip: each section gets its own rounded
-      // island background, drawn inside the Loader below.
+      // The bar paints no continuous strip and the islands have no background.
       Rectangle {
         anchors.fill: parent
         color: "transparent"
@@ -2571,27 +2570,6 @@ Item {
 
         WidgetPool { id: horizontalPool }
 
-        // Island backgrounds: left and right sections get their own rounded pill.
-        Rectangle {
-          x: leftModules.x - Style.space(4)
-          y: (parent.height - leftModules.height) / 2 - Style.space(2)
-          width: leftModules.width + Style.space(8)
-          height: leftModules.height + Style.space(4)
-          radius: height / 2
-          color: root.transparent ? "transparent" : root.background
-          visible: !root.transparent
-        }
-
-        Rectangle {
-          x: rightModules.x - Style.space(4)
-          y: (parent.height - rightModules.height) / 2 - Style.space(2)
-          width: rightModules.width + Style.space(8)
-          height: rightModules.height + Style.space(4)
-          radius: height / 2
-          color: root.transparent ? "transparent" : root.background
-          visible: !root.transparent
-        }
-
         CenterModules {
           anchors.fill: parent
           window: barWindow
@@ -2645,27 +2623,6 @@ Item {
         anchors.fill: parent
 
         WidgetPool { id: verticalPool }
-
-        // Island backgrounds: top and bottom sections get their own rounded pill.
-        Rectangle {
-          x: (parent.width - LeftModules.width) / 2 - Style.space(2)
-          y: LeftModules.y - Style.space(4)
-          width: LeftModules.width + Style.space(4)
-          height: LeftModules.height + Style.space(8)
-          radius: width / 2
-          color: root.transparent ? "transparent" : root.background
-          visible: !root.transparent
-        }
-
-        Rectangle {
-          x: (parent.width - RightModules.width) / 2 - Style.space(2)
-          y: RightModules.y - Style.space(4)
-          width: RightModules.width + Style.space(4)
-          height: RightModules.height + Style.space(8)
-          radius: width / 2
-          color: root.transparent ? "transparent" : root.background
-          visible: !root.transparent
-        }
 
         CenterModules {
           anchors.fill: parent

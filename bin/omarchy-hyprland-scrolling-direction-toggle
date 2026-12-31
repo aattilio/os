@@ -6,8 +6,8 @@ current=$(hyprctl getoption general animate -j 2>/dev/null | jq -r '.int // empt
 
 if [[ $current == "0" ]]; then
   hyprctl keyword general animate true
-  omarchy-notification-send -u low -g 󰍹 "Scrolling: animation on"
+  omarchy-notification-send -u low -g 󰍹 "$(omarchy-i18n scrolling.animationOn)"
 else
   hyprctl keyword general animate false
-  omarchy-notification-send -u low -g 󰍹 "Scrolling: animation off"
+  omarchy-notification-send -u low -g 󰍹 "$(omarchy-i18n scrolling.animationOff)"
 fi
