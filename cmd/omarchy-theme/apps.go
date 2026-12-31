@@ -874,6 +874,11 @@ func cmdSetGnome(_ []string, cio cmdIO) error {
 		setIfChanged("gtk-theme", "Adwaita-dark")
 	}
 	setIfChanged("icon-theme", "Adwaita")
+	if mode == "light" {
+		setIfChanged("cursor-theme", "capitaine-cursors")
+	} else {
+		setIfChanged("cursor-theme", "capitaine-cursors-light")
+	}
 	return lastErr
 }
 
