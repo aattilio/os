@@ -63,7 +63,10 @@ else
     # Only the root disk is guaranteed present at boot, so a secondary disk
     # gets nofail and a short device timeout: a missing disk must never block
     # startup, /tmp just falls back to the root filesystem.
-      options="rw,noatime,nosuid,nodev,nofail,x-systemd.before=local-fs.target,x-systemd.device-timeout=10s,subvol=/@tmp"
+      # No short device timeout: an encrypted scratch disk may take longer than
+      # 10s to unlock, and systemd must keep waiting (and retry the mount)
+      # rather than giving up and leaving /tmp on the root filesystem.
+      options="rw,noatime,nosuid,nodev,nofail,x-systemd.before=local-fs.target,subvol=/@tmp"
 
     # An encrypted mapper opened only for this session (omarchy-drive-mount
     # uses udisksctl, which creates no boot-time unlock) would be absent at
@@ -86,7 +89,21 @@ else
         exit 1
       fi
       if [[ -n $luks_uuid ]]; then
-        options="${options},x-systemd.requires=systemd-cryptsetup@${luks_uuid}"
+        # systemd-cryptsetup is named after the crypttab target (mapper name),
+        # not the LUKS UUID, so resolve the mapper name from /etc/crypttab.
+        mapper=""
+        while IFS= read -r crypt_line; do
+          [[ $crypt_line =~ ^[[:space:]]*# ]] && continue
+          read -r crypt_target crypt_source _ <<<"$crypt_line"
+          [[ -z $crypt_target || -z $crypt_source ]] && continue
+          if [[ $crypt_source == "UUID=$luks_uuid" || $crypt_source == "/dev/disk/by-uuid/$luks_uuid" || $crypt_source == "/dev/$slave" ]]; then
+            mapper="$crypt_target"
+            break
+          fi
+        done < /etc/crypttab 2>/dev/null
+        # Fall back to the LUKS UUID if no crypttab entry matched (e.g. kernel cmdline unlock).
+        [[ -n $mapper ]] || mapper="$luks_uuid"
+        options="${options},x-systemd.requires=systemd-cryptsetup@${mapper}.service"
       fi
     fi
   fi
