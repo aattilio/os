@@ -100,7 +100,7 @@ VOICE_ALIASES = {
 DEFAULT_VOICE = "woman"
 DEFAULT_SPEED = 1.08
 DEFAULT_EFFECT = "auto"  # the theme's, or else the halo
-BUILTIN_EFFECTS = ("auto", "halo", "ribbons", "bars", "blocks", "orb", "clippy")
+BUILTIN_EFFECTS = ("auto", "halo", "ribbons", "bars", "blocks", "orb", "clippy", "omi")
 _PLUGIN_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$")
 MAX_UTTERANCE_SECS = 15.0
 IDLE_TIMEOUT_SECS = 45
@@ -197,7 +197,7 @@ _STOP_PREFIX_WORDS = frozenset({"ok", "okay", "hey", "omi", "omarchy", "please"}
 def _says(phrases: str, text: str) -> bool:
   """Whether this is one of these phrases and nothing more, but for calling Omi."""
   words = re.sub(r"^(?:(?:ok|okay|hey|omi|please)\b\W*)+", "", normalize_spoken_command(text))
-  return words in phrases.split("|")
+  return words in phrases.casefold().split("|")
 
 
 def _wants_new_conversation(language: str, text: str) -> bool:
@@ -1335,7 +1335,9 @@ class VoiceEngine:
 
     self._preview_worker = VoiceTurnPreview(
       brain, endpoint, prepare_pcm, SAMPLE_RATE, history,
-      voice, DEFAULT_SPEED, accept_text, language=self.language if self.language != "en" else "",
+      voice, DEFAULT_SPEED, accept_text,
+      language=self.language if self.language != "en" else "",
+      stt_language=self.client.stt_language(self.language) if isinstance(self.client, VoiceAPIClient) else self.language,
     )
     return self._preview_worker
 
@@ -2239,7 +2241,7 @@ def run_live_session(once: bool = False, voice: str = "") -> int:
             engine.run_frames(capture.frames())
           finally:
             capture.stop()
-            conversation.keep(rdir, heard_by, {"history": []} if brain.switched else engine.said())
+            conversation.keep(rdir, heard_by, {"history": []} if brain.switched else {**engine.said(), "session": brain.session})
       finally:
         if brain is not None:
           brain.close()
