@@ -10,7 +10,7 @@ if [[ $(omarchy-boot-backend) != "limine" ]]; then
   echo "There is no active Limine config to reset"
 else
   # Authorize before conditional pkexec tests because sudo -v can still prompt with passwordless sudo.
-  pkexec true
+  "$OMARCHY_PATH/bin/omarchy-pkexec" -v
 
   legacy_uki="/boot/EFI/Linux/$(cat /etc/machine-id)_linux.efi"
 

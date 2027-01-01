@@ -101,9 +101,7 @@ fi
 # Applied even when the file already matches, since the live mode can drift.
 live_deferred=0
 
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
-# polkit authorization (no second dialog).
-pkexec true
+"$OMARCHY_PATH/bin/omarchy-pkexec" -v
 
 if [[ -e $sys_module/hid_apple/parameters/fnmode && $(param hid_apple fnmode) != "$fnmode" ]]; then
   # The install chroot mounts sysfs read-only; persist the boot mode below.

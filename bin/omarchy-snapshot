@@ -22,9 +22,7 @@ fi
 
 backend=$(omarchy-boot-backend)
 
-# Authorize once with pkexec; all subsequent pkexec calls reuse the cached
-# polkit authorization (no second dialog).
-pkexec true
+"$OMARCHY_PATH/bin/omarchy-pkexec" -v
 
 # The snapshot the running system was booted from, if any.
 booted_snapshot() {

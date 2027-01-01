@@ -24,11 +24,14 @@ while IFS= read -r name; do
 done < <(compgen -v)
 
 update_pkexec=${OMARCHY_UPDATE_PKEXEC:-1}
-update_strict=${OMARCHY_UPDATE_STRICT:-1}
+update_strict=${OMARCHY_UPDATE_STRICT:-0}
 strict_pkexec=0
 [[ $update_pkexec == 1 && $update_strict == 1 ]] && strict_pkexec=1
 OMARCHY_UPDATE_PKEXEC_SHIM=${OMARCHY_UPDATE_PKEXEC_SHIM:-1}
 OMARCHY_UPDATE_PKEXEC_SUDO=${OMARCHY_UPDATE_PKEXEC_SUDO:-/usr/bin/omarchy-update-pkexec-sudo}
+export OMARCHY_UPDATE_PKEXEC=$update_pkexec
+export OMARCHY_UPDATE_STRICT=$update_strict
+export OMARCHY_UPDATE_PKEXEC_SHIM OMARCHY_UPDATE_PKEXEC_SUDO
 if [[ $update_pkexec == 1 && ( ${OMARCHY_UPDATE_PKEXEC_SHIM:-0} != 1 ||
   ${OMARCHY_UPDATE_PKEXEC_SUDO:-} != /usr/bin/omarchy-update-pkexec-sudo ||
   ! -x $OMARCHY_UPDATE_PKEXEC_SUDO ) ]]; then
@@ -36,9 +39,24 @@ if [[ $update_pkexec == 1 && ( ${OMARCHY_UPDATE_PKEXEC_SHIM:-0} != 1 ||
   exit 1
 fi
 
+setup_sudo_shim() {
+  [[ $update_pkexec == 1 && $strict_pkexec == 0 ]] || return 0
+  local helper
+  helper=$(command -v omarchy-pkexec) || helper="$OMARCHY_PATH/bin/omarchy-pkexec"
+  [[ -x $helper ]] || {
+    echo "Error: omarchy-pkexec is not available." >&2
+    return 1
+  }
+  sudo_shim_dir=$(mktemp -d) || return 1
+  ln -s "$helper" "$sudo_shim_dir/sudo" || return 1
+  export PATH="$sudo_shim_dir:$PATH"
+  hash -r
+}
+
 update_stay_awake_stopped=0
 sudo_keepalive_pid=""
 sudo_keepalive_dir=""
+sudo_shim_dir=""
 local_runtime_update_installer=""
 local_update_record=""
 record_tmp=""
@@ -107,11 +125,15 @@ resume_keyring_wkd_sync() {
   (( strict_pkexec )) && return 0
   (( wkd_sync_timer_paused )) || return 0
   if [[ $update_pkexec == 1 ]]; then
-    # There is no sudo timestamp in pkexec mode. Resume with the explicit
-    # adapter rather than treating a failed noninteractive probe as success.
-    if [[ -n $OMARCHY_UPDATE_PKEXEC_SUDO && -x $OMARCHY_UPDATE_PKEXEC_SUDO ]] &&
-      "$OMARCHY_UPDATE_PKEXEC_SUDO" systemctl start "$wkd_sync_timer"; then
-      wkd_sync_timer_paused=0
+    if (( strict_pkexec )); then
+      if [[ -n $OMARCHY_UPDATE_PKEXEC_SUDO && -x $OMARCHY_UPDATE_PKEXEC_SUDO ]] &&
+        "$OMARCHY_UPDATE_PKEXEC_SUDO" systemctl start "$wkd_sync_timer"; then
+        wkd_sync_timer_paused=0
+      fi
+    else
+      if /usr/bin/pkexec systemctl start "$wkd_sync_timer"; then
+        wkd_sync_timer_paused=0
+      fi
     fi
     return 0
   fi
@@ -158,8 +180,12 @@ read_omarchy_update_password() {
 # verifypw=all, -v prompts even when passwordless sudo is enabled.
 authorize_update() {
   if [[ $update_pkexec == 1 ]]; then
-    # The runner supplies this exact adapter; no sudo fallback is permitted.
-    "$OMARCHY_UPDATE_PKEXEC_SUDO" true
+    if (( strict_pkexec )); then
+      # The runner supplies this exact adapter; no sudo fallback is permitted.
+      "$OMARCHY_UPDATE_PKEXEC_SUDO" true
+    else
+      "$OMARCHY_PATH/bin/omarchy-pkexec" -v
+    fi
     return
   fi
   if [[ -n $sudo_keepalive_pid ]]; then
@@ -256,6 +282,7 @@ cleanup_update() {
   fi
   [[ -z $local_runtime_update_installer ]] || rm -f "$local_runtime_update_installer"
   [[ -z $record_tmp ]] || rm -f -- "$record_tmp"
+  [[ -z $sudo_shim_dir ]] || rm -rf -- "$sudo_shim_dir"
   if (( status != 0 )); then
     omarchy-notification-send -u critical --sticky --transient \
       "$(omarchy-i18n update.notifyFailedTitle)" \
@@ -291,6 +318,8 @@ fi
 if ! omarchy-update-lock held; then
   exec omarchy-update-lock run "$0" "$@"
 fi
+
+setup_sudo_shim
 
 if [[ -n ${OMARCHY_UPDATE_EXPECTED_LOCAL_SHA:-} ]]; then
   omarchy-local-update-verify "$OMARCHY_UPDATE_EXPECTED_LOCAL_SHA"

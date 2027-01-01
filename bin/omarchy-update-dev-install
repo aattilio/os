@@ -23,11 +23,15 @@ while IFS= read -r name; do
 done < <(compgen -v)
 
 source_path=${OMARCHY_SOURCE_PATH:-}
+strict_pkexec=0
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && ${OMARCHY_UPDATE_STRICT:-0} == 1 ]]; then
+  strict_pkexec=1
+fi
 
 # Privileged runtime replacement never builds or executes checkout-provided
 # code. The fixed root worker independently verifies CI and fetches canonical
 # source and recipe snapshots before building and installing the packages.
-if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+if (( strict_pkexec )); then
   [[ $source_path == /omarchy && ${OMARCHY_PATH:-/usr/share/omarchy} == /usr/share/omarchy ]] || {
     echo "Error: privileged runtime updates require /omarchy and /usr/share/omarchy." >&2
     exit 1
@@ -47,11 +51,11 @@ fi
 # The runner must not execute checkout-provided provenance helpers or let
 # repository-local Git config redirect commands and hooks. Ordinary interactive
 # installs retain their existing Git behavior; runner mode is isolated.
-if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+if (( strict_pkexec )); then
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1
 fi
 git() {
-  if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && ${1:-} == -C && ${2:-} == "$source_path" ]]; then
+  if (( strict_pkexec )) && [[ ${1:-} == -C && ${2:-} == "$source_path" ]]; then
     command git -C "$source_path" \
       -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.sshCommand=/usr/bin/ssh \
       -c core.worktree="$source_path" -c core.bare=false "${@:3}"
@@ -61,7 +65,7 @@ git() {
 }
 source_remote_helper="$source_path/bin/omarchy-local-source-remote"
 ci_helper="$source_path/bin/omarchy-local-ci-passed"
-if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+if (( strict_pkexec )); then
   source_remote_helper=/usr/bin/omarchy-local-source-remote
   ci_helper=/usr/bin/omarchy-local-ci-passed
 fi
@@ -89,7 +93,7 @@ if [[ -n $source_status ]]; then
   exit 1
 fi
 
-downstream_remote=$("$source_remote_helper" "$source_path")
+downstream_remote=$("$source_remote_helper" "$source_path") || downstream_remote=""
 if [[ -z $downstream_remote ]]; then
   echo "Error: cannot find the downstream aattilio/os remote in $source_path." >&2
   exit 1

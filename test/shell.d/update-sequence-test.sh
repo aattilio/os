@@ -534,17 +534,29 @@ pass "update pauses active wkd-sync timer around package steps, waits for onesho
 
 : >"$wkd_log"
 rm -f "$wkd_state"
-if WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
+nonstrict_pkexec_log="$test_tmp/nonstrict-pkexec"
+: >"$nonstrict_pkexec_log"
+rm -f "$pkexec_shim/pkexec"
+cat >"$pkexec_shim/pkexec" <<'STUB'
+#!/bin/bash
+printf 'pkexec %s\n' "$*" >>"$NONSTRICT_PKEXEC_LOG"
+exit 0
+STUB
+chmod +x "$pkexec_shim/pkexec"
+if ! WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
+  NONSTRICT_PKEXEC_LOG="$nonstrict_pkexec_log" \
   OMARCHY_TEST_PKEXEC_SHIM=1 OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_PKEXEC_SHIM=1 \
   OMARCHY_UPDATE_PKEXEC_SUDO="$stub_bin/omarchy-update-pkexec-sudo" OMARCHY_UPDATE_STRICT=0 \
   run_update -y; then
-  fail "non-strict pkexec was accepted outside the fixed-operation boundary"
+  fail "non-strict pkexec update failed" "$(cat "$test_tmp/err")"
 fi
-grep -q 'pkexec update mode requires strict fixed-operation mode' "$test_tmp/err" ||
-  fail "non-strict pkexec did not fail closed" "$(cat "$test_tmp/err")"
-! grep -q '^pkexec-adapter -n' "$test_tmp/steps" ||
-  fail "a rejected pkexec update used a noninteractive sudo probe" "$(cat "$test_tmp/steps")"
-pass "non-strict pkexec is rejected instead of forwarding raw commands"
+grep -qx 'pkexec true' "$nonstrict_pkexec_log" ||
+  fail "non-strict pkexec did not authorize once through the shared helper" "$(cat "$nonstrict_pkexec_log")"
+! grep -q '^pkexec-adapter ' "$test_tmp/steps" ||
+  fail "non-strict pkexec used the fixed-operation adapter" "$(cat "$test_tmp/steps")"
+rm -f "$pkexec_shim/pkexec"
+ln -sfn /usr/bin/pkexec "$pkexec_shim/pkexec"
+pass "non-strict pkexec authorizes once through the shared helper"
 
 : >"$wkd_log"
 rm -f "$wkd_state"

@@ -46,7 +46,7 @@ fail() {
 }
 
 need_sudo() {
-  pkexec true 2>/dev/null ||
+  "$OMARCHY_PATH/bin/omarchy-pkexec" -v 2>/dev/null ||
     fail "Repairing realtime budgets needs pkexec without a prompt; the next omarchy update finishes it."
 }
 

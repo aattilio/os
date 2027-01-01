@@ -24,7 +24,7 @@ while (( $# )); do
   esac
 done
 
-if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && $mode != pending ]]; then
+if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && ${OMARCHY_UPDATE_STRICT:-0} == 1 && $mode != pending ]]; then
   echo "Error: AUR builds are not permitted through the fixed pkexec update boundary; run them interactively." >&2
   exit 1
 fi
@@ -150,7 +150,7 @@ if (( ${#eligible_explicit[@]} > 0 )); then
     ignore_pkgs="gcc14,gcc14-libs${skipped_list:+,$skipped_list}"
     echo -e "\e[32m\n$(omarchy-i18n update.aur)\e[0m"
     yay_args=(-Sua --noconfirm --cleanafter --ignore "$ignore_pkgs")
-    if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+    if [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 && ${OMARCHY_UPDATE_STRICT:-0} == 1 ]]; then
       if [[ -z ${OMARCHY_UPDATE_PKEXEC_SUDO:-} || ! -x $OMARCHY_UPDATE_PKEXEC_SUDO ]]; then
         echo "Error: pkexec AUR updates require an explicit pkexec adapter." >&2
         exit 1
@@ -158,6 +158,8 @@ if (( ${#eligible_explicit[@]} > 0 )); then
       # yay otherwise looks up pkexec itself. Give it the same explicit pkexec
       # adapter used by the rest of the update instead of a password prompt.
       yay_args+=(--pkexec "$OMARCHY_UPDATE_PKEXEC_SUDO")
+    elif [[ ${OMARCHY_UPDATE_PKEXEC:-0} == 1 ]]; then
+      yay_args+=(--sudo omarchy-pkexec --sudoflags "")
     fi
     yay "${yay_args[@]}" || exit 1
     echo

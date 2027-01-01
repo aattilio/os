@@ -576,7 +576,7 @@ cat >"$aur_tmp/pkexec-sudo" <<'SH'
 exit 0
 SH
 chmod +x "$aur_tmp/pkexec-sudo"
-if run_aur_update env OMARCHY_UPDATE_PKEXEC=1 \
+if run_aur_update env OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_STRICT=1 \
   OMARCHY_UPDATE_PKEXEC_SUDO="$aur_tmp/pkexec-sudo" \
   TEST_QEM_OUT="local-app 1.0.0-1" TEST_QMI_OUT="$qmi_local"; then
   fail "pkexec AUR update was accepted"

@@ -36,9 +36,7 @@ if omarchy-cmd-missing supergfxctl; then
   echo "Installing supergfxctl..."
   omarchy-pkg-add supergfxctl
 
-  # Authorize once with pkexec; all subsequent pkexec calls reuse the cached
-  # polkit authorization (no second dialog).
-  pkexec true
+  "$OMARCHY_PATH/bin/omarchy-pkexec" -v
 
   # Create config before starting service to prevent hang on first boot
   pkexec tee /etc/supergfxd.conf >/dev/null <<'CONF'

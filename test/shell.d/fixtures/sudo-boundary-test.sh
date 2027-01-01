@@ -8,6 +8,7 @@ export SUDO_TEST_ROOT="$boundary_tmp/omarchy"
 export SUDO_TEST_LOG="$boundary_tmp/events"
 export SUDO_TEST_CACHE="$boundary_tmp/cache"
 export OMARCHY_PATH="$SUDO_TEST_ROOT"
+export OMARCHY_UPDATE_PKEXEC=0
 export SUDO_TEST_HOME="$boundary_tmp/home"
 # The machine the render reads its region marker from. It starts global; a test
 # writes etc/omarchy/region here to model a regional install, never the host's.
@@ -43,6 +44,7 @@ PY
 
 copy_boundary_file bin/omarchy-security-functions
 copy_boundary_file bin/omarchy-update-pacman
+copy_boundary_file bin/omarchy-pkexec
 copy_boundary_file bin/omarchy-update-keyring-wkd-sync
 copy_boundary_file install/scripts/pacman.sh
 # Channel changes copy the platform's templates; the copy itself is a stand-in.

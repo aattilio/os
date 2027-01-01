@@ -201,11 +201,12 @@ case $operation in
     /usr/bin/paccache -rk2
     ;;
   system-upgrade)
-    args=(-Syu --noconfirm --overwrite '/usr/share/omarchy/*')
+    args=(-Syu --noconfirm --overwrite '/usr/share/omarchy/*'
+      --ignore omarchy-dev,omarchy-settings-dev,gnome-keyring)
     if /usr/bin/pacman -Q pinta >/dev/null 2>&1; then
       args+=(--needed dotnet-runtime-10.0)
     fi
-    /usr/bin/pacman "${args[@]}"
+    /usr/bin/env OMARCHY_UPDATE_PACMAN=1 /usr/bin/pacman "${args[@]}"
     ;;
   keyring)
     run_fixed_script /usr/bin/omarchy-update-keyring

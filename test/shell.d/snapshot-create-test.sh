@@ -18,6 +18,12 @@ exec "$@"
 STUB
 chmod +x "$fake_bin/sudo"
 
+cat >"$fake_bin/pkexec" <<'STUB'
+#!/bin/bash
+exec "$@"
+STUB
+chmod +x "$fake_bin/pkexec"
+
 cat >"$fake_bin/omarchy-cmd-missing" <<'STUB'
 #!/bin/bash
 exit 1

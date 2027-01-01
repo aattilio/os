@@ -220,7 +220,7 @@ pass "omarchy-migrate re-authenticates before pending migrations when update sud
 rm -f "$sudo_home/.local/state/omarchy/migrations/100-needs-sudo.sh"
 : >"$sudo_log"
 : >"$sudo_calls"
-if OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_LOGGED=1 TEST_SUDO_FAIL=1 TEST_SUDO_LOG="$sudo_log" \
+if OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_STRICT=1 OMARCHY_UPDATE_LOGGED=1 TEST_SUDO_FAIL=1 TEST_SUDO_LOG="$sudo_log" \
   PATH="$sudo_bin:$stub_bin:$ROOT/bin:$PATH" HOME="$sudo_home" OMARCHY_PATH="$sudo_root" \
   TEST_EXPECTED_OMARCHY_PATH="$sudo_root" TEST_CALLS="$sudo_calls" TEST_DISMISSALS="$dismissals" \
   "$ROOT/bin/omarchy-migrate" >"$test_tmp/sudo-pkexec.out" 2>&1; then

@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# omarchy:summary=Authorize once with pkexec and run privileged commands without another dialog
+# omarchy:args=[-v] [command] [args...]
+# omarchy:hidden=true
+
+# One shared entry point for privilege elevation. Calling it with no command or
+# with -v only authorizes with pkexec; polkit keeps that authorization for the
+# rest of the script, so later calls run without another prompt. sudo-style
+# options are accepted so scripts and tools can use it in place of sudo.
+
+set -euo pipefail
+
+while (( $# )); do
+  case $1 in
+    -n|-E|-H|-S|-k|-K)
+      shift
+      ;;
+    -v)
+      shift
+      set -- true
+      break
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -u)
+      shift 2
+      ;;
+    -*)
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+if (( $# == 0 )); then
+  set -- true
+fi
+
+if (( EUID == 0 )); then
+  exec "$@"
+fi
+
+exec pkexec "$@"
