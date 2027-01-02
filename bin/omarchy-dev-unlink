@@ -59,12 +59,12 @@ source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2
   if [[ -n $source_line ]]; then
     printf '%s\n' "$source_line"
   fi
-} | pkexec tee /etc/omarchy.conf >/dev/null
+} | omarchy-pkexec tee /etc/omarchy.conf >/dev/null
 
 # omarchy-dev-link prepended the checkout to sudo's secure_path. Drop it in the
 # same step that drops the checkout, or pkexec keeps running a tree nothing else
 # points at — and keeps trusting a user-writable directory for root's commands.
-pkexec rm -f "$sudoers_file"
+omarchy-pkexec rm -f "$sudoers_file"
 
 # The command beside this one links the agent skills back to the package:
 # the package's may predate it, and this session's OMARCHY_PATH may name a

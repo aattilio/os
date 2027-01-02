@@ -76,7 +76,7 @@ esac
 if [[ $remove_mode == "stock" ]]; then
   command=(/usr/bin/rm -- "$background")
   omarchy-shell -q omarchy.polkit expect "Omarchy needs permission to remove this bundled background"
-  pkexec "${command[@]}" || exit $?
+  omarchy-pkexec "${command[@]}" || exit $?
 else
   rm -- "$background" || exit $?
 fi

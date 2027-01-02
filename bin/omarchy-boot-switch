@@ -111,7 +111,7 @@ as_root() {
   if ((EUID == 0)); then
     "$@"
   else
-    pkexec "$@"
+    omarchy-pkexec "$@"
   fi
 }
 
@@ -1002,7 +1002,7 @@ case ${1:-} in
   ((${#problems[@]} == 0))
   ;;
 --check)
-  if ((EUID != 0)); then exec pkexec "$0" --check; fi
+  if ((EUID != 0)); then exec omarchy-pkexec "$0" --check; fi
   run_preflight && say "This machine can move to systemd-boot."
   ;;
 --apply)
@@ -1025,7 +1025,7 @@ confirm)
   confirm
   ;;
 revert)
-  if ((EUID != 0)); then exec pkexec "$0" revert; fi
+  if ((EUID != 0)); then exec omarchy-pkexec "$0" revert; fi
   revert
   ;;
 install)

@@ -49,7 +49,7 @@ create)
   DESC="$(omarchy-version 2>/dev/null || echo unknown)"
 
   # Get existing snapper config names from CSV output
-  mapfile -t CONFIGS < <(pkexec snapper --csvout list-configs | awk -F, 'NR>1 {print $1}')
+  mapfile -t CONFIGS < <(omarchy-pkexec snapper --csvout list-configs | awk -F, 'NR>1 {print $1}')
 
   # Snapper installed but unconfigured snapshots nothing. Staying quiet here
   # reads as a successful snapshot, so the next update looks recoverable when
@@ -64,9 +64,9 @@ create)
 
   root_number=""
   for config in "${CONFIGS[@]}"; do
-    number=$(pkexec snapper -c "$config" create -c number -d "$DESC" -p)
+    number=$(omarchy-pkexec snapper -c "$config" create -c number -d "$DESC" -p)
     [[ $config == "root" ]] && root_number=$number
-    pkexec snapper -c "$config" cleanup number
+    omarchy-pkexec snapper -c "$config" cleanup number
   done
 
   # On systemd-boot the snapshot's boot entry is built by omarchy-boot-sync;
@@ -75,7 +75,7 @@ create)
   # a snapshot to a boot image (omarchy-boot-systemd's snapper plugin comes
   # with the finish): its rollback point is in Limine's menu.
   if [[ $backend == "systemd-boot" && -f ${OMARCHY_BOOT_SYSTEMD_MARKER:-/usr/lib/snapper/plugins/20-omarchy-boot} ]]; then
-    if ! pkexec omarchy-boot-sync sync >/dev/null ||
+    if ! omarchy-pkexec omarchy-boot-sync sync >/dev/null ||
       { [[ -n $root_number ]] && ! grep -q "^snapshot-$root_number"$'\t' "${OMARCHY_BOOT_STORE:-/var/lib/omarchy/boot}/entries"; }; then
       echo -e "\e[33m$(omarchy-i18n snapshot.bootEntryFailed)\e[0m" >&2
       exit 1
@@ -88,7 +88,7 @@ list)
   if [[ $backend == systemd-boot ]]; then
     snapshot_entries | awk -F'\t' '{ print $1 "\t" $3 }'
   else
-    pkexec snapper -c root list
+    omarchy-pkexec snapper -c root list
   fi
   ;;
 boot)
@@ -102,23 +102,23 @@ boot)
   [[ -n $boot ]] || exit 1
   echo "Setting snapshot $number for next boot..."
   if [[ $entry == *.conf ]]; then
-    pkexec test -s "$boot/loader/entries/$entry" || { echo "$(omarchy-i18n snapshot.bootImageMissing "$number")" >&2; exit 1; }
+    omarchy-pkexec test -s "$boot/loader/entries/$entry" || { echo "$(omarchy-i18n snapshot.bootImageMissing "$number")" >&2; exit 1; }
   else
-    pkexec test -s "$boot/EFI/Linux/${entry%%@*}" || { echo "$(omarchy-i18n snapshot.bootImageMissing "$number")" >&2; exit 1; }
+    omarchy-pkexec test -s "$boot/EFI/Linux/${entry%%@*}" || { echo "$(omarchy-i18n snapshot.bootImageMissing "$number")" >&2; exit 1; }
   fi
-  pkexec bootctl set-oneshot "$entry"
+  omarchy-pkexec bootctl set-oneshot "$entry"
   echo "$(omarchy-i18n snapshot.bootNext "$number")"
   confirm_reboot "$(omarchy-i18n snapshot.rebootIntoConfirm "$number")"
   ;;
 restore)
   if [[ $backend != systemd-boot ]]; then
     echo "Restoring system snapshot..."
-    pkexec limine-snapper-restore
+    omarchy-pkexec limine-snapper-restore
     exit
   fi
   target=${2:-}
   if [[ $target == --cancel ]]; then
-    pkexec omarchy-boot-sync restore-cancel
+    omarchy-pkexec omarchy-boot-sync restore-cancel
     exit
   fi
   [[ -n $target ]] || target=$(booted_snapshot)
@@ -133,7 +133,7 @@ restore)
     echo "$(omarchy-i18n snapshot.restoreExplain "$target")"
   fi
   gum confirm "$(omarchy-i18n snapshot.restoreConfirm)" || exit 1
-  pkexec omarchy-boot-sync restore-stage "$target"
+  omarchy-pkexec omarchy-boot-sync restore-stage "$target"
   confirm_reboot "$(omarchy-i18n snapshot.restoreReboot)"
   ;;
 *)

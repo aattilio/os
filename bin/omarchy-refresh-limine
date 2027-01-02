@@ -14,18 +14,18 @@ else
 
   legacy_uki="/boot/EFI/Linux/$(cat /etc/machine-id)_linux.efi"
 
-  if pkexec test -f /boot/EFI/Linux/omarchy_linux.efi && pkexec test -f "$legacy_uki"; then
+  if omarchy-pkexec test -f /boot/EFI/Linux/omarchy_linux.efi && omarchy-pkexec test -f "$legacy_uki"; then
     echo "Cleanup extra UKI"
-    pkexec rm -f "$legacy_uki"
+    omarchy-pkexec rm -f "$legacy_uki"
   fi
   echo "Resetting limine config"
 
-  if pkexec test -f /boot/limine.conf; then
-    pkexec mv /boot/limine.conf /boot/limine.conf.bak
+  if omarchy-pkexec test -f /boot/limine.conf; then
+    omarchy-pkexec mv /boot/limine.conf /boot/limine.conf.bak
   fi
 
-  pkexec cp "$OMARCHY_PATH/default/limine/limine.conf" /boot/limine.conf
+  omarchy-pkexec cp "$OMARCHY_PATH/default/limine/limine.conf" /boot/limine.conf
 
-  pkexec limine-update
-  pkexec limine-snapper-sync
+  omarchy-pkexec limine-update
+  omarchy-pkexec limine-snapper-sync
 fi

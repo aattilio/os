@@ -66,7 +66,7 @@ if omarchy-cmd-present snapper 2>/dev/null; then
   if ! snapper list-configs >/dev/null 2>&1; then
     problems+=("snapper is installed but no configs exist")
     if (( fix )); then
-      if pkexec bash "$OMARCHY_PATH/install/config/snapper.sh" 2>/dev/null; then
+      if omarchy-pkexec bash "$OMARCHY_PATH/install/config/snapper.sh" 2>/dev/null; then
         fixes+=("created snapper configs")
       else
         problems+=("could not create snapper configs")
@@ -81,7 +81,7 @@ first_update="/var/lib/omarchy/first-update"
 if [[ -f $first_update ]]; then
   problems+=("stale first-update marker exists")
   if (( fix )); then
-    if pkexec rm -f "$first_update" 2>/dev/null; then
+    if omarchy-pkexec rm -f "$first_update" 2>/dev/null; then
       fixes+=("removed stale first-update marker")
     else
       problems+=("could not remove first-update marker")
@@ -96,7 +96,7 @@ if [[ -n $restart_markers ]]; then
   problems+=("pending service restart markers found")
   if (( fix )); then
     while IFS= read -r marker; do
-      if pkexec rm -f "$marker" 2>/dev/null; then
+      if omarchy-pkexec rm -f "$marker" 2>/dev/null; then
         fixes+=("removed restart marker: $(basename "$marker")")
       else
         problems+=("could not remove restart marker: $(basename "$marker")")

@@ -37,5 +37,5 @@ done
 # Also try THC path
 if lsmod | grep -q intel_quicki2c; then
   echo "Reloading intel_quicki2c..."
-  pkexec modprobe -r intel_quicki2c && pkexec modprobe intel_quicki2c
+  omarchy-pkexec modprobe -r intel_quicki2c && omarchy-pkexec modprobe intel_quicki2c
 fi

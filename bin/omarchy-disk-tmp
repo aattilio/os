@@ -19,7 +19,7 @@
 set -euo pipefail
 
 if (( EUID != 0 )); then
-  exec pkexec bash "$0" "$@"
+  exec omarchy-pkexec bash "$0" "$@"
 fi
 
 device="${1:-}"

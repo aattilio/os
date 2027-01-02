@@ -92,7 +92,7 @@ scan_zero_rttime() {
 # would fail on them (hidepid=1). The UID filter still keeps it to logged-in
 # users.
 zero_rttime_processes() {
-  pkexec env SCAN_ROOT="$proc_root" SCAN_UIDS="$uids" bash -c \
+  omarchy-pkexec env SCAN_ROOT="$proc_root" SCAN_UIDS="$uids" bash -c \
     "$(declare -f fail start_time hard_rttime scan_zero_rttime)"'; proc_root=$SCAN_ROOT uids=$SCAN_UIDS scan_zero_rttime'
 }
 
@@ -107,7 +107,7 @@ raise_zero_budgets() {
     targets=$(zero_rttime_processes) || exit 1
     [[ -z $targets ]] && return 0
 
-    pkexec env PROC_ROOT="$proc_root" BUDGET="$budget" bash -c "$(declare -f start_time)"'
+    omarchy-pkexec env PROC_ROOT="$proc_root" BUDGET="$budget" bash -c "$(declare -f start_time)"'
       while read -r pid start uid; do
         dir=$PROC_ROOT/$pid
         [[ $(start_time "$dir") == $start ]] || continue
@@ -127,7 +127,7 @@ as_user() {
   if [[ $user == $(id -un) ]]; then
     "$command" --user "$@"
   else
-    pkexec "$command" --user --machine="$user@" "$@"
+    omarchy-pkexec "$command" --user --machine="$user@" "$@"
   fi
 }
 
@@ -178,7 +178,7 @@ repair_machine() {
   # unmask rtkit in the middle of the other run's install. The file is root's,
   # in a directory only root can write, and every user can open it to lock.
   # pkexec keeps the caller's umask, so the mode is set and the inode kept.
-  pkexec touch "$lock" && pkexec chmod 644 "$lock" || fail "Could not create the realtime repair lock"
+  omarchy-pkexec touch "$lock" && omarchy-pkexec chmod 644 "$lock" || fail "Could not create the realtime repair lock"
   exec {lock_fd}<"$lock" || fail "Could not open the realtime repair lock"
   if ! flock -n "$lock_fd"; then
     echo "Waiting for another realtime repair to finish..."
@@ -192,7 +192,7 @@ repair_machine() {
   uids=" $(awk '{ printf "%s ", $1 }' <<<"$users")"
 
   if omarchy-pkg-missing rtkit; then
-    pkexec install -Dm644 /dev/null "$pending" || fail "Could not record the realtime repair"
+    omarchy-pkexec install -Dm644 /dev/null "$pending" || fail "Could not record the realtime repair"
     raise_zero_budgets 200000
 
     # dbus-broker reloads its service directories as soon as pacman extracts
@@ -202,15 +202,15 @@ repair_machine() {
     # done; a client that asks meanwhile stays at normal priority.
     # Left masked, as when pkexec expires mid-install, nothing is made realtime
     # and nothing is killed; the next run with sudo, or a reboot, releases it.
-    trap 'pkexec systemctl unmask --runtime rtkit-daemon.service >/dev/null 2>&1 ||
+    trap 'omarchy-pkexec systemctl unmask --runtime rtkit-daemon.service >/dev/null 2>&1 ||
       echo "rtkit stays masked until the next omarchy update or a reboot" >&2' EXIT
-    pkexec systemctl mask --runtime rtkit-daemon.service >/dev/null || fail "Could not hold rtkit back during its install"
-    pkexec pacman -S --needed --noconfirm -- rtkit || fail "Could not install rtkit"
+    omarchy-pkexec systemctl mask --runtime rtkit-daemon.service >/dev/null || fail "Could not hold rtkit back during its install"
+    omarchy-pkexec pacman -S --needed --noconfirm -- rtkit || fail "Could not install rtkit"
     raise_zero_budgets 200000
   fi
 
-  pkexec systemctl unmask --runtime rtkit-daemon.service >/dev/null || fail "Could not release rtkit"
-  pkexec systemctl reset-failed rtkit-daemon.service >/dev/null 2>&1
+  omarchy-pkexec systemctl unmask --runtime rtkit-daemon.service >/dev/null || fail "Could not release rtkit"
+  omarchy-pkexec systemctl reset-failed rtkit-daemon.service >/dev/null 2>&1
   for _ in {1..20}; do
     budget=$(rtkit_budget 2>/dev/null) && break
     sleep 0.5
@@ -227,7 +227,7 @@ repair_machine() {
   raise_zero_budgets "$budget"
   (( ! failed )) || exit 1
 
-  pkexec rm -f "$pending" || fail "Could not record the realtime repair"
+  omarchy-pkexec rm -f "$pending" || fail "Could not record the realtime repair"
 }
 
 # A portal whose one read of rtkit failed hands out zeros with rtkit

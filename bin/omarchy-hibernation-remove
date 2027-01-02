@@ -25,60 +25,60 @@ fi
 # Disable swap if active
 if swapon --show | grep -q "$SWAP_FILE"; then
   echo "Disabling swap on $SWAP_FILE"
-  pkexec swapoff "$SWAP_FILE"
+  omarchy-pkexec swapoff "$SWAP_FILE"
 fi
 
 # Remove what turns the swapfile on only to hibernate
 if [[ -f /etc/systemd/system/omarchy-hibernate-swap.service ]]; then
-  pkexec systemctl disable omarchy-hibernate-swap.service || exit 1
-  pkexec rm -f /etc/systemd/system/omarchy-hibernate-swap.service /run/omarchy-hibernate-swap
+  omarchy-pkexec systemctl disable omarchy-hibernate-swap.service || exit 1
+  omarchy-pkexec rm -f /etc/systemd/system/omarchy-hibernate-swap.service /run/omarchy-hibernate-swap
 fi
-pkexec rm -f /etc/systemd/system/systemd-logind.service.d/10-omarchy-hibernate-swap.conf
-pkexec systemctl daemon-reload
+omarchy-pkexec rm -f /etc/systemd/system/systemd-logind.service.d/10-omarchy-hibernate-swap.conf
+omarchy-pkexec systemctl daemon-reload
 
 # Remove swapfile
 if [[ -f $SWAP_FILE ]]; then
   echo "Removing swapfile"
-  pkexec rm "$SWAP_FILE"
+  omarchy-pkexec rm "$SWAP_FILE"
 fi
 
 # Remove swap subvolume
-if pkexec btrfs subvolume show "$SWAP_SUBVOLUME" &>/dev/null; then
+if omarchy-pkexec btrfs subvolume show "$SWAP_SUBVOLUME" &>/dev/null; then
   echo "Removing Btrfs subvolume $SWAP_SUBVOLUME"
-  pkexec btrfs subvolume delete "$SWAP_SUBVOLUME"
+  omarchy-pkexec btrfs subvolume delete "$SWAP_SUBVOLUME"
 fi
 
 # Remove fstab entry
 if grep -Fq "$SWAP_FILE" /etc/fstab; then
   echo "Removing swapfile from /etc/fstab"
-  pkexec cp -a /etc/fstab "/etc/fstab.$(date +%Y%m%d%H%M%S).back"
-  pkexec sed -i "\|$SWAP_FILE|d" /etc/fstab
-  pkexec sed -i '/^# Btrfs swapfile for system hibernation$/d' /etc/fstab
+  omarchy-pkexec cp -a /etc/fstab "/etc/fstab.$(date +%Y%m%d%H%M%S).back"
+  omarchy-pkexec sed -i "\|$SWAP_FILE|d" /etc/fstab
+  omarchy-pkexec sed -i '/^# Btrfs swapfile for system hibernation$/d' /etc/fstab
 fi
 
 # Remove mkinitcpio resume hook and the kernel parameters setup added
 rebuild_initramfs=false
 if [[ -f $MKINITCPIO_CONF ]]; then
   echo "Removing resume hook"
-  pkexec rm -f "$MKINITCPIO_CONF" || exit 1
+  omarchy-pkexec rm -f "$MKINITCPIO_CONF" || exit 1
   rebuild_initramfs=true
 fi
 
 if [[ -n $(omarchy-boot-cmdline get resume) || -f $RESUME_REBUILD_PENDING ]]; then
   echo "Removing resume kernel parameters"
-  pkexec omarchy-boot-cmdline unset resume || exit 1
-  pkexec rm -f "$RESUME_REBUILD_PENDING" || exit 1
+  omarchy-pkexec omarchy-boot-cmdline unset resume || exit 1
+  omarchy-pkexec rm -f "$RESUME_REBUILD_PENDING" || exit 1
   rebuild_initramfs=true
 fi
 
 if [[ -n $(omarchy-boot-cmdline get rtc-alarm) ]]; then
-  pkexec omarchy-boot-cmdline unset rtc-alarm || exit 1
+  omarchy-pkexec omarchy-boot-cmdline unset rtc-alarm || exit 1
   rebuild_initramfs=true
 fi
 
 if $rebuild_initramfs; then
   echo "Regenerating initramfs..."
-  pkexec omarchy-boot-rebuild
+  omarchy-pkexec omarchy-boot-rebuild
 fi
 
 echo "Hibernation removed"

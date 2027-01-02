@@ -148,9 +148,9 @@ source_line=$(sed -n 's/^\(export OMARCHY_SOURCE_PATH=.*\)$/\1/p' "$conf_file" 2
   if [[ -n $source_line ]]; then
     printf '%s\n' "$source_line"
   fi
-} | pkexec tee /etc/omarchy.conf >/dev/null
+} | omarchy-pkexec tee /etc/omarchy.conf >/dev/null
 
-pkexec install -Dm440 -o root -g root "$staged_sudoers" "$sudoers_file"
+omarchy-pkexec install -Dm440 -o root -g root "$staged_sudoers" "$sudoers_file"
 
 echo "Pointed Omarchy at $target"
 echo "pkexec now resolves omarchy-* from $target/bin"

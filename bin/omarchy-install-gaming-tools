@@ -17,7 +17,7 @@ omarchy-pkg-add "${packages[@]}"
 
 added_gamemode_group=0
 if ! id -nG "$current_user" | grep -qw gamemode; then
-  pkexec usermod -aG gamemode "$current_user"
+  omarchy-pkexec usermod -aG gamemode "$current_user"
   added_gamemode_group=1
 fi
 

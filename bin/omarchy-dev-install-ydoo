@@ -15,14 +15,14 @@ fi
 
 if ! id -nG "$current_user" | tr ' ' '\n' | grep -x input >/dev/null; then
   echo "Adding $current_user to the input group. You may need to log out and back in before this applies."
-  pkexec usermod -aG input "$current_user"
+  omarchy-pkexec usermod -aG input "$current_user"
 fi
 
 if omarchy-cmd-missing ydotool || omarchy-pkg-missing ydotool; then
   omarchy-pkg-add ydotool
 fi
 
-pkexec /bin/bash -c '
+omarchy-pkexec /bin/bash -c '
 set -euo pipefail
 
 cat >"'"$RULE_FILE"'" <<'"'"'EOF'"'"'

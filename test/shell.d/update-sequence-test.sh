@@ -5,6 +5,7 @@ set -euo pipefail
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 source "$SHELL_TEST_DIR/fixtures/sudo-boundary-test.sh"
 copy_boundary_file bin/omarchy-update
+copy_boundary_file default/py/update-privilege.py
 test_tmp="$boundary_tmp"
 mkdir -p "$test_tmp/run/systemd/system"
 sed -i \
@@ -540,20 +541,27 @@ rm -f "$pkexec_shim/pkexec"
 cat >"$pkexec_shim/pkexec" <<'STUB'
 #!/bin/bash
 printf 'pkexec %s\n' "$*" >>"$NONSTRICT_PKEXEC_LOG"
-exit 0
+exec "$@"
 STUB
 chmod +x "$pkexec_shim/pkexec"
+nonstrict_runtime=$(mktemp -d)
 if ! WKD_LOG="$wkd_log" WKD_STATE="$wkd_state" WKD_TIMER_ACTIVE=1 WKD_SERVICE_MODE=inactive \
-  NONSTRICT_PKEXEC_LOG="$nonstrict_pkexec_log" \
+  NONSTRICT_PKEXEC_LOG="$nonstrict_pkexec_log" XDG_RUNTIME_DIR="$nonstrict_runtime" \
+  OMARCHY_PKEXEC_SESSION_BROKER=1 \
   OMARCHY_TEST_PKEXEC_SHIM=1 OMARCHY_UPDATE_PKEXEC=1 OMARCHY_UPDATE_PKEXEC_SHIM=1 \
   OMARCHY_UPDATE_PKEXEC_SUDO="$stub_bin/omarchy-update-pkexec-sudo" OMARCHY_UPDATE_STRICT=0 \
   run_update -y; then
   fail "non-strict pkexec update failed" "$(cat "$test_tmp/err")"
 fi
-grep -qx 'pkexec true' "$nonstrict_pkexec_log" ||
-  fail "non-strict pkexec did not authorize once through the shared helper" "$(cat "$nonstrict_pkexec_log")"
+[[ $(wc -l <"$nonstrict_pkexec_log") == 1 ]] ||
+  fail "non-strict pkexec started one privileged helper" "$(cat "$nonstrict_pkexec_log")"
+grep -q '^pkexec /usr/bin/python3 .*update-privilege.py --serve ' "$nonstrict_pkexec_log" ||
+  fail "non-strict pkexec did not authorize the shared helper" "$(cat "$nonstrict_pkexec_log")"
 ! grep -q '^pkexec-adapter ' "$test_tmp/steps" ||
   fail "non-strict pkexec used the fixed-operation adapter" "$(cat "$test_tmp/steps")"
+python3 "$SUDO_TEST_ROOT/default/py/update-privilege.py" --client \
+  --socket "$nonstrict_runtime/omarchy-pkexec-$(id -u)/broker.sock" -- __omarchy_update_privilege_shutdown__
+rm -rf "$nonstrict_runtime"
 rm -f "$pkexec_shim/pkexec"
 ln -sfn /usr/bin/pkexec "$pkexec_shim/pkexec"
 pass "non-strict pkexec authorizes once through the shared helper"

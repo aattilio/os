@@ -38,8 +38,12 @@ elif (( status != 0 )); then
   cat "$errors" >&2
   exit "$status"
 elif [[ -n $resolved ]]; then
-  "$OMARCHY_PATH/bin/omarchy-pkexec" -v
-  pkexec omarchy-lifecycle-dispatch "$operation"
+  if [[ ${OMARCHY_UPDATE_BROKER_ACTIVE:-0} == 1 ]]; then
+    "$OMARCHY_PATH/bin/omarchy-pkexec" omarchy-lifecycle-dispatch "$operation"
+  else
+    "$OMARCHY_PATH/bin/omarchy-pkexec" -v
+    pkexec omarchy-lifecycle-dispatch "$operation"
+  fi
 elif [[ ${OMARCHY_UPDATE_STRICT:-0} == 1 ]]; then
   # Strict finalization needs to distinguish an explicitly not-applicable
   # platform from a verification that actually ran. Exit 4 carries that state

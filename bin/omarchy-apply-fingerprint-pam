@@ -13,7 +13,7 @@ as_root() {
   if (( EUID == 0 )); then
     "$@"
   else
-    pkexec "$@"
+    omarchy-pkexec "$@"
   fi
 }
 

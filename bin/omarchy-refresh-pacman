@@ -31,10 +31,10 @@ trap 'rm -rf "$rendered"' EXIT
 "$OMARCHY_PATH/bin/omarchy-pkexec" -v
 
 echo "Setting local package repositories..."
-pkexec cp -f /etc/pacman.conf /etc/pacman.conf.bak
-pkexec cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
-pkexec cp -f "$rendered/pacman.conf" /etc/pacman.conf
-pkexec cp -f "$rendered/mirrorlist" /etc/pacman.d/mirrorlist
+omarchy-pkexec cp -f /etc/pacman.conf /etc/pacman.conf.bak
+omarchy-pkexec cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+omarchy-pkexec cp -f "$rendered/pacman.conf" /etc/pacman.conf
+omarchy-pkexec cp -f "$rendered/mirrorlist" /etc/pacman.d/mirrorlist
 rm -rf "$rendered"
 
 # Allow user customization of /etc/pacman.conf before the upgrade runs, so

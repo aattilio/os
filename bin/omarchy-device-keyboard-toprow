@@ -131,10 +131,10 @@ fi
 needs_rebuild=0
 if (( rebuild )) && [[ -e $rebuild_pending || -d $sys_module/hid_asus || -d $sys_module/hid_apple ]]; then
   needs_rebuild=1
-  pkexec install -Dm644 /dev/null "$rebuild_pending"
+  omarchy-pkexec install -Dm644 /dev/null "$rebuild_pending"
 fi
 
-(( ${#legacy[@]} == 0 )) || pkexec rm -f "${legacy[@]}"
+(( ${#legacy[@]} == 0 )) || omarchy-pkexec rm -f "${legacy[@]}"
 printf '%s\n' "$content" | pkexec install -Dm644 /dev/stdin "$conf"
 
 if (( ! needs_rebuild )) && [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid_apple && ! -d $sys_module/asus_wmi ]]; then
@@ -144,11 +144,11 @@ if (( ! needs_rebuild )) && [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid
 fi
 
 if (( needs_rebuild )); then
-  if ! pkexec omarchy-boot-rebuild; then
+  if ! omarchy-pkexec omarchy-boot-rebuild; then
     echo "Could not rebuild the boot image; run omarchy-device-keyboard-toprow $state again once that is fixed." >&2
     exit 1
   fi
-  pkexec rm -f "$rebuild_pending"
+  omarchy-pkexec rm -f "$rebuild_pending"
 fi
 
 if (( live_deferred )) || [[ -d $sys_module/hid_asus || -d $sys_module/asus_wmi ]]; then

@@ -247,6 +247,10 @@ fi
 # both replacements in one transaction; --ask 4 accepts only the expected
 # package-conflict prompts here, while --noconfirm alone answers no.
 cmd=(/usr/bin/pacman -U --noconfirm --ask 4 --assume-installed gnome-keyring "${built_packages[@]}")
-omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
-  "Omarchy needs to install the updated local runtime"
-/usr/bin/pkexec "${cmd[@]}"
+if [[ ${OMARCHY_UPDATE_BROKER_ACTIVE:-0} == 1 ]]; then
+  "$OMARCHY_PATH/bin/omarchy-pkexec" "${cmd[@]}"
+else
+  omarchy-shell -q omarchy.polkit expect "${cmd[*]}" \
+    "Omarchy needs to install the updated local runtime"
+  /usr/bin/pkexec "${cmd[@]}"
+fi

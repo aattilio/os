@@ -547,7 +547,11 @@ start_locked() {
       # This is a fixed internal systemd-inhibit/setpriv/bash command, not a
       # caller-selected adapter command. Keep it on pkexec's explicit admin
       # action rather than routing a shell through the update allowlist.
-      exec /usr/bin/pkexec "${hold_command[@]}"
+      if [[ ${OMARCHY_UPDATE_BROKER_ACTIVE:-0} == 1 ]]; then
+        exec "$OMARCHY_PATH/bin/omarchy-pkexec" "${hold_command[@]}"
+      else
+        exec /usr/bin/pkexec "${hold_command[@]}"
+      fi
     ) &
     launcher_pid=$!
   fi

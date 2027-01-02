@@ -42,7 +42,7 @@ elif [[ -t 0 ]] || sudo -n -l -l "$PACKAGED_PATH" 2>/dev/null | grep -q '!authen
   # The long listing prints the matched entry's tags, so !authenticate is the
   # passwordless grant in etc/sudoers.d/omarchy-chromium-claude, not the
   # blanket %wheel rule. Without it, and without a terminal, polkit asks.
-  exec pkexec "$PACKAGED_PATH"
+  exec omarchy-pkexec "$PACKAGED_PATH"
 else
-  exec pkexec "$PACKAGED_PATH"
+  exec omarchy-pkexec "$PACKAGED_PATH"
 fi
