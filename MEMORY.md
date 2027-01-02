@@ -18,7 +18,7 @@ This file keeps the working memory for `aattilio/os` (`local`) in the repository
 - Keep hidden built-in and user themes hidden through `bin/omarchy-theme-blacklist` and the `hidden-themes` preference; do not delete theme files to hide them.
 - Menus, themes, package lists, and configs are declarative data. Keep custom personal preferences on `local` unless the user asks for a separate upstream proposal.
 - Bash stays Bash. Sourced helpers live in `scripts/`; isolated Python, Lua, JavaScript, and PowerShell live in `py/`, `lua/`, `js/`, and `ps1/` directories. No embedded Python/Lua/JS in Bash, no `|| true` in runtime `bin/` commands, and no conflict markers.
-- Privileged work on `local` uses `pkexec`, with a short reason through `omarchy-shell -q omarchy.polkit expect`. Terminal sudo password feedback uses `bin/omarchy-sudo-askpass` and `default/py/sudo-askpass.py`, not sudoers `pwfeedback`.
+- Privileged work on `local` uses `bin/omarchy-pkexec`, which opens one pkexec dialog per session and routes later calls through the root helper in `default/py/update-privilege.py` (`omarchy-pkexec` upstream PR #26434), with a short reason through `omarchy-shell -q omarchy.polkit expect`. Terminal sudo password feedback uses `bin/omarchy-sudo-askpass` and `default/py/sudo-askpass.py`, not sudoers `pwfeedback`.
 - Local additions merged into `local` on 2026-12-30: grouped clipboard deletion (mark with `Ctrl+Space`/`Ctrl+click`, `Delete` removes the group, `Shift+Delete` clears all), multi-select theme blacklist, fixed background removal for linked/user-theme/user pictures, multi-select `Remove > Multiple`, and bullet sudo askpass adapted to the local `default/py/` layout.
 - Existing local policy files are `.github/local-policy/removed-paths` and `.github/local-policy/removed-packages`; `bin/omarchy-local-enforce` and `.github/scripts/enforce-local-policy.sh` enforce them after updates and CI sync.
 
@@ -30,6 +30,7 @@ This file keeps the working memory for `aattilio/os` (`local`) in the repository
 - New shared features added on 2026-12-30: #25869 removes the default titlebar tile button, #25871 adds `Remove > Multiple`, #25873 adds grouped clipboard deletion, and #20021 replaces sudoers asterisks with bullet askpass feedback.
 - PR #23175 keeps the Braille logo in `logo.txt` and generates Braille glyphs in the console font. PR #20023 adds multi-select hide/restore for bundled and user themes. PR #23275 keeps the USB panel and encrypted-drive unmount locking. PR #22760 maps install categories and excludes browser language packs.
 - PR #23675 resolves cached theme backgrounds to their source, allows user theme backgrounds, removes only symlinks for linked user pictures, preserves user pictures with the same name as theme backgrounds, and notifies on failure.
+- PR #26434 adds `omarchy-pkexec`, a per-session shared pkexec broker, backed by `default/py/update-privilege.py` and covered by `test/shell.d/pkexec-broker-test.sh`.
 
 ## Publishing and CI
 
