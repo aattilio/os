@@ -77,7 +77,6 @@
   "Lock system": "I-lock ang sistema",
   "Make webcam overlay larger": "Palakihin ang webcam overlay",
   "Make webcam overlay smaller": "Paliitin ang webcam overlay",
-  "Minimize window to the dock": "I-minimize ang window sa dock",
   "Monitor scaling down": "Bawasan ang scaling ng monitor",
   "Monitor scaling up": "Taasan ang scaling ng monitor",
   "Move active window out of group": "Ilabas ang aktibong window sa grupo",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menu ng Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Kasaysayan ng mga abiso",
   "Passwords": "Mga password",
   "Pause": "I-pause",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "I-toggle ang square aspect ng single-window",
   "Toggle top bar": "I-toggle ang bar sa itaas",
   "Toggle touchpad": "I-toggle ang touchpad",
-  "Toggle transparency on a window": "I-toggle ang transparency ng window",
   "Toggle weather": "I-toggle ang panahon",
   "Toggle window floating/tiling": "I-toggle ang floating/tiling ng window",
   "Toggle window gaps": "I-toggle ang mga gap ng window",
@@ -200,5 +197,9 @@
   "X Post": "X Post",
   "YouTube": "YouTube",
   "Zoom in": "Mag-zoom in",
-  "Zoom in (JIS + key)": "Mag-zoom in (JIS + key)"
+  "Zoom in (JIS + key)": "Mag-zoom in (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

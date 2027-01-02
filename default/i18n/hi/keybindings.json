@@ -77,7 +77,6 @@
   "Lock system": "सिस्टम लॉक करें",
   "Make webcam overlay larger": "वेबकैम ओवरले बड़ा करें",
   "Make webcam overlay smaller": "वेबकैम ओवरले छोटा करें",
-  "Minimize window to the dock": "विंडो डॉक में न्यूनतम करें",
   "Monitor scaling down": "मॉनिटर स्केल कम करें",
   "Monitor scaling up": "मॉनिटर स्केल बढ़ाएँ",
   "Move active window out of group": "सक्रिय विंडो समूह से हटाएँ",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy मेनू",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "सूचना इतिहास खोलें",
   "Passwords": "पासवर्ड",
   "Pause": "रोकें",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "एकल विंडो वर्गाकार अनुपात चालू/बंद करें",
   "Toggle top bar": "ऊपरी बार चालू/बंद करें",
   "Toggle touchpad": "टचपैड चालू/बंद करें",
-  "Toggle transparency on a window": "विंडो पारदर्शिता चालू/बंद करें",
   "Toggle weather": "मौसम चालू/बंद करें",
   "Toggle window floating/tiling": "विंडो फ़्लोटिंग/टाइलिंग बदलें",
   "Toggle window gaps": "विंडो गैप चालू/बंद करें",
@@ -200,5 +197,9 @@
   "X Post": "X Post",
   "YouTube": "YouTube",
   "Zoom in": "ज़ूम इन",
-  "Zoom in (JIS + key)": "ज़ूम इन (JIS + key)"
+  "Zoom in (JIS + key)": "ज़ूम इन (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

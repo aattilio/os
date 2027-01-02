@@ -77,7 +77,6 @@
   "Lock system": "Bloķēt sistēmu",
   "Make webcam overlay larger": "Palielināt tīmekļkameras pārklājumu",
   "Make webcam overlay smaller": "Samazināt tīmekļkameras pārklājumu",
-  "Minimize window to the dock": "Minimizēt logu uz doku",
   "Monitor scaling down": "Samazināt monitora mērogu",
   "Monitor scaling up": "Palielināt monitora mērogu",
   "Move active window out of group": "Izņemt aktīvo logu no grupas",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy izvēlne",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Atvērt paziņojumu vēsturi",
   "Passwords": "Paroles",
   "Pause": "Pauzēt",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Pārslēgt viena loga kvadrāta malu attiecību",
   "Toggle top bar": "Pārslēgt augšējo joslu",
   "Toggle touchpad": "Pārslēgt skārienpaliktni",
-  "Toggle transparency on a window": "Pārslēgt loga caurspīdīgumu",
   "Toggle weather": "Pārslēgt laikapstākļus",
   "Toggle window floating/tiling": "Pārslēgt loga peldošo/mozaīkas režīmu",
   "Toggle window gaps": "Pārslēgt logu atstarpes",
@@ -200,5 +197,9 @@
   "X Post": "X ieraksts",
   "YouTube": "YouTube",
   "Zoom in": "Tuvināt",
-  "Zoom in (JIS + key)": "Tuvināt (JIS + taustiņš)"
+  "Zoom in (JIS + key)": "Tuvināt (JIS + taustiņš)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

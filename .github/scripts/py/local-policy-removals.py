@@ -53,31 +53,117 @@ for toggle in (root / "default/hypr/toggles").glob("dock-*.lua"):
     toggle.unlink()
 
 menu = root / "default/omarchy/omarchy-menu.jsonc"
-if menu.exists():
-    lines = menu.read_text(encoding="utf-8").splitlines(keepends=True)
-    # The downstream has no release-channel rows at all, rather than hidden
-    # rows that would still leave channel commands and translations behind.
-    lines = [
-        line for line in lines
-        if not re.match(r'\s*"update\.channel(?:\.[^"]+)?"\s*:', line)
-    ]
-    updated = "".join(lines)
-    if updated != menu.read_text(encoding="utf-8"):
+menu_policy = json.loads((policy / "menu.json").read_text(encoding="utf-8"))
+removed_prefixes = tuple(menu_policy["removePrefixes"])
+removed_ids = set(menu_policy["removeIds"])
+removed_menu_key = lambda key: key in removed_ids or key.startswith(removed_prefixes)
+menu_exists = menu.exists()
+if menu_exists:
+    original = menu.read_text(encoding="utf-8")
+    updated = original
+    for old, new in menu_policy.get("rewrite", {}).items():
+        updated = updated.replace(old, new)
+    overrides = menu_policy.get("overrides", {})
+    additions = menu_policy.get("add", {})
+    out = []
+    seen_additions = set()
+    entry_re = re.compile(r'^(\s*)"([^"]+)":\s*(\{.*\}),?\s*$')
+    for line in updated.splitlines(keepends=True):
+        match = entry_re.match(line.rstrip("\n"))
+        if match:
+            mid = match.group(2)
+            if removed_menu_key(mid) or mid in additions:
+                continue
+            if mid in overrides:
+                entry = json.loads(match.group(3))
+                entry.update(overrides[mid])
+                out.append(f'  "{mid}": {json.dumps(entry, ensure_ascii=False, separators=(",", ":"))},\n')
+                continue
+        out.append(line)
+    if additions:
+        # Drop the closing brace of the menu object so local rows can be
+        # appended before it, keeping the upstream menu as the base.
+        close_index = next(i for i in range(len(out) - 1, -1, -1) if out[i].strip() == "}")
+        added_lines = [
+            f'  "{mid}": {json.dumps(entry, ensure_ascii=False, separators=(",", ":"))},\n'
+            for mid, entry in additions.items() if mid not in seen_additions
+        ]
+        out[close_index:close_index] = added_lines
+    # Keep the rewritten menu strict JSON when comments are stripped by
+    # removing a trailing comma from the last entry before the closing brace.
+    close_index = next(i for i in range(len(out) - 1, -1, -1) if out[i].strip() == "}")
+    for i in range(close_index - 1, -1, -1):
+        if out[i].strip():
+            out[i] = re.sub(r",\s*$\n?", "\n", out[i])
+            break
+    updated = "".join(out)
+    if updated != original:
         menu.write_text(updated, encoding="utf-8")
 
-# The local menu no longer declares dock or channel strings; leaving them
-# behind would fail the i18n orphan check after every sync.
-for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
-    data = json.loads(catalog.read_text(encoding="utf-8"))
-    trimmed = {
-        k: v for k, v in data.items()
-        if not k.startswith("appearance.dock") and not k.startswith("update.channel") and
-        not k.startswith("update.config.dock")
+# The local menu no longer declares dock, channel, glass, or transparency
+# strings; leaving them behind would fail the i18n orphan check after every
+# sync. English is refreshed from the final menu definition, then every locale
+# gets the local rows in English so no catalog key is left without a value.
+english_menu = root / "default/i18n/en/menu.json"
+if menu_exists and english_menu.exists():
+    i18n = runpy.run_path(str(root / "default/python/i18n-sync.py"))
+    expected, current = i18n["menu_catalog_stale"](root)
+    if expected != current:
+        i18n["write_json"](english_menu, expected, sort_keys=False)
+    english = expected
+    for catalog in sorted((root / "default/i18n").glob("*/menu.json")):
+        if catalog == english_menu:
+            continue
+        data = json.loads(catalog.read_text(encoding="utf-8"))
+        trimmed = {
+            k: v for k, v in data.items()
+            if k in english and not removed_menu_key(k)
+        }
+        for mid, entry in english.items():
+            if mid not in trimmed:
+                trimmed[mid] = entry
+        if trimmed != data:
+            catalog.write_text(
+                json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+
+# Every locale catalog carries a value for each English key. Upstream may add
+# keys before its translation workflow reaches them, and fork-only runs never
+# run that workflow; fall back to English so no key is left without a value.
+english_shell = root / "default/i18n/en/shell.json"
+if english_shell.exists():
+    shell_data = json.loads(english_shell.read_text(encoding="utf-8"))
+    trimmed_shell = {
+        k: v for k, v in shell_data.items()
+        if not k.startswith("dock.") and k != "imagePicker.moreThemes"
     }
-    if trimmed != data:
-        catalog.write_text(
-            json.dumps(trimmed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    if trimmed_shell != shell_data:
+        english_shell.write_text(
+            json.dumps(trimmed_shell, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
         )
+for kind in ("cli", "shell", "keybindings"):
+    english_path = root / "default/i18n/en" / f"{kind}.json"
+    if not english_path.exists():
+        continue
+    english = json.loads(english_path.read_text(encoding="utf-8"))
+    for catalog in sorted((root / "default/i18n").glob(f"*/{kind}.json")):
+        if catalog == english_path:
+            continue
+        data = json.loads(catalog.read_text(encoding="utf-8"))
+        filled = {
+            k: v for k, v in data.items()
+            if k in english and not (kind == "shell" and (
+                k.startswith("dock.") or k == "imagePicker.moreThemes"
+            ))
+        }
+        for key, value in english.items():
+            if key not in filled:
+                filled[key] = value
+        if filled != data:
+            catalog.write_text(
+                json.dumps(filled, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
 
 # Prune the corresponding manifest units too, so a later translation sync does
 # not resurrect deleted channel or dock rows as pending work.
@@ -89,22 +175,14 @@ if manifest_path.exists():
         if not isinstance(units, dict):
             continue
         for unit in list(units):
-            if unit.startswith("menu:update.channel") or unit.startswith("menu:update.config.dock"):
+            mid = unit.split(":", 1)[1].rsplit(".", 1)[0] if unit.startswith("menu:") else ""
+            if mid and removed_menu_key(mid):
                 del units[unit]
                 changed = True
     if changed:
         manifest_path.write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-
-# A local-wins menu merge and an upstream catalog merge can select different
-# labels. Refresh the English source from the merged menu before publishing.
-english_menu = root / "default/i18n/en/menu.json"
-if menu.exists() and english_menu.exists():
-    i18n = runpy.run_path(str(root / "default/python/i18n-sync.py"))
-    expected, current = i18n["menu_catalog_stale"](root)
-    if expected != current:
-        i18n["write_json"](english_menu, expected, sort_keys=False)
 
 # 2. Keep every locally removed package out of every platform package list.
 blocked = set(entries("removed-packages"))

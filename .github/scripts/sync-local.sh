@@ -5,10 +5,12 @@ set -euo pipefail
 remote_branch=local
 upstream_remote=${OMARCHY_TEST_UPSTREAM_REMOTE:-https://github.com/omacom/omarchy.git}
 sync_state=$(mktemp -d)
+script_root=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+repo_root=$(git rev-parse --show-toplevel)
 
 # The upstream default branch is read from the remote on every sync, never
 # hardcoded: a rename upstream needs no change here.
-source "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)/default/scripts/upstream.sh"
+source "$script_root/default/scripts/upstream.sh"
 upstream_branch=$(omarchy_upstream_default_branch "$upstream_remote") || {
   echo "Error: cannot determine the default branch for $upstream_remote." >&2
   exit 1
@@ -16,17 +18,30 @@ upstream_branch=$(omarchy_upstream_default_branch "$upstream_remote") || {
 upstream_ref="refs/remotes/upstream/$upstream_branch"
 trap 'rm -rf "$sync_state"' EXIT
 
-# The local branch wins every conflict. Upstream changes that do not touch
-# the same lines still apply, and the local policy reapply pass below keeps
-# removals and deletions in place, so the sync never stops on a conflict.
+# Upstream owns package manifests, translation catalogs, and the menu source;
+# the local policy pass reapplies removals and the local menu rows afterwards.
+# A path declared in removed-paths stays deleted. Any other conflict is a
+# normal conflict and stops the sync instead of silently dropping upstream work.
+remove_removed_path_conflict() {
+  local path=$1 entry
+  while IFS= read -r entry; do
+    entry=${entry%%#*}
+    entry=${entry//[[:space:]]/}
+    [[ -n $entry ]] || continue
+    entry=${entry%/}
+    if [[ $path == $entry || $path == "$entry"/* ]]; then
+      return 0
+    fi
+  done <"${repo_root}/.github/local-policy/removed-paths"
+  return 1
+}
+
 resolve_policy_conflicts() {
-  local path
+  local path failed=()
   git diff --name-only --diff-filter=U -z >"$sync_state/unmerged-paths"
   while IFS= read -r -d '' path; do
     case $path in
-      install/*.packages|default/i18n/*)
-        # Upstream owns package manifests and translation catalogs; the policy
-        # pass reapplies removals and prunes deleted menu rows afterwards.
+      install/*.packages|default/i18n/*|default/omarchy/omarchy-menu.jsonc)
         if git checkout --theirs -- "$path" 2>/dev/null || git checkout --ours -- "$path" 2>/dev/null; then
           git add -- "$path"
         else
@@ -34,14 +49,18 @@ resolve_policy_conflicts() {
         fi
         ;;
       *)
-        if ! git checkout --ours -- "$path" 2>/dev/null; then
+        if remove_removed_path_conflict "$path"; then
           git rm -f -- "$path"
         else
-          git add -- "$path"
+          failed+=("$path")
         fi
         ;;
     esac
   done <"$sync_state/unmerged-paths"
+  if (( ${#failed[@]} > 0 )); then
+    printf 'Error: unresolved merge conflicts: %s\n' "${failed[*]}" >&2
+    return 1
+  fi
 }
 
 merge_ref() {
@@ -61,7 +80,10 @@ merge_ref() {
     echo "Error: merging $message failed before producing a merge." >&2
     exit 1
   fi
-  resolve_policy_conflicts
+  if ! resolve_policy_conflicts; then
+    echo "Error: merge conflict while merging $message; resolve it on local before syncing." >&2
+    exit 1
+  fi
   git commit --no-edit
 }
 

@@ -451,7 +451,7 @@ assert(
 
 assertDeepEqual(
   ['apps.palettes', 'apps.studio', 'appearance.theme'].sort((a, b) => rankScore(a, 'theme') - rankScore(b, 'theme')),
-  ['apps.studio', 'appearance.theme', 'apps.palettes'],
+  ['appearance.theme', 'apps.studio', 'apps.palettes'],
   'menu ranks a top submenu above an app that only contains its name, and a full alias above an app keyword'
 )
 assert(
@@ -467,7 +467,7 @@ const everyday = {
   fonts: 'appearance.font',
   cursor: 'appearance.cursors',
   settings: 'setup',
-  date: 'appearance.top-bar.indicators.clock.date-24h',
+  date: 'update.time',
   record: 'trigger.capture.screenrecord',
   'install app': 'install.webapp',
   'install apps': 'install.webapp',
@@ -490,7 +490,7 @@ const pathResults = (query, active = 'root') => ranked.itemOrder
   .sort((a, b) => rankScore(a, query) - rankScore(b, query))
 const pathJumps = {
   'remove steam': 'remove.gaming.steam',
-  'install theme': 'install.style.theme',
+  'install theme': 'appearance.theme.install',
   'default browser': 'setup.default.browser',
   'dns cloudflare': 'setup.network.dns.cloudflare',
   'install': 'install'
@@ -528,8 +528,8 @@ assertDeepEqual(
 )
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggle'), 'trigger.toggle', 'menu routes toggle to the Toggle menu')
 assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'toggles'), 'trigger.toggle', 'menu routes toggles to the Toggle menu')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background', 'menu routes background to the background picker')
-assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background', 'menu routes wallpaper to the background picker')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'background'), 'appearance.background.choose', 'menu routes background to the background picker')
+assertEqual(menu.resolveRoute(rankBase.items, rankBase.itemOrder, 'wallpaper'), 'appearance.background.choose', 'menu routes wallpaper to the background picker')
 
 // Install rows dim what is already there through `disabled:` (docs/menu.md);
 // hiding one on a presence check makes installed software vanish from the

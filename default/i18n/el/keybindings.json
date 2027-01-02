@@ -77,7 +77,6 @@
   "Lock system": "Κλείδωμα συστήματος",
   "Make webcam overlay larger": "Μεγέθυνση επικάλυψης webcam",
   "Make webcam overlay smaller": "Σμίκρυνση επικάλυψης webcam",
-  "Minimize window to the dock": "Ελαχιστοποίηση παραθύρου στο dock",
   "Monitor scaling down": "Μείωση κλιμάκωσης οθόνης",
   "Monitor scaling up": "Αύξηση κλιμάκωσης οθόνης",
   "Move active window out of group": "Μετακίνηση ενεργού παραθύρου εκτός ομάδας",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Μενού Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Άνοιγμα ιστορικού ειδοποιήσεων",
   "Passwords": "Κωδικοί πρόσβασης",
   "Pause": "Παύση",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Εναλλαγή τετράγωνης αναλογίας μονού παραθύρου",
   "Toggle top bar": "Εναλλαγή επάνω μπάρας",
   "Toggle touchpad": "Εναλλαγή επιφάνειας αφής",
-  "Toggle transparency on a window": "Εναλλαγή διαφάνειας παραθύρου",
   "Toggle weather": "Εναλλαγή καιρού",
   "Toggle window floating/tiling": "Εναλλαγή αιώρησης/πλακιδίων παραθύρου",
   "Toggle window gaps": "Εναλλαγή κενών παραθύρων",
@@ -200,5 +197,9 @@
   "X Post": "Ανάρτηση στο X",
   "YouTube": "YouTube",
   "Zoom in": "Μεγέθυνση",
-  "Zoom in (JIS + key)": "Μεγέθυνση (πλήκτρο JIS +)"
+  "Zoom in (JIS + key)": "Μεγέθυνση (πλήκτρο JIS +)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "تم"
   },
-  "appearance.windows.transparency": {
-    "title": "کدری پنجره",
-    "label": "کدری"
-  },
   "appearance.branding.screensaver": {
     "label": "محافظ صفحه"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "ابزارهای بازی",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "ابزارهای بازی",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "مرورگر"
   },
@@ -1484,9 +1472,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "مات"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "شیشه‌ای"
-  },
   "appearance.top-bar.background.clear": {
     "label": "شفاف"
   },
@@ -1513,15 +1498,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "گرد"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "مات"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "شفاف"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "شیشه‌ای"
   },
   "trigger.tests.disk-speedtest": {
     "label": "دیسک"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "افزودن"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

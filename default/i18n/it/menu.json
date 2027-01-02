@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Tema"
   },
-  "appearance.windows.transparency": {
-    "title": "Opacità finestre",
-    "label": "Opacità"
-  },
   "appearance.branding.screensaver": {
     "label": "Salvaschermo"
   },
@@ -1302,14 +1298,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Strumenti gaming",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Strumenti gaming",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Browser"
   },
@@ -1487,9 +1475,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Opaco"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Effetto vetro"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Trasparente"
   },
@@ -1516,15 +1501,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Arrotondati"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opaco"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Trasparente"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Vetro"
   },
   "trigger.tests.disk-speedtest": {
     "label": "Disco"
@@ -1702,5 +1678,38 @@
   },
   "setup.users.add": {
     "label": "Aggiungi"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Temi nascosti"
+  },
+  "appearance.restore-theme": {
+    "label": "Ripristina tema"
+  },
+  "appearance.remove-background": {
+    "label": "Rimuovi sfondo"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Movimento sfondo"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Anima tutto"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Segui la policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Genera loop mancanti"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Barra a scomparsa"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Barra sempre visibile"
+  },
+  "setup.upload-check": {
+    "label": "Controlla caricamenti file"
+  },
+  "remove.multiple": {
+    "label": "Multipli"
   }
 }

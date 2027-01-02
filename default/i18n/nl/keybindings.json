@@ -77,7 +77,6 @@
   "Lock system": "Systeem vergrendelen",
   "Make webcam overlay larger": "Webcam-overlay vergroten",
   "Make webcam overlay smaller": "Webcam-overlay verkleinen",
-  "Minimize window to the dock": "Venster naar dock minimaliseren",
   "Monitor scaling down": "Monitorschaling verlagen",
   "Monitor scaling up": "Monitorschaling verhogen",
   "Move active window out of group": "Actief venster uit groep verplaatsen",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy-menu",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Meldingsgeschiedenis openen",
   "Passwords": "Wachtwoorden",
   "Pause": "Pauzeren",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Vierkante verhouding enkel venster in-/uitschakelen",
   "Toggle top bar": "Bovenbalk in-/uitschakelen",
   "Toggle touchpad": "Touchpad in-/uitschakelen",
-  "Toggle transparency on a window": "Venstertransparantie in-/uitschakelen",
   "Toggle weather": "Weer in-/uitschakelen",
   "Toggle window floating/tiling": "Venster zwevend/getegeld schakelen",
   "Toggle window gaps": "Venstertussenruimte in-/uitschakelen",
@@ -200,5 +197,9 @@
   "X Post": "X-post",
   "YouTube": "YouTube",
   "Zoom in": "Inzoomen",
-  "Zoom in (JIS + key)": "Inzoomen (JIS +-toets)"
+  "Zoom in (JIS + key)": "Inzoomen (JIS +-toets)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

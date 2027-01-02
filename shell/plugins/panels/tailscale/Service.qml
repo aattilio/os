@@ -39,6 +39,7 @@ Item {
   // Tailnets bridged by omarchy-tailscale-bridge: [{ tailnet, suffix, state }].
   // Read while the panel is open, and pushed by the command when it changes one.
   property var bridges: []
+  readonly property var connections: Model.connectionRows(accounts, bridges)
   // The panel's machine list: this tailnet's machines, then each bridge's.
   // Bridges stay connected while Tailscale itself is off, so their machines
   // are listed either way.
@@ -81,6 +82,9 @@ Item {
   property string _exitNodeError: ""
   property string _operatorOutput: ""
   property string _operatorError: ""
+  property string _addBridgeOutput: ""
+  property string _addBridgeError: ""
+  property bool _restartAddBridge: false
   // Change signatures for the big arrays. A 4k-machine tailnet makes every
   // status poll rebuild thousands of delegate rows if the arrays are
   // reassigned unconditionally, so only publish an array whose content
@@ -454,6 +458,23 @@ Item {
     loginProcess.running = true
   }
 
+  // Clicking again while a sign-in is still waiting starts it over: a sign-in
+  // that failed in the browser would otherwise hold the button for the ten
+  // minutes `tailscale up` waits.
+  function addBridge() {
+    if (!installed || bridgePendingTailnet !== "") return
+    if (addBridgeProcess.running) {
+      _restartAddBridge = true
+      addBridgeProcess.running = false
+      return
+    }
+    _addBridgeOutput = ""
+    _addBridgeError = ""
+    actionStatus = I18n.t("tailscale.addingBridge")
+    actionStatusTimer.restart()
+    addBridgeProcess.running = true
+  }
+
   function bridgeFor(account) {
     var tailnet = account ? String(account.tailnet || "") : ""
     for (var i = 0; i < bridges.length; i++) {
@@ -711,6 +732,33 @@ Item {
     command: ["omarchy-tailscale-bridge", "list", "--json"]
     // Parse when the output is complete: onExited can arrive before it is.
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.parseBridges(text) }
+  }
+
+  Process {
+    id: addBridgeProcess
+    running: false
+    command: ["omarchy-tailscale-bridge", "add"]
+    stdout: StdioCollector { id: addBridgeStdout; waitForEnd: true; onStreamFinished: root._addBridgeOutput = text }
+    stderr: StdioCollector { id: addBridgeStderr; waitForEnd: true; onStreamFinished: root._addBridgeError = text }
+    onExited: function(exitCode) {
+      var stdout = String(addBridgeStdout.text || root._addBridgeOutput || "")
+      var stderr = String(addBridgeStderr.text || root._addBridgeError || "")
+      if (root._restartAddBridge) {
+        root._restartAddBridge = false
+        if (exitCode !== 0) {
+          root.addBridge()
+          return
+        }
+      }
+      if (exitCode !== 0) {
+        root.lastError = elideStatus(stderr || stdout || I18n.t("tailscale.commandFailed"))
+        root.actionStatus = root.lastError
+        actionStatusTimer.restart()
+      } else {
+        root.lastError = ""
+      }
+      delayedRefresh.restart()
+    }
   }
 
   Process {

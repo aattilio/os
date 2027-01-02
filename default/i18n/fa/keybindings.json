@@ -77,7 +77,6 @@
   "Lock system": "قفل کردن سیستم",
   "Make webcam overlay larger": "بزرگ‌تر کردن تصویر شناور وب‌کم",
   "Make webcam overlay smaller": "کوچک‌تر کردن تصویر شناور وب‌کم",
-  "Minimize window to the dock": "کوچک کردن پنجره به داک",
   "Monitor scaling down": "کاهش مقیاس نمایشگر",
   "Monitor scaling up": "افزایش مقیاس نمایشگر",
   "Move active window out of group": "خارج کردن پنجره فعال از گروه",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "منوی Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "باز کردن سابقهٔ اعلان‌ها",
   "Passwords": "گذرواژه‌ها",
   "Pause": "مکث",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "تغییر وضعیت نسبت مربعی تک‌پنجره",
   "Toggle top bar": "تغییر وضعیت نوار بالا",
   "Toggle touchpad": "تغییر وضعیت تاچ‌پد",
-  "Toggle transparency on a window": "تغییر وضعیت شفافیت پنجره",
   "Toggle weather": "تغییر وضعیت آب‌وهوا",
   "Toggle window floating/tiling": "تغییر وضعیت شناور/کاشی پنجره",
   "Toggle window gaps": "تغییر وضعیت فاصله پنجره‌ها",
@@ -200,5 +197,9 @@
   "X Post": "پست X",
   "YouTube": "YouTube",
   "Zoom in": "بزرگ‌نمایی",
-  "Zoom in (JIS + key)": "بزرگ‌نمایی (کلید + JIS)"
+  "Zoom in (JIS + key)": "بزرگ‌نمایی (کلید + JIS)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

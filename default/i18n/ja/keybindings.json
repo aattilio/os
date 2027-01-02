@@ -77,7 +77,6 @@
   "Lock system": "システムをロック",
   "Make webcam overlay larger": "ウェブカメラオーバーレイを拡大",
   "Make webcam overlay smaller": "ウェブカメラオーバーレイを縮小",
-  "Minimize window to the dock": "ウィンドウをドックに最小化",
   "Monitor scaling down": "モニター倍率を下げる",
   "Monitor scaling up": "モニター倍率を上げる",
   "Move active window out of group": "アクティブなウィンドウをグループから出す",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchyメニュー",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "通知履歴を開く",
   "Passwords": "パスワード",
   "Pause": "一時停止",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "単一ウィンドウの正方形表示を切り替え",
   "Toggle top bar": "トップバーを切り替え",
   "Toggle touchpad": "タッチパッドを切り替え",
-  "Toggle transparency on a window": "ウィンドウの透明度を切り替え",
   "Toggle weather": "天気を切り替え",
   "Toggle window floating/tiling": "ウィンドウのフローティング/タイルを切り替え",
   "Toggle window gaps": "ウィンドウのギャップを切り替え",
@@ -200,5 +197,9 @@
   "X Post": "X投稿",
   "YouTube": "YouTube",
   "Zoom in": "ズームイン",
-  "Zoom in (JIS + key)": "ズームイン（JIS + キー）"
+  "Zoom in (JIS + key)": "ズームイン（JIS + キー）",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

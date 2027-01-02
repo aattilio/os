@@ -77,7 +77,6 @@
   "Lock system": "Lås systemet",
   "Make webcam overlay larger": "Forstør webcam-overlay",
   "Make webcam overlay smaller": "Formindsk webcam-overlay",
-  "Minimize window to the dock": "Minimer vindue til docken",
   "Monitor scaling down": "Skærmskalering ned",
   "Monitor scaling up": "Skærmskalering op",
   "Move active window out of group": "Flyt aktivt vindue ud af gruppe",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy-menu",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Åbn notifikationshistorik",
   "Passwords": "Adgangskoder",
   "Pause": "Pause",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Slå kvadratisk enkeltvindue til/fra",
   "Toggle top bar": "Vis/skjul topbjælke",
   "Toggle touchpad": "Slå touchpad til/fra",
-  "Toggle transparency on a window": "Slå vinduesgennemsigtighed til/fra",
   "Toggle weather": "Vis/skjul vejr",
   "Toggle window floating/tiling": "Skift vindue flydende/flise",
   "Toggle window gaps": "Slå vinduesmellemrum til/fra",
@@ -200,5 +197,9 @@
   "X Post": "X-opslag",
   "YouTube": "YouTube",
   "Zoom in": "Zoom ind",
-  "Zoom in (JIS + key)": "Zoom ind (JIS +-tast)"
+  "Zoom in (JIS + key)": "Zoom ind (JIS +-tast)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

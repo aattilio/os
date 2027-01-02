@@ -77,7 +77,6 @@
   "Lock system": "سسٹم لاک کریں",
   "Make webcam overlay larger": "ویب کیم اوورلے بڑا کریں",
   "Make webcam overlay smaller": "ویب کیم اوورلے چھوٹا کریں",
-  "Minimize window to the dock": "ونڈو ڈاک میں منیمائز کریں",
   "Monitor scaling down": "مانیٹر اسکیلنگ کم کریں",
   "Monitor scaling up": "مانیٹر اسکیلنگ بڑھائیں",
   "Move active window out of group": "فعال ونڈو گروپ سے باہر منتقل کریں",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy مینو",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "اطلاعات کی تاریخ کھولیں",
   "Passwords": "پاس ورڈز",
   "Pause": "روکیں",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "واحد ونڈو مربع شکل ٹوگل کریں",
   "Toggle top bar": "اوپری بار ٹوگل کریں",
   "Toggle touchpad": "ٹچ پیڈ ٹوگل کریں",
-  "Toggle transparency on a window": "ونڈو کی شفافیت ٹوگل کریں",
   "Toggle weather": "موسم ٹوگل کریں",
   "Toggle window floating/tiling": "ونڈو فلوٹنگ/ٹائلنگ ٹوگل کریں",
   "Toggle window gaps": "ونڈو کے وقفے ٹوگل کریں",
@@ -200,5 +197,9 @@
   "X Post": "X پوسٹ",
   "YouTube": "YouTube",
   "Zoom in": "زوم ان کریں",
-  "Zoom in (JIS + key)": "زوم ان کریں (JIS + key)"
+  "Zoom in (JIS + key)": "زوم ان کریں (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

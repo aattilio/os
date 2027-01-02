@@ -77,7 +77,6 @@
   "Lock system": "පද්ධතිය අගුලු දාන්න",
   "Make webcam overlay larger": "වෙබ්කැම් ආවරණය විශාල කරන්න",
   "Make webcam overlay smaller": "වෙබ්කැම් ආවරණය කුඩා කරන්න",
-  "Minimize window to the dock": "කවුළුව ඩොක් එකට හකුලන්න",
   "Monitor scaling down": "මොනිටර පරිමාණය අඩු කරන්න",
   "Monitor scaling up": "මොනිටර පරිමාණය වැඩි කරන්න",
   "Move active window out of group": "සක්‍රිය කවුළුව කණ්ඩායමෙන් ඉවත් කරන්න",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy මෙනුව",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "දැනුම්දීම් ඉතිහාසය විවෘත කරන්න",
   "Passwords": "මුරපද",
   "Pause": "විරාමය",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "තනි කවුළු චතුරස්‍ර අනුපාතය මාරු කරන්න",
   "Toggle top bar": "ඉහළ තීරුව මාරු කරන්න",
   "Toggle touchpad": "ටච්පෑඩය මාරු කරන්න",
-  "Toggle transparency on a window": "කවුළු විනිවිදභාවය මාරු කරන්න",
   "Toggle weather": "කාලගුණය මාරු කරන්න",
   "Toggle window floating/tiling": "කවුළු පාවීම/ටයිල් කිරීම මාරු කරන්න",
   "Toggle window gaps": "කවුළු හිඩැස් මාරු කරන්න",
@@ -200,5 +197,9 @@
   "X Post": "X පෝස්ට්",
   "YouTube": "YouTube",
   "Zoom in": "විශාලනය කරන්න",
-  "Zoom in (JIS + key)": "විශාලනය කරන්න (JIS + යතුර)"
+  "Zoom in (JIS + key)": "විශාලනය කරන්න (JIS + යතුර)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

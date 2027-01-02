@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "テーマ"
   },
-  "appearance.windows.transparency": {
-    "title": "ウィンドウ不透明度",
-    "label": "不透明度"
-  },
   "appearance.branding.screensaver": {
     "label": "スクリーンセーバー"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "ゲーミングツール",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "ゲーミングツール",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "ブラウザ"
   },
@@ -1484,9 +1472,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "不透明"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "ガラス風"
-  },
   "appearance.top-bar.background.clear": {
     "label": "透明"
   },
@@ -1513,15 +1498,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "角丸"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "不透明"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "透明"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "ガラス風"
   },
   "trigger.tests.disk-speedtest": {
     "label": "ディスク"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "追加"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

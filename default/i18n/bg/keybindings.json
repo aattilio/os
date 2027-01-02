@@ -77,7 +77,6 @@
   "Lock system": "Заключи системата",
   "Make webcam overlay larger": "Уголеми уебкамерата",
   "Make webcam overlay smaller": "Смали уебкамерата",
-  "Minimize window to the dock": "Минимизирай прозореца в дока",
   "Monitor scaling down": "Намали мащаба на монитора",
   "Monitor scaling up": "Увеличи мащаба на монитора",
   "Move active window out of group": "Извади активния прозорец от групата",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Меню Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Отвори историята на известията",
   "Passwords": "Пароли",
   "Pause": "Пауза",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Превключи квадратния формат на един прозорец",
   "Toggle top bar": "Превключи горната лента",
   "Toggle touchpad": "Превключи тъчпада",
-  "Toggle transparency on a window": "Превключи прозрачността на прозорец",
   "Toggle weather": "Превключи времето",
   "Toggle window floating/tiling": "Превключи плаване/подреждане на прозореца",
   "Toggle window gaps": "Превключи отстоянията между прозорците",
@@ -200,5 +197,9 @@
   "X Post": "X Post",
   "YouTube": "YouTube",
   "Zoom in": "Увеличи мащаба",
-  "Zoom in (JIS + key)": "Увеличи мащаба (JIS + клавиш)"
+  "Zoom in (JIS + key)": "Увеличи мащаба (JIS + клавиш)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

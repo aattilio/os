@@ -16,7 +16,7 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/default/python" "$repo/.github/local-policy"
 cp "$ROOT/default/python/i18n-sync.py" "$repo/default/python/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
-  "$repo/.github/local-policy/"
+  "$ROOT/.github/local-policy/menu.json" "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \
   "$repo/bin/omarchy-refresh-dock" "$repo/default/hypr/toggles/dock-glassy.lua" \
   "$repo/bin/omarchy-theme-set-gnome" \
@@ -155,7 +155,7 @@ mkdir -p "$seed/.github/scripts/py" "$seed/.github/local-policy"
 cp "$ROOT/.github/scripts/enforce-local-policy.sh" "$seed/.github/scripts/"
 cp "$ROOT/.github/scripts/py/local-policy-"*.py "$seed/.github/scripts/py/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
-  "$seed/.github/local-policy/"
+  "$ROOT/.github/local-policy/menu.json" "$seed/.github/local-policy/"
 printf 'removed.txt\n' >>"$seed/.github/local-policy/removed-paths"
 git -C "$seed" add -A
 git -C "$seed" commit -qm base
@@ -213,22 +213,23 @@ chmod +x "$sync_root/bin/git"
 export GIT_CONFIG_GLOBAL="$sync_root/gitconfig"
 export GIT_CONFIG_SYSTEM=/dev/null
 
-# Every conflict is now resolved with local-wins, so the sync succeeds and
-# publishes instead of stopping on an unmanaged path.
-if ! (
+# An unmanaged conflict stops the sync without publishing, so upstream work is
+# never silently replaced by the local side.
+if (
   cd "$sync_root/work"
   PATH="$sync_root/bin:$PATH" OMARCHY_TEST_UPSTREAM_REMOTE="$upstream_remote" \
     bash "$ROOT/.github/scripts/sync-local.sh"
 ) >"$sync_root/out" 2>&1; then
-  fail "CI sync stops on an unmanaged conflict" "$(cat "$sync_root/out")"
+  fail "CI sync stops on an unmanaged conflict"
 fi
-[[ $(<"$sync_root/work/keep.txt") == "local" ]] ||
-  fail "CI sync does not keep the local file on an unmanaged conflict"
-[[ ! -e $sync_root/work/removed.txt ]] ||
-  fail "CI sync restores a locally deleted path on an unmanaged conflict"
+grep -q 'unresolved merge conflicts: keep.txt' "$sync_root/out" ||
+  fail "CI sync names the unmanaged conflicting path" "$(cat "$sync_root/out")"
 git -C "$sync_root/work" fetch -q origin
 [[ $(git -C "$sync_root/work" rev-parse HEAD) == $(git -C "$sync_root/work" rev-parse refs/remotes/origin/local) ]] ||
-  fail "CI sync does not publish after resolving an unmanaged conflict"
+  fail "CI sync publishes nothing when an unmanaged conflict stops it"
+git -C "$sync_root/work" merge --abort
+[[ $(<"$sync_root/work/keep.txt") == "local" ]] ||
+  fail "CI sync keeps the local file after aborting the conflict"
 
 # Resolve the unmanaged upstream edit, then let the policy handle the remaining
 # conflicts: a locally deleted path and a package manifest.

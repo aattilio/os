@@ -77,7 +77,6 @@
   "Lock system": "Užrakinti sistemą",
   "Make webcam overlay larger": "Padidinti kameros perdangą",
   "Make webcam overlay smaller": "Sumažinti kameros perdangą",
-  "Minimize window to the dock": "Suskleisti langą į doką",
   "Monitor scaling down": "Sumažinti monitoriaus mastelį",
   "Monitor scaling up": "Padidinti monitoriaus mastelį",
   "Move active window out of group": "Perkelti aktyvų langą iš grupės",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy meniu",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Atidaryti pranešimų istoriją",
   "Passwords": "Slaptažodžiai",
   "Pause": "Pristabdyti",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Perjungti kvadratinį vieno lango formatą",
   "Toggle top bar": "Perjungti viršutinę juostą",
   "Toggle touchpad": "Perjungti jutiklinį kilimėlį",
-  "Toggle transparency on a window": "Perjungti lango skaidrumą",
   "Toggle weather": "Perjungti orus",
   "Toggle window floating/tiling": "Perjungti lango slankųjį / plytelių režimą",
   "Toggle window gaps": "Perjungti langų tarpus",
@@ -200,5 +197,9 @@
   "X Post": "X įrašas",
   "YouTube": "YouTube",
   "Zoom in": "Priartinti",
-  "Zoom in (JIS + key)": "Priartinti (JIS + klavišas)"
+  "Zoom in (JIS + key)": "Priartinti (JIS + klavišas)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

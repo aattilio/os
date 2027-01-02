@@ -77,7 +77,6 @@
   "Lock system": "Lås systemet",
   "Make webcam overlay larger": "Förstora webbkameraöverlägg",
   "Make webcam overlay smaller": "Förminska webbkameraöverlägg",
-  "Minimize window to the dock": "Minimera fönster till dockan",
   "Monitor scaling down": "Minska skärmskalning",
   "Monitor scaling up": "Öka skärmskalning",
   "Move active window out of group": "Flytta aktivt fönster ur grupp",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy-meny",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Öppna aviseringshistorik",
   "Passwords": "Lösenord",
   "Pause": "Pausa",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Växla kvadratiskt format för enskilt fönster",
   "Toggle top bar": "Växla toppfältet",
   "Toggle touchpad": "Växla styrplatta",
-  "Toggle transparency on a window": "Växla fönstertransparens",
   "Toggle weather": "Växla väder",
   "Toggle window floating/tiling": "Växla fönster flytande/kaklat",
   "Toggle window gaps": "Växla fönstermellanrum",
@@ -200,5 +197,9 @@
   "X Post": "X-inlägg",
   "YouTube": "YouTube",
   "Zoom in": "Zooma in",
-  "Zoom in (JIS + key)": "Zooma in (JIS +-tangent)"
+  "Zoom in (JIS + key)": "Zooma in (JIS +-tangent)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

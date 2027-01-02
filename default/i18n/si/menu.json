@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "තේමාව"
   },
-  "appearance.windows.transparency": {
-    "title": "කවුළු අපාරදෘශ්‍යතාව",
-    "label": "අපාරදෘශ්‍යතාව"
-  },
   "appearance.branding.screensaver": {
     "label": "තිර ආරක්ෂකය"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "ක්‍රීඩා මෙවලම්",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "ක්‍රීඩා මෙවලම්",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "බ්‍රවුසරය"
   },
@@ -1484,9 +1472,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "අපාරදෘශ්‍ය"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "වීදුරුමය"
-  },
   "appearance.top-bar.background.clear": {
     "label": "පාරදෘශ්‍ය"
   },
@@ -1513,15 +1498,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "වටකුරු"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "අපාරදෘශ්‍ය"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "පාරදෘශ්‍ය"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "වීදුරුමය"
   },
   "trigger.tests.disk-speedtest": {
     "label": "තැටිය"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "එකතු කරන්න"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

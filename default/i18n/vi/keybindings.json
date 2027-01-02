@@ -77,7 +77,6 @@
   "Lock system": "Khóa hệ thống",
   "Make webcam overlay larger": "Phóng to lớp phủ webcam",
   "Make webcam overlay smaller": "Thu nhỏ lớp phủ webcam",
-  "Minimize window to the dock": "Thu nhỏ cửa sổ vào dock",
   "Monitor scaling down": "Giảm tỷ lệ màn hình",
   "Monitor scaling up": "Tăng tỷ lệ màn hình",
   "Move active window out of group": "Đưa cửa sổ hiện tại ra khỏi nhóm",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menu Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Mở lịch sử thông báo",
   "Passwords": "Mật khẩu",
   "Pause": "Tạm dừng",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Bật/tắt tỉ lệ vuông cửa sổ đơn",
   "Toggle top bar": "Bật/tắt thanh trên cùng",
   "Toggle touchpad": "Bật/tắt bàn di chuột",
-  "Toggle transparency on a window": "Bật/tắt độ trong suốt cửa sổ",
   "Toggle weather": "Bật/tắt thời tiết",
   "Toggle window floating/tiling": "Bật/tắt cửa sổ nổi/xếp ô",
   "Toggle window gaps": "Bật/tắt khoảng cách cửa sổ",
@@ -200,5 +197,9 @@
   "X Post": "Bài đăng X",
   "YouTube": "YouTube",
   "Zoom in": "Phóng to",
-  "Zoom in (JIS + key)": "Phóng to (phím JIS +)"
+  "Zoom in (JIS + key)": "Phóng to (phím JIS +)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

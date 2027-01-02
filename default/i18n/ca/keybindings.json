@@ -77,7 +77,6 @@
   "Lock system": "Bloqueja el sistema",
   "Make webcam overlay larger": "Fes més gran la càmera superposada",
   "Make webcam overlay smaller": "Fes més petita la càmera superposada",
-  "Minimize window to the dock": "Minimitza la finestra al dock",
   "Monitor scaling down": "Baixa l'escala del monitor",
   "Monitor scaling up": "Puja l'escala del monitor",
   "Move active window out of group": "Treu la finestra activa del grup",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menú Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Obre l'historial de notificacions",
   "Passwords": "Contrasenyes",
   "Pause": "Pausa",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Alterna l'aspecte quadrat d'una finestra",
   "Toggle top bar": "Mostra/amaga la barra superior",
   "Toggle touchpad": "Alterna el panel tàctil",
-  "Toggle transparency on a window": "Alterna la transparència d'una finestra",
   "Toggle weather": "Mostra/amaga el temps",
   "Toggle window floating/tiling": "Alterna flotant/mosaic de la finestra",
   "Toggle window gaps": "Alterna els marges de les finestres",
@@ -200,5 +197,9 @@
   "X Post": "Publicació a X",
   "YouTube": "YouTube",
   "Zoom in": "Amplia",
-  "Zoom in (JIS + key)": "Amplia (tecla JIS +)"
+  "Zoom in (JIS + key)": "Amplia (tecla JIS +)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

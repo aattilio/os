@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Tema"
   },
-  "appearance.windows.transparency": {
-    "title": "Kelegapan Tetingkap",
-    "label": "Kelegapan"
-  },
   "appearance.branding.screensaver": {
     "label": "Tabir Skrin"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Alat Permainan",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Alat Permainan",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Penyemak Imbas"
   },
@@ -1475,12 +1463,6 @@
   "appearance.cursors": {
     "label": "Kursor"
   },
-  "appearance.windows.transparency.transparent": {
-    "label": "Lutsinar"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Berkaca"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Cakera"
   },
@@ -1501,9 +1483,6 @@
   },
   "appearance.top-bar.background.opaque": {
     "label": "Legap"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Berkaca"
   },
   "appearance.top-bar.background.clear": {
     "label": "Jernih"
@@ -1531,9 +1510,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Bulat"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Legap"
   },
   "setup.plugin.add": {
     "label": "Tambah"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Tambah"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

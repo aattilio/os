@@ -77,7 +77,6 @@
   "Lock system": "Lukusta süsteem",
   "Make webcam overlay larger": "Suurenda veebikaamera ülekatet",
   "Make webcam overlay smaller": "Vähenda veebikaamera ülekatet",
-  "Minimize window to the dock": "Minimeeri aken dokki",
   "Monitor scaling down": "Vähenda kuvari skaleerimist",
   "Monitor scaling up": "Suurenda kuvari skaleerimist",
   "Move active window out of group": "Liiguta aktiivne aken rühmast välja",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy menüü",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Ava teatiste ajalugu",
   "Passwords": "Paroolid",
   "Pause": "Paus",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Lülita üksiku akna ruudukuju sisse/välja",
   "Toggle top bar": "Näita/peida ülemine riba",
   "Toggle touchpad": "Lülita puuteplaat sisse/välja",
-  "Toggle transparency on a window": "Lülita akna läbipaistvus sisse/välja",
   "Toggle weather": "Näita/peida ilm",
   "Toggle window floating/tiling": "Vaheta akna hõljumis-/paigutusrežiimi",
   "Toggle window gaps": "Lülita aknavahed sisse/välja",
@@ -200,5 +197,9 @@
   "X Post": "X postitus",
   "YouTube": "YouTube",
   "Zoom in": "Suumi sisse",
-  "Zoom in (JIS + key)": "Suumi sisse (JIS + klahv)"
+  "Zoom in (JIS + key)": "Suumi sisse (JIS + klahv)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

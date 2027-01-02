@@ -77,7 +77,6 @@
   "Lock system": "Lukitse järjestelmä",
   "Make webcam overlay larger": "Suurenna verkkokameraikkunaa",
   "Make webcam overlay smaller": "Pienennä verkkokameraikkunaa",
-  "Minimize window to the dock": "Pienennä ikkuna telakkaan",
   "Monitor scaling down": "Pienennä näytön skaalausta",
   "Monitor scaling up": "Suurenna näytön skaalausta",
   "Move active window out of group": "Siirrä aktiivinen ikkuna pois ryhmästä",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy-valikko",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Avaa ilmoitushistoria",
   "Passwords": "Salasanat",
   "Pause": "Keskeytä",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Yhden ikkunan neliömuoto päälle/pois",
   "Toggle top bar": "Näytä/piilota yläpalkki",
   "Toggle touchpad": "Kosketuslevy päälle/pois",
-  "Toggle transparency on a window": "Ikkunan läpinäkyvyys päälle/pois",
   "Toggle weather": "Näytä/piilota sää",
   "Toggle window floating/tiling": "Ikkuna kelluva/laatoitettu",
   "Toggle window gaps": "Ikkunavälit päälle/pois",
@@ -200,5 +197,9 @@
   "X Post": "X-julkaisu",
   "YouTube": "YouTube",
   "Zoom in": "Lähennä",
-  "Zoom in (JIS + key)": "Lähennä (JIS +-näppäin)"
+  "Zoom in (JIS + key)": "Lähennä (JIS +-näppäin)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

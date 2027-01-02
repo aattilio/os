@@ -77,7 +77,6 @@
   "Lock system": "Закључај систем",
   "Make webcam overlay larger": "Повећај преклоп веб-камере",
   "Make webcam overlay smaller": "Смањи преклоп веб-камере",
-  "Minimize window to the dock": "Минимизуј прозор у док",
   "Monitor scaling down": "Смањи скалирање монитора",
   "Monitor scaling up": "Повећај скалирање монитора",
   "Move active window out of group": "Помери активни прозор ван групе",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy мени",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Отвори историју обавештења",
   "Passwords": "Лозинке",
   "Pause": "Паузирај",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Укључи/искључи квадратни однос страна једног прозора",
   "Toggle top bar": "Укључи/искључи горњу траку",
   "Toggle touchpad": "Укључи/искључи тачпед",
-  "Toggle transparency on a window": "Укључи/искључи провидност прозора",
   "Toggle weather": "Укључи/искључи временску прогнозу",
   "Toggle window floating/tiling": "Пребаци прозор између плутајућег и поплочаног режима",
   "Toggle window gaps": "Укључи/искључи размаке прозора",
@@ -200,5 +197,9 @@
   "X Post": "X објава",
   "YouTube": "YouTube",
   "Zoom in": "Увећај",
-  "Zoom in (JIS + key)": "Увећај (JIS + тастер)"
+  "Zoom in (JIS + key)": "Увећај (JIS + тастер)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

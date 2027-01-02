@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Téama"
   },
-  "appearance.windows.transparency": {
-    "title": "Teimhneacht fuinneog",
-    "label": "Teimhneacht"
-  },
   "appearance.branding.screensaver": {
     "label": "Coigilteoir scáileáin"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Uirlisí Cluichí",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Uirlisí Cluichí",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Brabhsálaí"
   },
@@ -1475,12 +1463,6 @@
   "appearance.cursors": {
     "label": "Cúrsóirí"
   },
-  "appearance.windows.transparency.transparent": {
-    "label": "Trédhearcach"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Gloineach"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Diosca"
   },
@@ -1514,9 +1496,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Teimhneach"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Gloineach"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Trédhearcach"
   },
@@ -1543,9 +1522,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Cruinn"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Teimhneach"
   },
   "setup.hardware": {
     "label": "Crua-earraí"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Cuir Leis"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Motiv"
   },
-  "appearance.windows.transparency": {
-    "title": "Průhlednost oken",
-    "label": "Průhlednost"
-  },
   "appearance.branding.screensaver": {
     "label": "Spořič obrazovky"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Herní nástroje",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Herní nástroje",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Prohlížeč"
   },
@@ -1475,12 +1463,6 @@
   "appearance.cursors": {
     "label": "Kurzory"
   },
-  "appearance.windows.transparency.transparent": {
-    "label": "Průhledné"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Skleněné"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },
@@ -1501,9 +1483,6 @@
   },
   "appearance.top-bar.background.opaque": {
     "label": "Neprůhledné"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Skleněné"
   },
   "appearance.top-bar.background.clear": {
     "label": "Průhledné"
@@ -1531,9 +1510,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Zaoblené"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Neprůhledné"
   },
   "setup.plugin.add": {
     "label": "Přidat"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Přidat"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

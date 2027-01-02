@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Thème"
   },
-  "appearance.windows.transparency": {
-    "title": "Opacité des fenêtres",
-    "label": "Opacité"
-  },
   "appearance.branding.screensaver": {
     "label": "Écran de veille"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Outils de jeu",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Outils de jeu",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Navigateur"
   },
@@ -1484,9 +1472,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Opaque"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Vitré"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Transparent"
   },
@@ -1513,15 +1498,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Arrondis"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Opaque"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Transparent"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Vitré"
   },
   "trigger.tests.disk-speedtest": {
     "label": "Disque"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Ajouter"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

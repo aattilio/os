@@ -77,7 +77,6 @@
   "Lock system": "قفل النظام",
   "Make webcam overlay larger": "تكبير تراكب كاميرا الويب",
   "Make webcam overlay smaller": "تصغير تراكب كاميرا الويب",
-  "Minimize window to the dock": "تصغير النافذة إلى المرسى",
   "Monitor scaling down": "تقليل تحجيم الشاشة",
   "Monitor scaling up": "زيادة تحجيم الشاشة",
   "Move active window out of group": "إخراج النافذة النشطة من المجموعة",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "قائمة Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "فتح سجل الإشعارات",
   "Passwords": "كلمات المرور",
   "Pause": "إيقاف مؤقت",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "تبديل النسبة المربعة للنافذة المفردة",
   "Toggle top bar": "تبديل الشريط العلوي",
   "Toggle touchpad": "تبديل لوحة اللمس",
-  "Toggle transparency on a window": "تبديل شفافية نافذة",
   "Toggle weather": "تبديل الطقس",
   "Toggle window floating/tiling": "تبديل تعويم/تبليط النافذة",
   "Toggle window gaps": "تبديل فراغات النوافذ",
@@ -200,5 +197,9 @@
   "X Post": "منشور X",
   "YouTube": "YouTube",
   "Zoom in": "تكبير",
-  "Zoom in (JIS + key)": "تكبير (JIS + key)"
+  "Zoom in (JIS + key)": "تكبير (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

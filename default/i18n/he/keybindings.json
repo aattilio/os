@@ -77,7 +77,6 @@
   "Lock system": "נעילת המערכת",
   "Make webcam overlay larger": "הגדלת שכבת מצלמת רשת",
   "Make webcam overlay smaller": "הקטנת שכבת מצלמת רשת",
-  "Minimize window to the dock": "מזעור חלון למעגן",
   "Monitor scaling down": "הקטנת קנה מידה של מסך",
   "Monitor scaling up": "הגדלת קנה מידה של מסך",
   "Move active window out of group": "הוצאת חלון פעיל מהקבוצה",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "תפריט Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "פתיחת היסטוריית התראות",
   "Passwords": "סיסמאות",
   "Pause": "השהיה",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "החלפת יחס ריבועי לחלון יחיד",
   "Toggle top bar": "הצגה/הסתרה של הסרגל העליון",
   "Toggle touchpad": "הפעלה/כיבוי של משטח המגע",
-  "Toggle transparency on a window": "החלפת שקיפות חלון",
   "Toggle weather": "הצגה/הסתרה של מזג האוויר",
   "Toggle window floating/tiling": "החלפת חלון צף/מרוצף",
   "Toggle window gaps": "הצגה/הסתרה של מרווחי חלונות",
@@ -200,5 +197,9 @@
   "X Post": "פוסט ב-X",
   "YouTube": "YouTube",
   "Zoom in": "הגדל תצוגה",
-  "Zoom in (JIS + key)": "הגדל תצוגה (JIS + key)"
+  "Zoom in (JIS + key)": "הגדל תצוגה (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

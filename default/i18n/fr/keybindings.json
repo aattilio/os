@@ -77,7 +77,6 @@
   "Lock system": "Verrouiller le système",
   "Make webcam overlay larger": "Agrandir l'incrustation webcam",
   "Make webcam overlay smaller": "Réduire l'incrustation webcam",
-  "Minimize window to the dock": "Réduire la fenêtre dans le dock",
   "Monitor scaling down": "Réduire l'échelle de l'écran",
   "Monitor scaling up": "Augmenter l'échelle de l'écran",
   "Move active window out of group": "Sortir la fenêtre active du groupe",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menu Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Ouvrir l’historique des notifications",
   "Passwords": "Mots de passe",
   "Pause": "Pause",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Basculer l’aspect carré (fenêtre seule)",
   "Toggle top bar": "Afficher/masquer la barre supérieure",
   "Toggle touchpad": "Activer/désactiver le pavé tactile",
-  "Toggle transparency on a window": "Basculer la transparence d’une fenêtre",
   "Toggle weather": "Afficher/masquer la météo",
   "Toggle window floating/tiling": "Basculer la fenêtre flottante/mosaïque",
   "Toggle window gaps": "Basculer les espaces entre fenêtres",
@@ -200,5 +197,9 @@
   "X Post": "Publication X",
   "YouTube": "YouTube",
   "Zoom in": "Zoom avant",
-  "Zoom in (JIS + key)": "Zoom avant (touche JIS +)"
+  "Zoom in (JIS + key)": "Zoom avant (touche JIS +)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

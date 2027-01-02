@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Chủ đề"
   },
-  "appearance.windows.transparency": {
-    "title": "Độ mờ cửa sổ",
-    "label": "Độ mờ"
-  },
   "appearance.branding.screensaver": {
     "label": "Bảo vệ màn hình"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "Công cụ game",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "Công cụ game",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Trình duyệt"
   },
@@ -1484,9 +1472,6 @@
   "appearance.top-bar.background.opaque": {
     "label": "Đục"
   },
-  "appearance.top-bar.background.glassy": {
-    "label": "Kính mờ"
-  },
   "appearance.top-bar.background.clear": {
     "label": "Trong suốt"
   },
@@ -1513,15 +1498,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Bo tròn"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Đục"
-  },
-  "appearance.windows.transparency.transparent": {
-    "label": "Trong suốt"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Kính mờ"
   },
   "trigger.tests.disk-speedtest": {
     "label": "Ổ đĩa"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Thêm"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

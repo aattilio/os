@@ -77,7 +77,6 @@
   "Lock system": "ล็อกระบบ",
   "Make webcam overlay larger": "ขยายภาพซ้อนเว็บแคม",
   "Make webcam overlay smaller": "ย่อภาพซ้อนเว็บแคม",
-  "Minimize window to the dock": "ย่อหน้าต่างลงด็อก",
   "Monitor scaling down": "ลดสเกลจอแสดงผล",
   "Monitor scaling up": "เพิ่มสเกลจอแสดงผล",
   "Move active window out of group": "ย้ายหน้าต่างที่ใช้งานออกจากกลุ่ม",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "เมนู Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "เปิดประวัติการแจ้งเตือน",
   "Passwords": "รหัสผ่าน",
   "Pause": "หยุดชั่วคราว",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "สลับหน้าต่างเดี่ยวแบบจัตุรัส",
   "Toggle top bar": "สลับแถบบน",
   "Toggle touchpad": "สลับทัชแพด",
-  "Toggle transparency on a window": "สลับความโปร่งใสของหน้าต่าง",
   "Toggle weather": "สลับสภาพอากาศ",
   "Toggle window floating/tiling": "สลับหน้าต่างลอย/เรียงต่อ",
   "Toggle window gaps": "สลับช่องว่างหน้าต่าง",
@@ -200,5 +197,9 @@
   "X Post": "โพสต์ X",
   "YouTube": "YouTube",
   "Zoom in": "ซูมเข้า",
-  "Zoom in (JIS + key)": "ซูมเข้า (JIS + key)"
+  "Zoom in (JIS + key)": "ซูมเข้า (JIS + key)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

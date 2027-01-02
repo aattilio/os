@@ -47,3 +47,6 @@ default/games/vibes.html
 default/games/vibes-server.mjs
 default/games/vibes-studio.html
 test/shell.d/game-vibes-studio-test.sh
+
+# Spanish uses the registered es-MX catalog; es is an orphan partial copy.
+default/i18n/es/

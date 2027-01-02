@@ -156,10 +156,6 @@
   "appearance.windows.corners.theme": {
     "label": "Mavzu"
   },
-  "appearance.windows.transparency": {
-    "title": "Oyna shaffofligi",
-    "label": "Shaffoflik"
-  },
   "appearance.branding.screensaver": {
     "label": "Ekran saqlagich"
   },
@@ -1299,14 +1295,6 @@
   "remove.browser.ladybird": {
     "label": "Ladybird"
   },
-  "install.gaming.tools": {
-    "label": "O‘yin vositalari",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
-  "remove.gaming.tools": {
-    "label": "O‘yin vositalari",
-    "description": "MangoHud, Gamescope, GameMode"
-  },
   "update.process.browser": {
     "label": "Brauzer"
   },
@@ -1475,12 +1463,6 @@
   "appearance.cursors": {
     "label": "Kursorlar"
   },
-  "appearance.windows.transparency.transparent": {
-    "label": "Shaffof"
-  },
-  "appearance.windows.transparency.glassy": {
-    "label": "Shishasimon"
-  },
   "trigger.tests.disk-speedtest": {
     "label": "Disk"
   },
@@ -1501,9 +1483,6 @@
   },
   "appearance.top-bar.background.opaque": {
     "label": "Noshaffof"
-  },
-  "appearance.top-bar.background.glassy": {
-    "label": "Shishasimon"
   },
   "appearance.top-bar.background.clear": {
     "label": "Shaffof"
@@ -1531,9 +1510,6 @@
   },
   "appearance.windows.corners.rounded": {
     "label": "Yumaloq"
-  },
-  "appearance.windows.transparency.opaque": {
-    "label": "Noshaffof"
   },
   "setup.plugin.add": {
     "label": "Qo‘shish"
@@ -1699,5 +1675,41 @@
   },
   "setup.users.add": {
     "label": "Qo‘shish"
+  },
+  "appearance.theme-blacklist": {
+    "label": "Theme Blacklist"
+  },
+  "appearance.restore-theme": {
+    "label": "Restore Theme"
+  },
+  "appearance.remove-background": {
+    "label": "Remove Background"
+  },
+  "appearance.wallpaper-motion": {
+    "label": "Wallpaper Motion"
+  },
+  "appearance.wallpaper-motion.on": {
+    "label": "Animate All"
+  },
+  "appearance.wallpaper-motion.off": {
+    "label": "Follow Policy"
+  },
+  "appearance.wallpaper-motion.generate": {
+    "label": "Generate Missing Loops"
+  },
+  "appearance.top-bar.autohide": {
+    "label": "Auto-hide Bar"
+  },
+  "appearance.top-bar.always-on": {
+    "label": "Always-on Bar"
+  },
+  "appearance.workspace-layout.cycle": {
+    "label": "Enabled Layouts"
+  },
+  "setup.upload-check": {
+    "label": "Check File Uploads"
+  },
+  "remove.multiple": {
+    "label": "Multiple"
   }
 }

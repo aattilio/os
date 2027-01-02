@@ -77,7 +77,6 @@
   "Lock system": "সিস্টেম লক করুন",
   "Make webcam overlay larger": "ওয়েবক্যাম ওভারলে বড় করুন",
   "Make webcam overlay smaller": "ওয়েবক্যাম ওভারলে ছোট করুন",
-  "Minimize window to the dock": "উইন্ডো ডকে মিনিমাইজ করুন",
   "Monitor scaling down": "মনিটর স্কেলিং কমান",
   "Monitor scaling up": "মনিটর স্কেলিং বাড়ান",
   "Move active window out of group": "সক্রিয় উইন্ডো গ্রুপ থেকে বের করুন",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy মেনু",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "বিজ্ঞপ্তির ইতিহাস খুলুন",
   "Passwords": "পাসওয়ার্ড",
   "Pause": "থামান",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "একক উইন্ডোর বর্গাকার অনুপাত টগল করুন",
   "Toggle top bar": "উপরের বার টগল করুন",
   "Toggle touchpad": "টাচপ্যাড টগল করুন",
-  "Toggle transparency on a window": "উইন্ডোর স্বচ্ছতা টগল করুন",
   "Toggle weather": "আবহাওয়া টগল করুন",
   "Toggle window floating/tiling": "উইন্ডোর ফ্লোটিং/টাইলিং টগল করুন",
   "Toggle window gaps": "উইন্ডোর ফাঁক টগল করুন",
@@ -200,5 +197,9 @@
   "X Post": "X পোস্ট",
   "YouTube": "YouTube",
   "Zoom in": "জুম বাড়ান",
-  "Zoom in (JIS + key)": "জুম বাড়ান (JIS + কী)"
+  "Zoom in (JIS + key)": "জুম বাড়ান (JIS + কী)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

@@ -77,7 +77,6 @@
   "Lock system": "Funga mfumo",
   "Make webcam overlay larger": "Ongeza ukubwa wa kiwekeleo cha webcam",
   "Make webcam overlay smaller": "Punguza ukubwa wa kiwekeleo cha webcam",
-  "Minimize window to the dock": "Punguza dirisha kwenye dock",
   "Monitor scaling down": "Punguza kipimo cha monitori",
   "Monitor scaling up": "Ongeza kipimo cha monitori",
   "Move active window out of group": "Hamisha dirisha amilifu nje ya kikundi",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menyu ya Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Fungua historia ya arifa",
   "Passwords": "Nywila",
   "Pause": "Sitisha",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Geuza uwiano wa mraba wa dirisha moja",
   "Toggle top bar": "Geuza upau wa juu",
   "Toggle touchpad": "Geuza touchpad",
-  "Toggle transparency on a window": "Geuza uwazi wa dirisha",
   "Toggle weather": "Geuza hali ya hewa",
   "Toggle window floating/tiling": "Geuza dirisha kuelea/vigae",
   "Toggle window gaps": "Geuza mapengo ya dirisha",
@@ -200,5 +197,9 @@
   "X Post": "Chapisho la X",
   "YouTube": "YouTube",
   "Zoom in": "Kuza",
-  "Zoom in (JIS + key)": "Kuza (kitufe cha + cha JIS)"
+  "Zoom in (JIS + key)": "Kuza (kitufe cha + cha JIS)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

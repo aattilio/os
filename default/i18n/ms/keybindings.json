@@ -77,7 +77,6 @@
   "Lock system": "Kunci sistem",
   "Make webcam overlay larger": "Besarkan tindanan kamera web",
   "Make webcam overlay smaller": "Kecilkan tindanan kamera web",
-  "Minimize window to the dock": "Minimumkan tetingkap ke dok",
   "Monitor scaling down": "Turunkan skala monitor",
   "Monitor scaling up": "Naikkan skala monitor",
   "Move active window out of group": "Alihkan tetingkap aktif keluar kumpulan",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Menu Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Buka sejarah pemberitahuan",
   "Passwords": "Kata laluan",
   "Pause": "Jeda",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Togol aspek segi empat tetingkap tunggal",
   "Toggle top bar": "Togol bar atas",
   "Toggle touchpad": "Togol pad sentuh",
-  "Toggle transparency on a window": "Togol ketelusan tetingkap",
   "Toggle weather": "Togol cuaca",
   "Toggle window floating/tiling": "Togol tetingkap terapung/jubin",
   "Toggle window gaps": "Togol celah tetingkap",
@@ -200,5 +197,9 @@
   "X Post": "Hantaran X",
   "YouTube": "YouTube",
   "Zoom in": "Zum masuk",
-  "Zoom in (JIS + key)": "Zum masuk (kekunci + JIS)"
+  "Zoom in (JIS + key)": "Zum masuk (kekunci + JIS)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

@@ -77,7 +77,6 @@
   "Lock system": "Zamknout systém",
   "Make webcam overlay larger": "Zvětšit překryv webkamery",
   "Make webcam overlay smaller": "Zmenšit překryv webkamery",
-  "Minimize window to the dock": "Minimalizovat okno do doku",
   "Monitor scaling down": "Zmenšit měřítko monitoru",
   "Monitor scaling up": "Zvětšit měřítko monitoru",
   "Move active window out of group": "Přesunout aktivní okno ze skupiny",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Nabídka Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Otevřít historii oznámení",
   "Passwords": "Hesla",
   "Pause": "Pozastavit",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Přepnout čtvercový poměr jednoho okna",
   "Toggle top bar": "Přepnout horní lištu",
   "Toggle touchpad": "Přepnout touchpad",
-  "Toggle transparency on a window": "Přepnout průhlednost okna",
   "Toggle weather": "Přepnout počasí",
   "Toggle window floating/tiling": "Přepnout plovoucí/dlaždicový režim okna",
   "Toggle window gaps": "Přepnout mezery oken",
@@ -200,5 +197,9 @@
   "X Post": "Příspěvek na X",
   "YouTube": "YouTube",
   "Zoom in": "Přiblížit",
-  "Zoom in (JIS + key)": "Přiblížit (klávesa JIS +)"
+  "Zoom in (JIS + key)": "Přiblížit (klávesa JIS +)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

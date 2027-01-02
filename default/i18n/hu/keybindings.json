@@ -77,7 +77,6 @@
   "Lock system": "Rendszer zárolása",
   "Make webcam overlay larger": "Webkamera-átfedés nagyítása",
   "Make webcam overlay smaller": "Webkamera-átfedés kicsinyítése",
-  "Minimize window to the dock": "Ablak kicsinyítése a dokkra",
   "Monitor scaling down": "Monitorméretezés csökkentése",
   "Monitor scaling up": "Monitorméretezés növelése",
   "Move active window out of group": "Aktív ablak kivétele a csoportból",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Omarchy menü",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Értesítési előzmények megnyitása",
   "Passwords": "Jelszavak",
   "Pause": "Szünet",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Egyablakos négyzetarány váltása",
   "Toggle top bar": "Felső sáv váltása",
   "Toggle touchpad": "Érintőpad váltása",
-  "Toggle transparency on a window": "Ablakátlátszóság váltása",
   "Toggle weather": "Időjárás váltása",
   "Toggle window floating/tiling": "Ablak lebegő/csempézett mód váltása",
   "Toggle window gaps": "Ablakhézagok váltása",
@@ -200,5 +197,9 @@
   "X Post": "X bejegyzés",
   "YouTube": "YouTube",
   "Zoom in": "Nagyítás",
-  "Zoom in (JIS + key)": "Nagyítás (JIS + billentyű)"
+  "Zoom in (JIS + key)": "Nagyítás (JIS + billentyű)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }

@@ -77,7 +77,6 @@
   "Lock system": "Blochează sistemul",
   "Make webcam overlay larger": "Mărește suprapunerea webcam",
   "Make webcam overlay smaller": "Micșorează suprapunerea webcam",
-  "Minimize window to the dock": "Minimizează fereastra în dock",
   "Monitor scaling down": "Reduce scalarea monitorului",
   "Monitor scaling up": "Crește scalarea monitorului",
   "Move active window out of group": "Mută fereastra activă din grup",
@@ -112,7 +111,6 @@
   "Obsidian": "Obsidian",
   "Omarchy menu": "Meniu Omarchy",
   "Omawrite": "Omawrite",
-  "Omi": "Omi",
   "Open notification history": "Deschide istoricul notificărilor",
   "Passwords": "Parole",
   "Pause": "Pauză",
@@ -179,7 +177,6 @@
   "Toggle single-window square aspect": "Comută aspectul pătrat pe o fereastră",
   "Toggle top bar": "Comută bara superioară",
   "Toggle touchpad": "Comută touchpadul",
-  "Toggle transparency on a window": "Comută transparența ferestrei",
   "Toggle weather": "Comută vremea",
   "Toggle window floating/tiling": "Comută fereastra plutitoare/tiling",
   "Toggle window gaps": "Comută spațiile dintre ferestre",
@@ -200,5 +197,9 @@
   "X Post": "Postare X",
   "YouTube": "YouTube",
   "Zoom in": "Mărește",
-  "Zoom in (JIS + key)": "Mărește (tasta + JIS)"
+  "Zoom in (JIS + key)": "Mărește (tasta + JIS)",
+  "Agent dialogue": "Agent dialogue",
+  "Minimize window": "Minimize window",
+  "Pseudo window": "Pseudo window",
+  "Toggle scrolling animation": "Toggle scrolling animation"
 }
