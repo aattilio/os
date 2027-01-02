@@ -15,7 +15,7 @@ function isGroup(path) {
 // \b and \w only know ASCII, so "forêt" has a word break after its "ê".
 function labelForPath(path) {
   if (isGroup(path)) return path.slice(6)
-  return nameForPath(path).replace(/[-_]+/g, " ").replace(/(^|[\s(])(os(?![^\s)])|[^\s(])/g, function(match) { return match.toUpperCase() })
+  return nameForPath(path).replace(/[-_]+/g, " ").replace(/(^|[\s(])((?:os|xp)(?![^\s)])|[^\s(])/g, function(match) { return match.toUpperCase() })
 }
 
 // Bundled entries are hidden, including those with a custom overlay.
