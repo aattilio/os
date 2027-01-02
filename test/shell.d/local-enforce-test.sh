@@ -13,8 +13,8 @@ mkdir -p "$repo/shell/plugins/dock" "$repo/bin" "$repo/default/hypr/apps" \
   "$repo/install/user/first-run" "$repo/test/shell.d/fixtures/dock-menu" \
   "$repo/themes/tokyo-night" "$repo/default/omarchy" "$repo/default/i18n/en" \
   "$repo/default/pacman" "$repo/default/regions/cn/pacman" \
-  "$repo/scripts/py" "$repo/.github/local-policy"
-cp "$ROOT/scripts/py/i18n-sync.py" "$repo/scripts/py/"
+  "$repo/default/python" "$repo/.github/local-policy"
+cp "$ROOT/default/python/i18n-sync.py" "$repo/default/python/"
 cp "$ROOT/.github/local-policy/removed-paths" "$ROOT/.github/local-policy/removed-packages" \
   "$repo/.github/local-policy/"
 touch "$repo/shell/plugins/dock/DockWindow.qml" "$repo/bin/omarchy-dock" \

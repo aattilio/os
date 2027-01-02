@@ -57,8 +57,8 @@ jobs:
       - name: Find pending translations and embedded English
         id: pending
         run: |
-          python3 scripts/py/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
-          python3 scripts/py/i18n-sync.py extract-scan > "$RUNNER_TEMP/scan.json"
+          python3 default/python/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
+          python3 default/python/i18n-sync.py extract-scan > "$RUNNER_TEMP/scan.json"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
@@ -120,7 +120,7 @@ jobs:
       - name: Extract embedded English into the catalogs
         env:
           MUSE_MODEL: ${{ vars.MUSE_MODEL || 'muse-spark-1.3-contributor' }}
-        run: python3 scripts/py/i18n-sync.py extract-apply --model "$MUSE_MODEL"
+        run: python3 default/python/i18n-sync.py extract-apply --model "$MUSE_MODEL"
       - name: Remove Muse credentials
         if: always()
         run: rm -f "$HOME/.config/muse/auth.json"
@@ -170,7 +170,7 @@ jobs:
           if [ -s "$RUNNER_TEMP/extraction/extract.patch" ]; then
             git apply --index "$RUNNER_TEMP/extraction/extract.patch"
           fi
-          python3 scripts/py/i18n-sync.py extract-scan --check
+          python3 default/python/i18n-sync.py extract-scan --check
           I18N_STRUCTURAL=1 bash test/shell.d/i18n-test.sh
           for f in $(git diff --cached --name-only -- bin/ install/); do bash -n "$f"; done
 
@@ -297,11 +297,11 @@ jobs:
         env:
           MUSE_MODEL: ${{ vars.MUSE_MODEL || 'muse-spark-1.3-contributor' }}
           LOCALE: ${{ matrix.locale }}
-        run: python3 scripts/py/i18n-sync.py translate --locale "$LOCALE" --concurrency 2 --model "$MUSE_MODEL" --done-file "$RUNNER_TEMP/done.json"
+        run: python3 default/python/i18n-sync.py translate --locale "$LOCALE" --concurrency 2 --model "$MUSE_MODEL" --done-file "$RUNNER_TEMP/done.json"
       - name: Package only this language's translations
         env:
           LOCALE: ${{ matrix.locale }}
-        run: python3 scripts/py/i18n-sync.py pack "$LOCALE" "$RUNNER_TEMP/translations" --done-file "$RUNNER_TEMP/done.json"
+        run: python3 default/python/i18n-sync.py pack "$LOCALE" "$RUNNER_TEMP/translations" --done-file "$RUNNER_TEMP/done.json"
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: translations-${{ matrix.locale }}
@@ -347,7 +347,7 @@ jobs:
           EXPECTED_LOCALES: ${{ needs.prepare.outputs.locales }}
         run: |
           expected=$(python3 -c "import json,sys; print(','.join(json.loads(sys.argv[1])))" "$EXPECTED_LOCALES")
-          python3 scripts/py/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected "$expected"
+          python3 default/python/i18n-sync.py collect "$RUNNER_TEMP/translations" --expected "$expected"
       - name: Validate combined translations
         run: I18N_STRUCTURAL=1 bash test/shell.d/i18n-test.sh
       - name: Package the collected translations
@@ -363,7 +363,7 @@ jobs:
       - name: Report translations still pending
         if: always()
         run: |
-          python3 scripts/py/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
+          python3 default/python/i18n-sync.py pending > "$RUNNER_TEMP/pending.json"
           python3 - <<'PY'
           import json, os
           from pathlib import Path

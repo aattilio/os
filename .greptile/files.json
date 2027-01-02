@@ -161,7 +161,7 @@
         "manual/**",
         "shell/**",
         "bin/**",
-        "scripts/py/i18n-sync.py",
+        "default/python/i18n-sync.py",
         ".github/workflows/**"
       ]
     },
